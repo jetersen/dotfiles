@@ -174,6 +174,18 @@ class DnsTests(unittest.TestCase):
 
 
 class ProtocolTests(unittest.TestCase):
+  def test_probes_reuse_the_verifying_tls_context(self):
+    client = policy.Cache(policy.PUBLIC)
+    opener = MagicMock()
+    opener.open.return_value.__enter__.return_value.read.return_value = b"ready"
+    with patch.object(policy, "build_opener", return_value=opener) as build:
+      client.request(policy.PUBLIC)
+      client.request(policy.PUBLIC, method="HEAD")
+    contexts = [call.args[1]._context for call in build.call_args_list]
+    self.assertEqual(contexts, [client.context, client.context])
+    self.assertTrue(client.context.check_hostname)
+    self.assertEqual(client.context.verify_mode, policy.ssl.CERT_REQUIRED)
+
   def test_probe_checks_nar_endpoint_without_downloading_it(self):
     client = policy.Cache(policy.PRIVATE)
     with patch.object(client, "request", side_effect=[narinfo(references=[SYSTEM]), b""]) as request:
@@ -239,61 +251,55 @@ class ProtocolTests(unittest.TestCase):
 
 
 class UpgradeTests(unittest.TestCase):
-  def test_checked_revision_is_also_used_for_activation(self):
+  def test_substitutes_the_pinned_system_and_activates_by_store_path(self):
     revision = "a" * 40
     flake = "git+https://example.test/dotfiles.git?ref=main"
     args = argparse.Namespace(flake=flake, host="framework", rebuild="/bin/nixos-rebuild")
-    outputs = [json.dumps({"locked": {"rev": revision}}).encode(), SYSTEM]
+    outputs = [json.dumps({"locked": {"rev": revision}}), SYSTEM]
+    installable = flake + "&rev=" + revision + "#nixosConfigurations.framework.config.system.build.toplevel"
     with patch.object(policy.subprocess, "check_output", side_effect=outputs) as output, \
-      patch.object(policy.subprocess, "run") as run, \
-      patch.object(policy.signal, "alarm"), redirect_stdout(io.StringIO()):
-      policy.upgrade(args, [cache({SYSTEM: set()})])
-    pinned = flake + "&rev=" + revision
-    self.assertIn(pinned + "#nixosConfigurations.framework.config.system.build.toplevel", output.call_args.args[0])
-    self.assertEqual(run.call_args.args[0], [args.rebuild, "switch", "--no-write-lock-file", "--flake", pinned + "#framework"])
+         patch.object(policy.Path, "resolve", side_effect=[Path(CODEX), Path(SYSTEM)]), \
+         patch.object(policy.subprocess, "run") as run, patch.object(policy.signal, "alarm"):
+      policy.upgrade(args)
+    self.assertIn(installable, output.call_args.args[0])
+    first, second = run.call_args_list
+    self.assertEqual(first.args[0][:3], ["nix", "build", "--out-link"])
+    self.assertEqual(first.args[0][4:], ["--no-write-lock-file", installable])
+    self.assertEqual(second.args[0], [args.rebuild, "switch", "--store-path", SYSTEM])
 
-  def test_missing_binary_never_invokes_rebuild(self):
+  def test_mismatched_download_never_invokes_rebuild(self):
     args = argparse.Namespace(flake="git+https://example.test/dotfiles.git?ref=main", host="framework", rebuild="rebuild")
-    with patch.object(policy.subprocess, "check_output", side_effect=[json.dumps({"locked": {"rev": "a" * 40}}).encode(), SYSTEM]), \
-      patch.object(policy.subprocess, "run") as run:
-      with self.assertRaisesRegex(RuntimeError, "Binary not available"):
-        policy.upgrade(args, [cache({})])
-      run.assert_not_called()
+    outputs = [json.dumps({"locked": {"rev": "a" * 40}}), SYSTEM]
+    with patch.object(policy.subprocess, "check_output", side_effect=outputs), \
+         patch.object(policy.Path, "resolve", side_effect=[Path(CODEX), Path(CODEX)]), \
+         patch.object(policy.subprocess, "run") as run:
+      with self.assertRaisesRegex(RuntimeError, "does not match"):
+        policy.upgrade(args)
+    self.assertEqual(run.call_count, 1)
 
-  def test_readiness_timeout_never_invokes_rebuild(self):
-    args = argparse.Namespace(flake="git+https://example.test/dotfiles.git?ref=main", host="framework", rebuild="rebuild")
-    with patch.object(policy.subprocess, "check_output", side_effect=[json.dumps({"locked": {"rev": "a" * 40}}).encode(), SYSTEM]), \
-       patch.object(policy, "verify", side_effect=TimeoutError("deadline exceeded")), \
-       patch.object(policy.subprocess, "run") as run:
-      with self.assertRaises(TimeoutError):
-        policy.upgrade(args, [cache({})])
-      run.assert_not_called()
-
-  def test_network_notification_for_current_system_does_not_disturb_ownership(self):
+  def test_already_running_system_skips_download_and_switch(self):
     args = argparse.Namespace(flake="git+https://example.test/repo?ref=main", host="framework",
-                              rebuild="rebuild", prepare_switch="prepare")
+                              rebuild="rebuild")
     with patch.object(policy.subprocess, "check_output", side_effect=[json.dumps({"locked": {"rev": "a" * 40}}).encode(), SYSTEM]), \
          patch.object(policy.Path, "resolve", return_value=Path(SYSTEM)), \
-         patch.object(policy, "verify") as verify, patch.object(policy.subprocess, "run") as run, \
+         patch.object(policy.subprocess, "run") as run, \
          redirect_stdout(io.StringIO()):
-      policy.upgrade(args, [])
-    verify.assert_not_called()
+      policy.upgrade(args)
     run.assert_not_called()
 
   def test_current_system_retries_only_declared_failed_activation(self):
     unit = "home-manager-fixture.service"
     args = argparse.Namespace(flake="git+https://example.test/repo?ref=main", host="framework",
-                              rebuild="rebuild", prepare_switch="prepare", retry_failed_unit=[unit])
+                              rebuild="rebuild", retry_failed_unit=[unit])
     for state in ("active", "inactive", "activating", "failed"):
       outputs = [json.dumps({"locked": {"rev": "a" * 40}}).encode(), SYSTEM, state + "\n"]
       with self.subTest(state=state), \
            patch.object(policy.subprocess, "check_output", side_effect=outputs) as output, \
            patch.object(policy.Path, "resolve", return_value=Path(SYSTEM)), \
-           patch.object(policy, "verify") as verify, patch.object(policy.subprocess, "run") as run, \
+           patch.object(policy.subprocess, "run") as run, \
            redirect_stdout(io.StringIO()):
-        policy.upgrade(args, [])
+        policy.upgrade(args)
         self.assertEqual(output.call_args.args[0], ["systemctl", "show", unit, "--property=ActiveState", "--value"])
-        verify.assert_not_called()
         if state == "failed":
           run.assert_called_once_with(["systemctl", "start", unit], check=True)
         else:
@@ -302,16 +308,16 @@ class UpgradeTests(unittest.TestCase):
   def test_failed_activation_retry_cannot_report_success(self):
     unit = "home-manager-fixture.service"
     args = argparse.Namespace(flake="git+https://example.test/repo?ref=main", host="framework",
-                              rebuild="rebuild", prepare_switch="prepare", retry_failed_unit=[unit])
+                              rebuild="rebuild", retry_failed_unit=[unit])
     outputs = [json.dumps({"locked": {"rev": "a" * 40}}).encode(), SYSTEM, "failed\n"]
     with patch.object(policy.subprocess, "check_output", side_effect=outputs), \
          patch.object(policy.Path, "resolve", return_value=Path(SYSTEM)), \
          patch.object(policy.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "systemctl")), \
          redirect_stdout(io.StringIO()):
       with self.assertRaises(subprocess.CalledProcessError):
-        policy.upgrade(args, [])
+        policy.upgrade(args)
 
-  def test_changed_system_prepares_only_after_cache_verification(self):
+  def test_changed_system_prepares_only_after_the_download_is_rooted(self):
     args = argparse.Namespace(flake="git+https://example.test/repo?ref=main", host="framework",
                               rebuild="rebuild", prepare_switch="prepare")
     events, roots = [], []
@@ -324,35 +330,32 @@ class UpgradeTests(unittest.TestCase):
       else:
         self.assertTrue(roots[0].is_symlink(), "download must remain rooted through activation")
     with patch.object(policy.subprocess, "check_output", side_effect=[json.dumps({"locked": {"rev": "a" * 40}}).encode(), SYSTEM]), \
-         patch.object(policy.Path, "resolve", return_value=Path(CODEX)), \
-         patch.object(policy, "verify", side_effect=lambda *a: events.append("cached")), \
+         patch.object(policy.Path, "resolve", side_effect=[Path(CODEX), Path(SYSTEM)]), \
          patch.object(policy.subprocess, "run", side_effect=execute), \
          patch.object(policy.signal, "alarm"):
-      policy.upgrade(args, [])
-    self.assertEqual(events, ["cached", "nix", "prepare", "rebuild"])
+      policy.upgrade(args)
+    self.assertEqual(events, ["nix", "prepare", "rebuild"])
     self.assertFalse(roots[0].parent.exists(), "temporary root must be released afterward")
 
   def test_missing_cache_or_failed_preparation_never_switches(self):
     args = argparse.Namespace(flake="git+https://example.test/repo?ref=main", host="framework",
                               rebuild="rebuild", prepare_switch="prepare")
-    for failure in ("cache", "download", "prepare"):
+    for command, error in (
+        ("nix", subprocess.CalledProcessError(1, "nix")),
+        ("nix", TimeoutError("deadline exceeded")),
+        ("prepare", subprocess.CalledProcessError(1, "prepare")),
+    ):
       def execute(argv, **kwargs):
-        if argv[0] == ("nix" if failure == "download" else "prepare"):
-          raise RuntimeError(failure)
-      with self.subTest(failure=failure), \
-           patch.object(policy.subprocess, "check_output", side_effect=[json.dumps({"locked": {"rev": "a" * 40}}).encode(), SYSTEM]), \
-           patch.object(policy.Path, "resolve", return_value=Path(CODEX)), \
-           patch.object(policy, "verify", side_effect=RuntimeError("cache") if failure == "cache" else None), \
+        if argv[0] == command:
+          raise error
+      with self.subTest(error=error), \
+           patch.object(policy.subprocess, "check_output", side_effect=[json.dumps({"locked": {"rev": "a" * 40}}), SYSTEM]), \
+           patch.object(policy.Path, "resolve", side_effect=[Path(CODEX), Path(SYSTEM)]), \
            patch.object(policy.subprocess, "run", side_effect=execute) as run:
-        with self.assertRaises(RuntimeError):
-          policy.upgrade(args, [])
-        if failure == "cache":
-          run.assert_not_called()
-        else:
-          self.assertEqual(run.call_args_list[0].args[0][0], "nix")
-          self.assertEqual(run.call_count, 1 if failure == "download" else 2)
-          if failure == "prepare":
-            self.assertEqual(run.call_args.args[0], ["prepare"])
+        with self.assertRaises(type(error)):
+          policy.upgrade(args)
+        self.assertEqual([call.args[0][0] for call in run.call_args_list],
+                         ["nix"] if command == "nix" else ["nix", "prepare"])
 
   def test_existing_revision_is_replaced(self):
     result = policy.pinned_flake("git+https://example.test/repo?ref=main&rev=" + "a" * 40, "b" * 40)

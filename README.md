@@ -48,10 +48,11 @@ Hosts follow Forgejo's `main` branch. CI tests and builds each revision,
 publishes missing build outputs to Attic, and notifies the hosts once the
 revision is ready.
 
-Each host resolves and pins a revision before upgrading. It switches only when
-the required binaries are available in the configured caches. If they are
-missing, the current system keeps running and a later check can retry. Upgrades
-leave rebooting to the operator and retain local generations for rollback.
+Each host resolves and pins a revision before upgrading. If it selects a
+different system, Nix downloads the missing paths from the configured binary
+caches and activates the resulting system. A failed download leaves the
+current system running for a later retry. Upgrades leave rebooting to the
+operator and retain local generations for rollback.
 
 To check for an update manually, run `sudo systemctl start nixos-upgrade.service`.
 View the result with `journalctl -u nixos-upgrade.service`.

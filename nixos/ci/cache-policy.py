@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import signal
 import socket
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -87,6 +88,9 @@ class Cache:
     if urlsplit(self.url).scheme != "https":
       raise ValueError("Cache URL must use HTTPS")
     self.credentials = credentials
+    # Reuse the CA store across probes while keeping connection state per request.
+    self.context = ssl.create_default_context()
+    self.context.set_alpn_protocols(["http/1.1"])
 
   def request(self, url, method="GET"):
     request = Request(url, method=method)
@@ -96,8 +100,8 @@ class Cache:
       request.add_header("Authorization", "Basic " + encoded)
     for attempt in range(3):
       try:
-        # Each worker owns its opener; no shared HTTP/auth state.
-        with build_opener(SafeRedirect(), CachedHTTPSHandler()).open(request, timeout=15) as response:
+        handler = CachedHTTPSHandler(context=self.context)
+        with build_opener(SafeRedirect(), handler).open(request, timeout=15) as response:
           return response.read(1024 * 1024) if method == "GET" else b""
       except HTTPError as error:
         if error.code == 404:
@@ -244,17 +248,16 @@ def pinned_flake(flake, revision):
   return urlunsplit(url._replace(query=urlencode([*query, ("rev", revision)])))
 
 
-def upgrade(args, caches):
+def upgrade(args):
   metadata = json.loads(subprocess.check_output([
     "nix", "flake", "metadata", "--json", "--refresh", "--no-write-lock-file", args.flake,
   ]))
   flake = pinned_flake(args.flake, metadata["locked"]["rev"])
-  target = subprocess.check_output([
-    "nix", "eval", "--raw", "--no-write-lock-file",
-    f"{flake}#nixosConfigurations.{args.host}.config.system.build.toplevel",
-  ], text=True).strip()
-  prepare = getattr(args, "prepare_switch", None)
-  if prepare and str(Path("/run/current-system").resolve()) == target:
+  installable = f"{flake}#nixosConfigurations.{args.host}.config.system.build.toplevel"
+  target = store_path(subprocess.check_output([
+    "nix", "eval", "--raw", "--no-write-lock-file", installable,
+  ], text=True).strip())
+  if str(Path("/run/current-system").resolve()) == target:
     # A switch can select this system before Home Manager activation fails.
     # Retry only explicitly declared failed activations, without transferring
     # network ownership or restarting healthy services on every notification.
@@ -264,23 +267,23 @@ def upgrade(args, caches):
       ], text=True).strip()
       if state == "failed":
         subprocess.run(["systemctl", "start", unit], check=True)
-    print("Selected system is already running; leaving network ownership unchanged.", flush=True)
+    print("Selected system is already running.", flush=True)
     return
-  verify([target], caches)
-  # Keep the downloaded closure rooted until switch creates its generation.
+  # CI verifies publication. Nix substitutes and validates missing paths, with
+  # local and remote builds disabled by the upgrade service.
   with tempfile.TemporaryDirectory(prefix="nixos-upgrade-") as staging:
-    if prepare:
-      # Preparation may stop the connection carrying the private cache.
-      subprocess.run([
-        "nix", "build", "--out-link", str(Path(staging) / "system"), "--no-write-lock-file",
-        f"{flake}#nixosConfigurations.{args.host}.config.system.build.toplevel",
-      ], check=True)
-      subprocess.run([prepare], check=True)
-    # Verification, download and activation select the same immutable commit.
-    signal.alarm(0)
+    # Keep the downloaded closure rooted until switch creates its generation.
+    root = Path(staging) / "system"
     subprocess.run([
-      args.rebuild, "switch", "--no-write-lock-file", "--flake", f"{flake}#{args.host}",
+      "nix", "build", "--out-link", str(root), "--no-write-lock-file", installable,
     ], check=True)
+    if str(root.resolve(strict=True)) != target:
+      raise RuntimeError("Downloaded system does not match the selected store path")
+    prepare = getattr(args, "prepare_switch", None)
+    if prepare:
+      subprocess.run([prepare], check=True)
+    signal.alarm(0)
+    subprocess.run([args.rebuild, "switch", "--store-path", target], check=True)
 
 
 def refresh(private, public, max_bytes):
@@ -304,7 +307,7 @@ def refresh(private, public, max_bytes):
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("mode", choices=["publish", "upgrade", "refresh", "verify"])
-  parser.add_argument("--netrc", required=True)
+  parser.add_argument("--netrc")
   parser.add_argument("--timeout", type=int, default=900)
   parser.add_argument("--max-mib", type=int, default=512)
   parser.add_argument("--flake")
@@ -316,12 +319,16 @@ def main():
   args = parser.parse_args()
   if args.timeout <= 0 or args.max_mib < 0:
     parser.error("timeout must be positive and max-mib must be nonnegative")
-  if args.mode == "upgrade" and not all((args.flake, args.host, args.rebuild)):
-    parser.error("upgrade requires --flake, --host and --rebuild")
-  credentials = netrc.netrc(args.netrc).authenticators(urlsplit(PRIVATE).hostname)
-  if not credentials:
-    parser.error("netrc has no private-cache credentials")
-  private, public = Cache(PRIVATE, credentials), Cache(PUBLIC)
+  if args.mode == "upgrade":
+    if not all((args.flake, args.host, args.rebuild)):
+      parser.error("upgrade requires --flake, --host and --rebuild")
+  else:
+    if not args.netrc:
+      parser.error(f"{args.mode} requires --netrc")
+    credentials = netrc.netrc(args.netrc).authenticators(urlsplit(PRIVATE).hostname)
+    if not credentials:
+      parser.error("netrc has no private-cache credentials")
+    private, public = Cache(PRIVATE, credentials), Cache(PUBLIC)
 
   def timed_out(signum, frame):
     raise TimeoutError("Cache readiness deadline exceeded; leaving the running system unchanged")
@@ -332,7 +339,7 @@ def main():
     if args.mode == "publish":
       publish(args, private, public)
     elif args.mode == "upgrade":
-      upgrade(args, [public, private])
+      upgrade(args)
     elif args.mode == "refresh":
       refresh(private, public, args.max_mib * 1024 * 1024)
     else:

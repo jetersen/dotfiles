@@ -64,7 +64,6 @@ in
     systemd.services.nixos-upgrade = {
       script = lib.mkForce ''
         ${cachePolicy}/bin/nixos-cache-policy upgrade \
-          --netrc ${lib.escapeShellArg cacheNetrc} \
           --flake ${lib.escapeShellArg "git+https://forgejo.jetersen.dev/jetersen/dotfiles.git?ref=main"} \
           --host ${lib.escapeShellArg config.networking.hostName} \
           --rebuild ${config.system.build.nixos-rebuild}/bin/nixos-rebuild \
@@ -100,14 +99,23 @@ in
     # still installed here; narinfo queries alone do not renew Attic's access time.
     systemd.services.nixos-cache-retention = {
       description = "Refresh cached binaries for installed NixOS generations";
-      after = [ "network-online.target" ];
+      after = [
+        "network-online.target"
+        "nix-gc.service"
+        "nix-optimise.service"
+        "nixos-upgrade.service"
+      ];
       wants = [ "network-online.target" ];
+      # An upgrade can activate a new unit definition while retention is running.
+      restartIfChanged = false;
       path = [ config.nix.package ];
       serviceConfig = {
         Type = "oneshot";
         ExecStart = "${cachePolicy}/bin/nixos-cache-policy refresh --netrc ${cacheNetrc}";
         TimeoutStartSec = "16min";
         Nice = 10;
+        CPUWeight = 10;
+        IOWeight = 10;
       };
     };
     systemd.timers.nixos-cache-retention = {
