@@ -8,6 +8,7 @@
   gtk3,
   webkitgtk_4_1,
   alsa-lib,
+  libpulseaudio,
   openssl,
   glib-networking,
   libappindicator-gtk3,
@@ -29,6 +30,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     gtk3
     webkitgtk_4_1
     alsa-lib
+    libpulseaudio
     openssl
     glib-networking
     gst_all_1.gst-plugins-base
