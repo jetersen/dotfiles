@@ -265,7 +265,7 @@ class UpgradeTests(unittest.TestCase):
     first, second = run.call_args_list
     self.assertEqual(first.args[0][:3], ["nix", "build", "--out-link"])
     self.assertEqual(first.args[0][4:], ["--no-write-lock-file", installable])
-    self.assertEqual(second.args[0], [args.rebuild, "switch", "--store-path", SYSTEM])
+    self.assertEqual(second.args[0], [args.rebuild, "switch", "--no-reexec", "--store-path", SYSTEM])
 
   def test_mismatched_download_never_invokes_rebuild(self):
     args = argparse.Namespace(flake="git+https://example.test/dotfiles.git?ref=main", host="framework", rebuild="rebuild")

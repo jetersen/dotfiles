@@ -283,7 +283,9 @@ def upgrade(args):
     if prepare:
       subprocess.run([prepare], check=True)
     signal.alarm(0)
-    subprocess.run([args.rebuild, "switch", "--store-path", target], check=True)
+    # Some nixos-rebuild versions re-execute through a fresh evaluation even
+    # with --store-path. Switch using the rebuild executable we already have.
+    subprocess.run([args.rebuild, "switch", "--no-reexec", "--store-path", target], check=True)
 
 
 def refresh(private, public, max_bytes):
