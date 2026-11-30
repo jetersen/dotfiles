@@ -1,4 +1,5 @@
 {
+  lib,
   jetbrains,
   fetchurl,
   curl,
@@ -9,13 +10,19 @@
 # Keep nixpkgs' launcher, desktop integration and native-library fixes while
 # the pinned channels catch up with the Rider release.
 jetbrains.rider.overrideAttrs (previous: {
-  version = "2026.3";
+  version = "2026.3.0.2";
   passthru = previous.passthru // {
-    buildNumber = "263.7307.258";
+    buildNumber = "263.7307.355";
   };
   src = fetchurl {
-    url = "https://download.jetbrains.com/rider/JetBrains.Rider-2026.3.tar.gz";
-    hash = "sha256-Hvx0/9CuHt8UN7NWKezwhi65dGQwxDE+bu9AhXUWXCE=";
+    url = "https://download.jetbrains.com/rider/JetBrains.Rider-2026.3.0.2.tar.gz";
+    hash = "sha256-0+hDE1lw1IxYAzaQIpv1llSXq1seEbrBuecHQyMiA7c=";
+  };
+  meta = previous.meta // {
+    # Rider 2026.3.0.1 and later ship the Brotli fix missing from the nixpkgs release.
+    knownVulnerabilities = lib.filter (issue: !(lib.hasPrefix "CVE-2026-111497;" issue)) (
+      previous.meta.knownVulnerabilities or [ ]
+    );
   };
   buildInputs = previous.buildInputs ++ [
     curl
