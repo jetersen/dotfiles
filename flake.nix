@@ -96,7 +96,7 @@
       flake = false;
     };
     skill-finder = {
-      url = "git+https://github.com/vercel-labs/skills.git?rev=281623211e5a315d8c60dc08bf5cd911c1d8fd46&shallow=1";
+      url = "git+https://github.com/vercel-labs/skills.git?rev=9c372421a5bde5e9b060dac693b719e40ef61c52&shallow=1";
       flake = false;
     };
     lambda-tools-source = {
