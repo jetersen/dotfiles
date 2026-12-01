@@ -25,6 +25,7 @@ let
 in
 {
   home.packages = with pkgs; [
+    antigravity.fhs
     tiny-rdm
     rustdesk-flutter
     (callPackage ../packages/rider.nix { })
