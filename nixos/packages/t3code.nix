@@ -12,6 +12,7 @@
   fish,
   codex,
   claude-code,
+  antigravity-cli,
   cliArchive,
   cliUrl,
   desktopImage,
@@ -27,6 +28,7 @@ let
     fish
     codex
     claude-code
+    antigravity-cli
   ];
   cli = stdenv.mkDerivation {
     pname = "t3";

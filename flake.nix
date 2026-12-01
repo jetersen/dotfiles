@@ -296,6 +296,7 @@
         version = pkgs.lib.removePrefix "varlock@" (githubReleaseTag "varlock-source");
       };
       packages.x86_64-linux.claude-code = pkgsMaster.claude-code;
+      packages.x86_64-linux.antigravity-cli = pkgsMaster.antigravity-cli;
       packages.x86_64-linux.codex = pkgsMaster.codex;
       # Upstream's Nix manifest can lag behind its published CLI release.
       packages.x86_64-linux.aspire-cli = inputs.aspire.packages.x86_64-linux.aspire-cli.overrideAttrs {
@@ -315,6 +316,7 @@
         desktopUrl = locked.nodes.t3code-desktop.locked.url;
         codex = inputs.self.packages.x86_64-linux.codex;
         claude-code = inputs.self.packages.x86_64-linux.claude-code;
+        antigravity-cli = inputs.self.packages.x86_64-linux.antigravity-cli;
       };
       packages.x86_64-linux.t3code-idle-update =
         pkgs.callPackage ./nixos/packages/t3code-idle-update.nix
