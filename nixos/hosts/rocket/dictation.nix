@@ -26,6 +26,7 @@ in
 {
   home-manager.users.joseph = {
     home.packages = [ dictate ];
+    xdg.dataFile."whisper/model.bin".source = model;
     dotfiles.niri.extraConfig = ''
       binds {
         Mod+T repeat=false hotkey-overlay-title="Start / finish dictation" { spawn "${lib.getExe dictate}"; }

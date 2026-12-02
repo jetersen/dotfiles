@@ -20,6 +20,9 @@ The desktop uses Niri and Dux. Shared shortcuts live in the
 [Niri configuration](nixos/assets/config/niri/cfg/keybinds.kdl).
 Run `unlock-keyring` from a terminal if an app needs stored credentials.
 
+Rocket's dictation model is available at `~/.local/share/whisper/model.bin`.
+Home Manager updates this symlink when the configured Whisper model changes.
+
 [Home Manager](nixos/home/development.nix) defines the global development tools.
 Use direnv or a Nix development shell for project-specific toolchains:
 
