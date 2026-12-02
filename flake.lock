@@ -31,10 +31,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796104535,
-        "narHash": "sha256-EVu8PKnPIz8e/+zj9CvNEGys6efn0/9ymymc8+g/v/A=",
+        "lastModified": 1796175750,
+        "narHash": "sha256-4jKcLS6/lnDUv3Om1jvwCY9wd443fSp5nAx4HI214IA=",
         "ref": "main",
-        "rev": "c6e0dea654fb6de40ef3980140917dee396512b5",
+        "rev": "e8483b70b887d9ac5181cc292472084e0a3b4165",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/microsoft/aspire.git"
@@ -439,10 +439,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1795958226,
-        "narHash": "sha256-cwreYPsXjb0jPbE1BJAugOc+xXi4UfH6U3WLJJ3NBdU=",
+        "lastModified": 1796139414,
+        "narHash": "sha256-StunNPOxevK93m78TUXd9/29ICxojoQiyM+wOK4g+wo=",
         "ref": "master",
-        "rev": "ea392e95934155edf72f1caece1d6ba4d05cbcbb",
+        "rev": "274a526859231d19c0de183ffb3b97857461b6c8",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixos-hardware.git"
@@ -469,11 +469,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1796106024,
-        "narHash": "sha256-I9IJTCzyQv+VH0RlzuNZtPuBnKlEI6HrlkNmZ+1blfk=",
+        "lastModified": 1796192400,
+        "narHash": "sha256-7Q/5R1u6y8GJK4IC+y5YOAFX/xA3T/hcJNwFI6Lk9I0=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "4de5f8cf50c671b69b2d60881704b0d8fdd10aa9",
+        "rev": "74d29f37f0d63d4413b48cf4589e6fa124f7cec6",
         "type": "github"
       },
       "original": {
@@ -485,11 +485,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1795911899,
-        "narHash": "sha256-SBSMjrMszjivAkz/ppocNu6AF7GIxCeLJvV/V5C1fTg=",
-        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "lastModified": 1796087880,
+        "narHash": "sha256-F5k2iGWFHyuGmoT591I+1h26ZbdInh3jETd62cCn8W4=",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1132319.e713fda5ec9f/nixexprs.tar.xz"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1133805.c555305170f8/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
@@ -859,10 +859,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796106588,
-        "narHash": "sha256-bj2yR4dSCiiGGlzFOlJTc7O9/B8hqq6yQOeE3soRXfg=",
+        "lastModified": 1796184121,
+        "narHash": "sha256-OF7BsE/6FoxHY0GVDVgCIhHHDH3UR7Bs45/Etg4HG4I=",
         "ref": "main",
-        "rev": "837e3a1bc8229981aa912bfaf1b90c797687150d",
+        "rev": "97727b732476f0eb8a4b92a40f95beea8089ccfc",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/0xc000022070/zen-browser-flake.git"
