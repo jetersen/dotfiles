@@ -65,7 +65,7 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    crane.url = "git+https://github.com/ipetkov/crane.git?rev=95e62def851e9d650f0eab63cb4f59a3306e20bd&shallow=1";
+    crane.url = "git+https://github.com/ipetkov/crane.git?rev=5b11710bb76ad7a97764dc630775a89d34d8c019&shallow=1";
     disko = {
       url = "git+https://github.com/nix-community/disko.git?ref=master&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
