@@ -31,10 +31,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796257619,
-        "narHash": "sha256-giG652gf8QCpWodBTQ51BxZkShRjWMgE9SBV4i4yfNg=",
+        "lastModified": 1796278174,
+        "narHash": "sha256-UCFq6nmFJt60rPyzb+7WceWXoXHegVTNBEw7SJi1aps=",
         "ref": "main",
-        "rev": "23b29db6313d25b1c0b2e67fe0f866979e0c14b1",
+        "rev": "ae85da5c431edc8ebb551965c9239186d9b4f6de",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/microsoft/aspire.git"
@@ -456,11 +456,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796098639,
-        "narHash": "sha256-DsBQeSnGpnsa21R1qpsYawMA/PGbRDlV4y7VXYTH5xs=",
-        "rev": "8c5f4a7eea85fbc561588082cbc4da65305f3cda",
+        "lastModified": 1796214477,
+        "narHash": "sha256-ZObsgHd2N7Qsy3bofHrALI6B64LeCo+rVyVls86RaCs=",
+        "rev": "02c2b5b48355961ddce5bb2b7d5dd1a56449ed65",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.15522.8c5f4a7eea85/nixexprs.tar.xz"
+        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.15577.02c2b5b48355/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
@@ -469,11 +469,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1796260391,
-        "narHash": "sha256-hS8Z4qbNsXGZcYLrBAVwhu+8mw8lPkXoPbBF/m/0cLA=",
+        "lastModified": 1796274023,
+        "narHash": "sha256-WSIkgzkTAohgV5BUzPKkr1vGv7AsXHFdVTbK+Wiiewc=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "153288a90e9228f67da0724445dd0eff35570892",
+        "rev": "a26a898a80ca3af8f5fff68f58e472232d4ef5a8",
         "type": "github"
       },
       "original": {
@@ -859,10 +859,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796184121,
-        "narHash": "sha256-OF7BsE/6FoxHY0GVDVgCIhHHDH3UR7Bs45/Etg4HG4I=",
+        "lastModified": 1796272708,
+        "narHash": "sha256-FBoohwWijCJxc6tnkBSs6j0jBmDaKogwC/FJ8mLe5ME=",
         "ref": "main",
-        "rev": "97727b732476f0eb8a4b92a40f95beea8089ccfc",
+        "rev": "bcbb543bca0470d9da9125d5626d7a67be4a928a",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/0xc000022070/zen-browser-flake.git"
