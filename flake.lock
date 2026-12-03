@@ -840,13 +840,13 @@
     "vite-plus-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-heUu4j0ECw9Cdp9LlUM2rskyNJdnanIvW/zMiQ5fXyI=",
+        "narHash": "sha256-r9jo+yxbD0oBVSIMpqYPMcWDxqWjOe2YkIcJgGEL/4E=",
         "type": "file",
-        "url": "https://github.com/voidzero-dev/vite-plus/releases/download/v1.8.0/vp-x86_64-unknown-linux-gnu.tar.gz"
+        "url": "https://github.com/voidzero-dev/vite-plus/releases/download/v1.9.0/vp-x86_64-unknown-linux-gnu.tar.gz"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/voidzero-dev/vite-plus/releases/download/v1.8.0/vp-x86_64-unknown-linux-gnu.tar.gz"
+        "url": "https://github.com/voidzero-dev/vite-plus/releases/download/v1.9.0/vp-x86_64-unknown-linux-gnu.tar.gz"
       }
     },
     "zen-browser": {
