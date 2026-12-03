@@ -31,10 +31,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796252445,
-        "narHash": "sha256-M+kDCkH7zgAkQYnn4efAzvd3zIIzp7cRvQZgzJKXjAw=",
+        "lastModified": 1796257619,
+        "narHash": "sha256-giG652gf8QCpWodBTQ51BxZkShRjWMgE9SBV4i4yfNg=",
         "ref": "main",
-        "rev": "608cb2a68fc6d83ac12c7eff90a0ec2325f0eb57",
+        "rev": "23b29db6313d25b1c0b2e67fe0f866979e0c14b1",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/microsoft/aspire.git"
@@ -469,11 +469,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1796256041,
-        "narHash": "sha256-esoxuyZKEU8nfyUkz1EbiWz1hxeqr7ouZ5RBCCQgigI=",
+        "lastModified": 1796260391,
+        "narHash": "sha256-hS8Z4qbNsXGZcYLrBAVwhu+8mw8lPkXoPbBF/m/0cLA=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "6f5d02825e4fec676cb4aa9ad952b4e93b93c7f1",
+        "rev": "153288a90e9228f67da0724445dd0eff35570892",
         "type": "github"
       },
       "original": {
