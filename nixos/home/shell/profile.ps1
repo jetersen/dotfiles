@@ -14,23 +14,6 @@ function dip {
 
 function cws { Set-Location "$($developmentWorkspace.Get(0))" }
 
-function ride {
-  param (
-    [string] $path = "."
-  )
-  if (Test-Path -LiteralPath $path -PathType Leaf) {
-    $project = Get-Item -LiteralPath $path
-  } else {
-    $project = $null
-    foreach ($extension in @("*.slnx", "*.slnf", "*.sln", "*.csproj")) {
-      $project = Get-ChildItem -Path $path -Filter $extension -File -Recurse -Depth 3 | Select-Object -First 1
-      if ($project) { break }
-    }
-  }
-  $target = if ($project) { $project.FullName } else { $path }
-  Start-Process -FilePath rider -ArgumentList ('"' + $target.Replace('"', '\"') + '"')
-}
-
 function clean-sln {
   & fd -HI -t d '^(\.vs|bin|obj)$' -x rm -rf
 }

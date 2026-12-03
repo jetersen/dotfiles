@@ -27,7 +27,6 @@ in
   home.packages = with pkgs; [
     tiny-rdm
     rustdesk-flutter
-    (callPackage ../packages/rider.nix { })
     pkgsMaster.discord
     dotfilesPackages.dotnet-sdk
     (symlinkJoin {

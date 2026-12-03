@@ -3,17 +3,6 @@ open() {
   disown
 }
 
-ride() {
-  local file target="${1:-.}"
-  if [[ ! -f "$target" ]]; then
-    for ext in slnx slnf sln csproj; do
-      file=$(fd --ignore-case --no-ignore --absolute-path --max-depth 3 --max-results 1 --threads 1 --type file --extension "$ext" . "$target")
-      if [[ -n "$file" ]]; then target="$file"; break; fi
-    done
-  fi
-  nohup rider "$target" >/dev/null 2>&1 &
-}
-
 github-auto-merge() {
   local fields="number,autoMergeRequest,reviewDecision"
   local prs

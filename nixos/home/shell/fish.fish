@@ -26,23 +26,6 @@ function github-auto-merge
     end
   end
 end
-function ride
-  set -l target .
-  if test (count $argv) -gt 0
-    set target $argv[1]
-  end
-  if not test -f "$target"
-    for ext in slnx slnf sln csproj
-      set -l file (fd --ignore-case --no-ignore --absolute-path --max-depth 3 --max-results 1 --threads 1 --type file --extension $ext . "$target")
-      if test -n "$file"
-        set target $file
-        break
-      end
-    end
-  end
-  command nohup rider "$target" >/dev/null 2>&1 &
-  disown
-end
 source "$HOME/.config/shell/clone.fish"
 
 function cws
