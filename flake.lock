@@ -31,10 +31,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796279378,
-        "narHash": "sha256-aw9ME4xcxpl0cC75y64WZLJsbW/MquGF8e39Djay5G4=",
+        "lastModified": 1796347767,
+        "narHash": "sha256-OxbOnG8u7eOYXqRmv3zvYBc8UwRImlXhvGxgwHCp5Fw=",
         "ref": "main",
-        "rev": "814f9dafb0ec0bcc787dc399ef8773ac1b8f54dc",
+        "rev": "2e31a5b70f3786ecec52d8fa4101b121f6142319",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/microsoft/aspire.git"
@@ -469,11 +469,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1796279196,
-        "narHash": "sha256-lr+RxmAzRHICNqQVKiwlyTPCEacKzzEst9quBRJaQOI=",
+        "lastModified": 1796363919,
+        "narHash": "sha256-uqP9vTU5hbATpnlCuKymhpU1Ybxm1ppiHB3LJY9b+2c=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "00d420509e7033b8afcee58252dae0f86102c5d4",
+        "rev": "1928130b55ea76ecb1709ffa727beb51192daf9f",
         "type": "github"
       },
       "original": {
@@ -774,10 +774,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796279534,
-        "narHash": "sha256-RQIgMGGJek6BsiLIS4ahsLx2agij1PQExO9lx7Fd76M=",
+        "lastModified": 1796303628,
+        "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
         "ref": "master",
-        "rev": "3ff784e2712f4eb94d8f4525710008c73e050f2d",
+        "rev": "d797e27c9d03344ffafabb8552549441517b04df",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Mic92/sops-nix.git"
@@ -859,10 +859,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796272708,
-        "narHash": "sha256-FBoohwWijCJxc6tnkBSs6j0jBmDaKogwC/FJ8mLe5ME=",
+        "lastModified": 1796363145,
+        "narHash": "sha256-rYZ4KHkH0lZ2DwjIs4u0PXpBbghWrs7CzouBMz5zQ/Q=",
         "ref": "main",
-        "rev": "bcbb543bca0470d9da9125d5626d7a67be4a928a",
+        "rev": "14997099cea2696c3b2e7a986e48f562739cf07a",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/0xc000022070/zen-browser-flake.git"
