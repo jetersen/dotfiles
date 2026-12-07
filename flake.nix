@@ -26,7 +26,7 @@
       flake = false;
     };
     proton-ge-source = {
-      url = "file+https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-16/GE-Proton11-16-x86_64.tar.gz";
+      url = "file+https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-17/GE-Proton11-17-x86_64.tar.gz";
       flake = false;
     };
     topf-source = {
