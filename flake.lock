@@ -31,10 +31,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796620726,
-        "narHash": "sha256-6phyT1++FJUrYPLvpVKIQj1XzrbKgRN25xXszhheOis=",
+        "lastModified": 1796711322,
+        "narHash": "sha256-4eCagnCGi6FNtkYfAMN6DdewLmqPXbM2RuWRZCc24DY=",
         "ref": "main",
-        "rev": "96a8306459e32fd2f489d0ea3d62e578bab17cf3",
+        "rev": "36d6ca6e716feb3d29740089bcc700e6ffc4afb3",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/microsoft/aspire.git"
@@ -165,10 +165,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796026689,
-        "narHash": "sha256-D95UsazXHYGv3cCKoiKAdkWttY+IewbtrCy1IB/b7rQ=",
+        "lastModified": 1796676218,
+        "narHash": "sha256-EyuYIgWgkbFl8xgHlIFr/5bZLhodge8AYVWKnc/bGm8=",
         "ref": "master",
-        "rev": "b4b178f363e2e301a6137d734414b1c0182690aa",
+        "rev": "4c5311618475463ea759d4a6f8db95e135e665e4",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/disko.git"
@@ -469,11 +469,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1796624625,
-        "narHash": "sha256-JFQpe7vYwQC4U9D0XRp2BndDylBzNzLCIKPd+q1oBiE=",
+        "lastModified": 1796710317,
+        "narHash": "sha256-j76H6RY4spjFRi9n/BOJ7/wyk66DuyiXR89mLgN7JhM=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "61dbd509b9804c967070957f6e6345e9e3124970",
+        "rev": "1198021236b4999135a8d3d7599edb16226675df",
         "type": "github"
       },
       "original": {
@@ -774,10 +774,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796303628,
-        "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
+        "lastModified": 1796436265,
+        "narHash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc=",
         "ref": "master",
-        "rev": "d797e27c9d03344ffafabb8552549441517b04df",
+        "rev": "c60841d57ffe90c58b845298e873b63cca15afdd",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Mic92/sops-nix.git"
@@ -859,10 +859,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796591211,
-        "narHash": "sha256-HJQuYdmG6HpYdDmbUQjkPBdJLsnGzzohZmCywgIcszI=",
+        "lastModified": 1796702469,
+        "narHash": "sha256-5XVtyHKdi5x6iI9y3EofUB8Xehaen1ptBTUDZxH5kQo=",
         "ref": "main",
-        "rev": "de14ed464de4f887db6b6679db3d3efa295deb41",
+        "rev": "07fce4ada14b362d95807a6acaaadd70401e5335",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/0xc000022070/zen-browser-flake.git"
