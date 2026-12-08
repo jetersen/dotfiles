@@ -792,25 +792,25 @@
     "t3code-cli": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-KwxY945LxEVjSH+5UkAxUeBoQqjLDFF6+OJnDGDD74Y=",
+        "narHash": "sha256-YBNXzuVg0txYSDvNEwZsAokLzzH8BLs7zq2CUR9Ngl8=",
         "type": "file",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-linux-x64.tar.gz"
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-linux-x64.tar.gz"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-linux-x64.tar.gz"
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-linux-x64.tar.gz"
       }
     },
     "t3code-desktop": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-QWfvdaCk/44INlReBYnEHw4Y2H+xl2ZFiTZLK49RXfg=",
+        "narHash": "sha256-/93FOsV80PSwelqnCVBbEGYQPHKbsJPnU6sLcHfNR+I=",
         "type": "file",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/T3-Code-x86_64.AppImage"
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/T3-Code-x86_64.AppImage"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/T3-Code-x86_64.AppImage"
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/T3-Code-x86_64.AppImage"
       }
     },
     "topf-source": {
