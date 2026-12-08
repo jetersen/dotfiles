@@ -206,7 +206,7 @@ let
       assertion =
         rocket.systemd.services."user@1000".serviceConfig.OOMScoreAdjust == -1000
         && !rocket.systemd.services."user@1000".restartIfChanged
-        && lib.hasInfix "DefaultOOMScoreAdjust=200" rocket.systemd.user.extraConfig
+        && rocket.systemd.user.settings.Manager.DefaultOOMScoreAdjust == 200
         && rocket.home-manager.users.joseph.systemd.user.services.t3code.Service.OOMScoreAdjust == -1000
         &&
           rocket.home-manager.users.joseph.systemd.user.services.t3code.Service.ManagedOOMPreference == "omit"

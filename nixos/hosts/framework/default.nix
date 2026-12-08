@@ -19,7 +19,7 @@
     ./disk.nix
   ];
 
-  programs.dms-shell.package = pkgs.callPackage ../../packages/dms-screen-idle.nix {
+  programs.dux-shell.package = pkgs.callPackage ../../packages/dms-screen-idle.nix {
     dms = pkgs.callPackage ../../packages/dms.nix {
       dms = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
     };

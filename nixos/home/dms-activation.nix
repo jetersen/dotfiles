@@ -7,7 +7,7 @@
   dmsCommonSource,
 }:
 let
-  dms = lib.escapeShellArg (lib.getExe osConfig.programs.dms-shell.package);
+  dms = lib.escapeShellArg (lib.getExe osConfig.programs.dux-shell.package);
   factoryBinds = pkgs.runCommand "niri-factory-binds.kdl" { } ''
     substitute ${dmsSource}/core/internal/config/embedded/niri-binds.kdl "$out" \
       --replace-fail '{{TERMINAL_COMMAND}}' alacritty

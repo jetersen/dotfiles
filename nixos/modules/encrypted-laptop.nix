@@ -30,7 +30,6 @@ in
       configurationLimit = 10;
     };
     boot.loader.efi.canTouchEfiVariables = true;
-    boot.initrd.systemd.enable = true;
     console.earlySetup = true;
 
     disko.devices = {

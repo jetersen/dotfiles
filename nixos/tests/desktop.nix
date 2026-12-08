@@ -55,7 +55,7 @@ let
         "framework"
       ];
   manifest = pkgs.writeText "desktop-test-manifest.json" (builtins.toJSON hosts);
-  frameworkDms = configurations.framework.config.programs.dms-shell.package;
+  frameworkDms = configurations.framework.config.programs.dux-shell.package;
 in
 pkgs.runCommand "desktop-activation-settings"
   {

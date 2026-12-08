@@ -26,7 +26,7 @@ in
     mkdir -m 700 "$TMPDIR/runtime"
     export XDG_RUNTIME_DIR="$TMPDIR/runtime"
     export QT_QPA_PLATFORM=offscreen
-    quickshell=${pkgs.lib.getExe configurations.rocket.config.programs.dms-shell.quickshell.package}
+    quickshell=${pkgs.lib.getExe configurations.rocket.config.programs.dux-shell.quickshell.package}
     # Exercise the executable DMS finds on PATH, including package collisions.
     for profile in ${configurations.rocket.config.system.path} ${configurations.framework.config.system.path}; do
       test "$(readlink -f "$profile/bin/quickshell")" = "$(readlink -f "$quickshell")"

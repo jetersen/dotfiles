@@ -23,7 +23,7 @@
     enable = true;
     useNautilus = false;
   };
-  programs.dms-shell = {
+  programs.dux-shell = {
     enable = true;
     # Override the upstream module's mkDefault while allowing host packages.
     package = lib.mkOverride 900 (
@@ -31,17 +31,13 @@
         dms = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
       }
     );
-    enableCalendarEvents = false;
-    enableAudioWavelength = false;
+    excludePackages = [ pkgs.cava ];
   };
   programs.dux-files = {
     enable = true;
     systemd.enable = true;
-    portal = {
-      enable = true;
-      preferred = true;
-      desktop = "niri";
-    };
+    package = inputs.dux-files.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    portal.enable = true;
   };
   # Desktop entries use TryExec and Exec names from the user's installed apps.
   systemd.user.services.dfiles.path = [

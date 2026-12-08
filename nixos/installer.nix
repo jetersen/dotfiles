@@ -15,12 +15,13 @@
 
   services.avahi = {
     enable = true;
-    publish = {
-      enable = true;
-      addresses = true;
+    settings.publish = {
+      disable-publishing = false;
+      publish-addresses = true;
     };
   };
 
-  image.baseName = lib.mkForce "nixos-26.05-framework-installer";
+  image.baseName = lib.mkForce "nixos-26.11-framework-installer";
+  boot.zfs.forceImportRoot = false;
   system.stateVersion = "26.05";
 }

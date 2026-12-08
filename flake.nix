@@ -2,7 +2,7 @@
   description = "Joseph's NixOS systems";
 
   inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
     nixpkgs-master.url = "github:NixOS/nixpkgs/master";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
     antigravity-cli-manifest = {
@@ -62,7 +62,7 @@
       flake = false;
     };
     home-manager = {
-      url = "git+https://github.com/nix-community/home-manager.git?ref=release-26.05&shallow=1";
+      url = "git+https://github.com/nix-community/home-manager.git?ref=release-26.11&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-index-database = {
@@ -398,9 +398,8 @@
             imports = [
               ./nixos/modules/desktop.nix
               inputs.dank-greeter.nixosModules.default
-              inputs.dux-files.nixosModules.default
             ];
-            programs.dms-shell.package =
+            programs.dux-shell.package =
               lib.mkDefault
                 inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
             environment.systemPackages = [

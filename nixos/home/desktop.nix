@@ -38,7 +38,7 @@
     name = "DMS Notepad";
     genericName = "Text Editor";
     comment = "Quick notes and text files in Dux Shell";
-    exec = "${lib.getExe osConfig.programs.dms-shell.package} ipc call notepad openFile %f";
+    exec = "${lib.getExe osConfig.programs.dux-shell.package} ipc call notepad openFile %f";
     icon = "dev.duxlabs.shell";
     categories = [
       "Utility"

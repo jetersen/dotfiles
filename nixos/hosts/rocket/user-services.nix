@@ -34,7 +34,7 @@ in
       OOMScoreAdjust = -1000;
     };
   };
-  systemd.user.extraConfig = "DefaultOOMScoreAdjust=200";
+  systemd.user.settings.Manager.DefaultOOMScoreAdjust = 200;
 
   # Apply the floor to an existing login without restarting the desktop. Also
   # protect the running server; changing a unit alone does not update its PID.
