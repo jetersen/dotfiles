@@ -12,6 +12,18 @@
         "url": "https://github.com/kenn-io/agentsview/releases/download/v0.47.0/agentsview_0.47.0_linux_amd64.tar.gz"
       }
     },
+    "antigravity-cli-manifest": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-a612GZ9Qh/ZIWKfedpNT4cc5SWy6PEITI26N1UsIaqw=",
+        "type": "file",
+        "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
+      }
+    },
     "apicompat-source": {
       "flake": false,
       "locked": {
@@ -665,6 +677,7 @@
     "root": {
       "inputs": {
         "agentsview-source": "agentsview-source",
+        "antigravity-cli-manifest": "antigravity-cli-manifest",
         "apicompat-source": "apicompat-source",
         "aspire": "aspire",
         "aspire-cli-source": "aspire-cli-source",

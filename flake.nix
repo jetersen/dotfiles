@@ -5,6 +5,10 @@
     nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz";
     nixpkgs-master.url = "github:NixOS/nixpkgs/master";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
+    antigravity-cli-manifest = {
+      url = "file+https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json";
+      flake = false;
+    };
     aspire = {
       url = "git+https://github.com/microsoft/aspire.git?ref=main&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -296,7 +300,25 @@
         version = pkgs.lib.removePrefix "varlock@" (githubReleaseTag "varlock-source");
       };
       packages.x86_64-linux.claude-code = pkgsMaster.claude-code;
-      packages.x86_64-linux.antigravity-cli = pkgsMaster.antigravity-cli;
+      packages.x86_64-linux.antigravity-cli = pkgsMaster.antigravity-cli.overrideAttrs (previous: {
+        passthru = builtins.removeAttrs previous.passthru [ "updateScript" ] // {
+          sources =
+            let
+              manifest = builtins.fromJSON (builtins.readFile inputs.antigravity-cli-manifest.outPath);
+            in
+            {
+              inherit (manifest) version;
+              platforms.x86_64-linux.glibc = {
+                inherit (manifest) url;
+                hash = builtins.convertHash {
+                  hash = manifest.sha512;
+                  hashAlgo = "sha512";
+                  toHashFormat = "sri";
+                };
+              };
+            };
+        };
+      });
       packages.x86_64-linux.codex = pkgsMaster.codex;
       # Upstream's Nix manifest can lag behind its published CLI release.
       packages.x86_64-linux.aspire-cli = inputs.aspire.packages.x86_64-linux.aspire-cli.overrideAttrs {
