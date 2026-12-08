@@ -308,6 +308,17 @@ let
     }
     {
       assertion =
+        let
+          frameworkEnv = framework.systemd.services.tailscale-multi-profile.environment;
+          rocketEnv = rocket.systemd.services.tailscale-multi-profile.environment;
+        in
+        frameworkEnv.TS_EXPERIMENTAL_DNS_FALLBACK_PROBE == "example.org"
+        && frameworkEnv.TS_EXPERIMENTAL_DNS_FALLBACK_PRIVATE_DOMAINS == "jetersen.dev"
+        && !(rocketEnv ? TS_EXPERIMENTAL_DNS_FALLBACK_PROBE);
+      message = "Framework must opt into public DNS failover while keeping jetersen.dev on homelab DNS";
+    }
+    {
+      assertion =
         lib.all
           (
             host:

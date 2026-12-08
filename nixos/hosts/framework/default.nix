@@ -31,6 +31,10 @@
     stateDirectory = "tailscale-multi-profile-test";
     interfaceName = "tailscale-mp";
   };
+  systemd.services.tailscale-multi-profile.environment = {
+    TS_EXPERIMENTAL_DNS_FALLBACK_PROBE = "example.org";
+    TS_EXPERIMENTAL_DNS_FALLBACK_PRIVATE_DOMAINS = "jetersen.dev";
+  };
   users.users.joseph.uid = 1000;
   # Authenticate relay connections through the existing tailnet SSH policy.
   services.tailscale.extraSetFlags = [

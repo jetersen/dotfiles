@@ -67,3 +67,9 @@ systemd-resolved. NetworkManager supplies the network's DNS servers to resolved;
 Tailscale reads that underlay configuration and adds the tailnets' DNS policy.
 `/etc/resolv.conf` stays linked to resolved's stub resolver, including across
 NixOS activation and Tailscale restarts.
+
+Framework uses the homelab's filtering resolvers for public DNS. If a public
+lookup fails and the homelab also fails a separate health check, Framework
+retries the lookup using DNS from its current network. Fallback answers expire
+within one second so new lookups can return to homelab filtering when it
+recovers. Homelab, work and MagicDNS names stay on their configured resolvers.
