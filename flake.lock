@@ -841,13 +841,13 @@
     "varlock-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-l27EVwjkeOHU/c9UwvoK4NVkf2ShLZ2f8Rm6vSsTsGk=",
+        "narHash": "sha256-DREOqNQ377gBuceN0FW/r1rlRMf4jaZZWO8LHv4CRrY=",
         "type": "file",
-        "url": "https://github.com/dmno-dev/varlock/releases/download/varlock@1.25.0/varlock-linux-x64.tar.gz"
+        "url": "https://github.com/dmno-dev/varlock/releases/download/varlock@1.26.0/varlock-linux-x64.tar.gz"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/dmno-dev/varlock/releases/download/varlock@1.25.0/varlock-linux-x64.tar.gz"
+        "url": "https://github.com/dmno-dev/varlock/releases/download/varlock@1.26.0/varlock-linux-x64.tar.gz"
       }
     },
     "vite-plus-source": {

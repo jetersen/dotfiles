@@ -38,7 +38,7 @@
       flake = false;
     };
     varlock-source = {
-      url = "file+https://github.com/dmno-dev/varlock/releases/download/varlock@1.25.0/varlock-linux-x64.tar.gz";
+      url = "file+https://github.com/dmno-dev/varlock/releases/download/varlock@1.26.0/varlock-linux-x64.tar.gz";
       flake = false;
     };
     vite-plus-source = {
