@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-rusqlite = "0.43"
+rusqlite = "0.44"
 
 [profile.release]
 opt-level = "s"
