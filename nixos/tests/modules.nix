@@ -342,6 +342,8 @@ let
             && builtins.elem "systemd-resolved.service" daemon.wants
             && lib.hasInfix "--state=${stateFile}" daemon.serviceConfig.ExecStart
             && lib.hasInfix "--tun=${c.dotfiles.tailscaleMultinet.interfaceName}" daemon.serviceConfig.ExecStart
+            && !(daemon.environment ? TS_NO_LOGS_NO_SUPPORT)
+            && !lib.hasInfix "--no-logs-no-support" daemon.serviceConfig.ExecStart
             && c.systemd.services.NetworkManager-wait-online.enable
             && c.networking.networkmanager.dns == "systemd-resolved"
             && !c.networking.networkmanager.settings.connectivity.enabled

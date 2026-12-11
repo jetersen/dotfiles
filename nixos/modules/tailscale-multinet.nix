@@ -65,7 +65,6 @@ in
         "NetworkManager-wait-online.service"
       ];
       environment = {
-        TS_NO_LOGS_NO_SUPPORT = "true";
         TS_DISABLE_UPNP = "true";
       };
       path = [
