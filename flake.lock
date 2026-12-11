@@ -15,7 +15,7 @@
     "antigravity-cli-manifest": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-hRGWSG6hPHrSsW9Sqb1LEQy5jMQ6ah6uobzRW0AgT5A=",
+        "narHash": "sha256-RH+L8/QMDpZwdKkU9DnoGm6DpK7jnd3x9gXRRYylCZs=",
         "type": "file",
         "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
       },
@@ -43,10 +43,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796795763,
-        "narHash": "sha256-egQ4c4u6hqs7NwH1zS/I/U1hqMdwhTHtL4di0ANIcoI=",
+        "lastModified": 1796965575,
+        "narHash": "sha256-CascGiMDIH6t8zaoRxCsSZxP2l16hyyNXslsoGFE4RQ=",
         "ref": "main",
-        "rev": "a205e42bf4da6c8236bf2bd6536ba35c8be9032a",
+        "rev": "047cb82d1545846d34faa4543ecbd80ef43595e3",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/microsoft/aspire.git"
@@ -177,10 +177,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796676218,
-        "narHash": "sha256-EyuYIgWgkbFl8xgHlIFr/5bZLhodge8AYVWKnc/bGm8=",
+        "lastModified": 1796912355,
+        "narHash": "sha256-wqU68YYaaIq4x24qBe3IrlnOwxrB5DPYrHY2gbDIcWs=",
         "ref": "master",
-        "rev": "4c5311618475463ea759d4a6f8db95e135e665e4",
+        "rev": "e1bafa5eb173b5449fd61e5cb39ec175418fb15e",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/disko.git"
@@ -451,10 +451,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796585350,
-        "narHash": "sha256-Dk0+iKrFuEIWe8OwbFun2M5pZ5+ddsqcqAa0bO6/alk=",
+        "lastModified": 1796906369,
+        "narHash": "sha256-vEeIESsXzY8A7cbv5ZdZ47ManqEcfrxcX6qUUvoxqQU=",
         "ref": "master",
-        "rev": "14eac95b1e36fede3d2c7e4f4c659b2ceb5307c1",
+        "rev": "0837393fc236f9decb96b58db40e637cef852410",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixos-hardware.git"
@@ -468,11 +468,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796465000,
-        "narHash": "sha256-hCvvJHIIXqLkWF3s8ea3wXsDV8QvGEtaSucBEtKTRHg=",
-        "rev": "c8885d2a398f53541d10ffc942829889bb43c941",
+        "lastModified": 1796759870,
+        "narHash": "sha256-mmnEk77AphSjhcMOY7CCmtB/PfQIg0iNzMWOxLbOgO0=",
+        "rev": "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.1344.c8885d2a398f/nixexprs.tar.xz"
+        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.1731.4d32be5ef474/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
@@ -481,11 +481,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1796798271,
-        "narHash": "sha256-QJZwbOb8IXmgpx41D68AmpuDG+4Tpwdzhv/E/Nz9kYg=",
+        "lastModified": 1796967362,
+        "narHash": "sha256-z4ls+tvxo6cfH+5TU2X2ZDLQ/21yAHa84a0FUo9g2Ng=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "2520b693f50641f6213032041e3107bb4f372c10",
+        "rev": "acd34017fc625ec1f09091cd56beff67e8b0d9d7",
         "type": "github"
       },
       "original": {
@@ -872,10 +872,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796783385,
-        "narHash": "sha256-MJUrce5yX8crZJeCWriCmWx2KjRMkcW1z0jvgNGBxBU=",
+        "lastModified": 1796912604,
+        "narHash": "sha256-gynJGCs4lnjbCPnFVV9POZAI87OgrDElg3rI4C6H7zg=",
         "ref": "main",
-        "rev": "8e7442c057db097f2b405d91f239ba9acef4a0b3",
+        "rev": "5232fa8576de46590d681a7ade3e4c9140b7b136",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/0xc000022070/zen-browser-flake.git"
