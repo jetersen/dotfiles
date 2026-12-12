@@ -21,8 +21,8 @@ enum Action {
   },
   Notify,
   Prune {
-    #[arg(long)]
-    nix_env: PathBuf,
+    #[arg(long, required_unless_present = "dry_run")]
+    nix_env: Option<PathBuf>,
     #[arg(long)]
     dry_run: bool,
   },

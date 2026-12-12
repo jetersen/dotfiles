@@ -1,4 +1,4 @@
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 use std::{
   fs,
   path::{Path, PathBuf},
@@ -64,7 +64,7 @@ fn expired(dir: &Path, current: &Path, booted: &Path, now: SystemTime) -> Result
   Ok(expired)
 }
 
-pub fn prune(nix_env: PathBuf, dry_run: bool) -> Result<()> {
+pub fn prune(nix_env: Option<PathBuf>, dry_run: bool) -> Result<()> {
   let dir = Path::new(PROFILES);
   let ids = expired(
     dir,
@@ -73,20 +73,20 @@ pub fn prune(nix_env: PathBuf, dry_run: bool) -> Result<()> {
     SystemTime::now(),
   )?;
   println!("Expired system generations: {ids:?}");
-  if !ids.is_empty() {
-    let mut cmd = Command::new(nix_env);
-    cmd
-      .arg("--profile")
-      .arg(dir.join("system"))
-      .arg("--delete-generations");
-    if dry_run {
-      cmd.arg("--dry-run");
-    }
-    ensure!(
-      cmd.args(ids.iter().map(u64::to_string)).status()?.success(),
-      "nix-env failed"
-    );
+  apply(dir, nix_env, dry_run, &ids)
+}
+
+fn apply(dir: &Path, nix_env: Option<PathBuf>, dry_run: bool, ids: &[u64]) -> Result<()> {
+  if dry_run || ids.is_empty() {
+    return Ok(());
   }
+  let status = Command::new(nix_env.context("Missing nix-env for generation deletion")?)
+    .arg("--profile")
+    .arg(dir.join("system"))
+    .arg("--delete-generations")
+    .args(ids.iter().map(u64::to_string))
+    .status()?;
+  ensure!(status.success(), "nix-env failed");
   Ok(())
 }
 
@@ -108,7 +108,10 @@ fn protects_recent_selected_rolled_back_and_booted() -> Result<()> {
   let now = SystemTime::now();
   assert!(expired(dir, &current, &booted, now)?.is_empty());
   let later = now + Duration::from_secs(8 * 86400);
-  assert_eq!(expired(dir, &current, &booted, later)?, [7, 6, 5, 4]);
+  let ids = expired(dir, &current, &booted, later)?;
+  assert_eq!(ids, [7, 6, 5, 4]);
+  apply(dir, Some(dir.join("missing-nix-env")), true, &ids)?;
+  assert!(apply(dir, None, false, &ids).is_err());
   fs::remove_dir(dir.join("6"))?;
   assert!(expired(dir, &current, &booted, later).is_err());
   fs::create_dir(dir.join("6"))?;
