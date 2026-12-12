@@ -1,0 +1,11 @@
+diff --git a/nix/tests/lanzaboote/system-profiles.nix b/nix/tests/lanzaboote/system-profiles.nix
+--- a/nix/tests/lanzaboote/system-profiles.nix
++++ b/nix/tests/lanzaboote/system-profiles.nix
+@@ -91,6 +91,7 @@
+         t.assertIn(f"{key} {entry['id']}", loader_conf)
+ 
+       machine.wait_for_unit("multi-user.target")
++      t.assertIn("Secure Boot: enabled (user)", machine.succeed("bootctl status"))
+       t.assertEqual(marker(), "system")
+ 
+       # The Nix store of the image is read-only, so nix-env cannot be used.
