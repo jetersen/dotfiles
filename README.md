@@ -29,6 +29,10 @@ Use direnv or a Nix development shell for project-specific toolchains:
 nix develop .#python
 ```
 
+Run `nix build --no-link .#agent-idle-update .#microfetch` to check the local
+Rust code. Both builds run rustfmt, Clippy with warnings denied, cargo-machete
+and the native tests.
+
 The Codex CLI and its local app server use the same Nix package. Closing a
 terminal leaves the server running. During upgrades, active turns and queued
 work keep the previous server running until the next idle check. Compare

@@ -1,11 +1,13 @@
 {
   lib,
+  callPackage,
   rustPlatform,
   pkg-config,
   sqlite,
 }:
 
 rustPlatform.buildRustPackage {
+  inherit (callPackage ./rust-checks.nix { }) nativeCheckInputs preCheck;
   pname = "agent-idle-update";
   version = "0.1.0";
   src = lib.fileset.toSource {

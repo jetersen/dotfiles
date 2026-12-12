@@ -28,7 +28,7 @@ in
     Service = {
       Type = "oneshot";
       Environment = [ "PATH=${pkgs.systemd}/bin" ];
-      ExecStart = ''${updater} ${name} ${marker} "${Service.ExecStart}"'';
+      ExecStart = "${updater} ${name} ${marker}";
       TimeoutStartSec = 30;
     };
   };

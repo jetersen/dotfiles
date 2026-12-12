@@ -1,4 +1,4 @@
-use crate::Result;
+use anyhow::{Context, Result};
 use serde::Deserialize;
 use serde_json::{Value, from_value, json};
 use std::{env, os::unix::net::UnixStream, time::Duration};
@@ -9,6 +9,22 @@ struct Page<T> {
   data: Vec<T>,
   #[serde(rename = "nextCursor")]
   next: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct ThreadRead {
+  thread: Thread,
+}
+
+#[derive(Deserialize)]
+struct Thread {
+  status: Status,
+}
+
+#[derive(Deserialize)]
+struct Response {
+  id: Option<Value>,
+  result: Option<Value>,
 }
 
 #[derive(Deserialize)]
@@ -23,20 +39,22 @@ enum Status {
 fn idle(mut call: impl FnMut(&str, Value) -> Result<Value>) -> Result<bool> {
   let mut cursor = None;
   loop {
-    let page: Page<String> = from_value(call("thread/loaded/list", json!({"cursor": cursor}))?)?;
+    let page: Page<String> = from_value(call("thread/loaded/list", json!({"cursor": cursor}))?)
+      .context("invalid thread/loaded/list response")?;
     for id in page.data {
-      let mut read = call(
+      let read: ThreadRead = from_value(call(
         "thread/read",
         json!({"threadId": id, "includeTurns": false}),
-      )?;
-      let status: Status = from_value(read["thread"]["status"].take())?;
-      if matches!(status, Status::Busy) {
+      )?)
+      .context("invalid thread/read response")?;
+      if matches!(read.thread.status, Status::Busy) {
         return Ok(false);
       }
       let queue: Page<serde::de::IgnoredAny> = from_value(call(
         "thread/queue/list",
         json!({"threadId": id, "limit": 1}),
-      )?)?;
+      )?)
+      .context("invalid thread/queue/list response")?;
       if !queue.data.is_empty() || queue.next.is_some() {
         return Ok(false);
       }
@@ -55,12 +73,11 @@ fn rpc(ws: &mut WebSocket<UnixStream>, method: &str, params: Value) -> Result<Va
   ))?;
   loop {
     if let Message::Text(text) = ws.read()? {
-      let mut response: Value = serde_json::from_str(&text)?;
-      if response["id"] == 1 {
+      let response: Response = serde_json::from_str(&text)?;
+      if response.id.as_ref().and_then(Value::as_u64) == Some(1) {
         return response
-          .get_mut("result")
-          .map(Value::take)
-          .ok_or_else(|| format!("{method} failed").into());
+          .result
+          .with_context(|| format!("Codex {method} failed"));
       }
     }
   }
@@ -68,9 +85,9 @@ fn rpc(ws: &mut WebSocket<UnixStream>, method: &str, params: Value) -> Result<Va
 
 pub fn check(pid: i32) -> Result<bool> {
   let socket = env::home_dir()
-    .ok_or("missing home directory")?
+    .context("missing home directory")?
     .join(".codex/app-server-control/app-server-control.sock");
-  let stream = UnixStream::connect(socket)?;
+  let stream = UnixStream::connect(socket).context("connecting to the Codex control socket")?;
   // A separately launched Codex daemon may own the CLI socket.
   if rustix::net::sockopt::socket_peercred(&stream)?
     .pid
@@ -91,9 +108,9 @@ pub fn check(pid: i32) -> Result<bool> {
     }),
   )?;
   ws.send(Message::text(r#"{"method":"initialized"}"#))?;
-  let result = idle(|method, params| rpc(&mut ws, method, params));
+  let idle = idle(|method, params| rpc(&mut ws, method, params))?;
   ws.close(None)?;
-  result
+  Ok(idle)
 }
 
 #[cfg(test)]
@@ -127,5 +144,13 @@ mod tests {
   #[test]
   fn missing_activity_data_is_an_error() {
     assert!(idle(|_, _| Ok(json!({}))).is_err());
+    let result = idle(|method, _| {
+      Ok(match method {
+        "thread/loaded/list" => json!({"data": ["test"]}),
+        "thread/read" => json!({"thread": "unexpected"}),
+        _ => unreachable!(),
+      })
+    });
+    assert!(result.is_err());
   }
 }

@@ -64,6 +64,7 @@ in
   # with Nix sharing/substituting the same outputs rather than running them twice.
   native-lanzaboote = configurations.framework.config.boot.lanzaboote.package;
   native-agent-idle-update = inputs.self.packages.x86_64-linux.agent-idle-update;
+  native-microfetch = inputs.self.packages.x86_64-linux.microfetch;
   native-pc2mqtt = inputs.self.packages.x86_64-linux.pc2mqtt;
   native-music-assistant-frontend = inputs.self.packages.x86_64-linux.music-assistant-frontend;
 }

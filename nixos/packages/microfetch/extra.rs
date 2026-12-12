@@ -1,14 +1,12 @@
 //! Workstation fields. Read live kernel state directly; cache expensive commands
 //! by immutable store target, never by a timeout or a Nix hash query.
-use crate::{Error, Fields};
+use microfetch_lib::{Error, UtsName, colors, cpu, desktop, release, system, uptime};
 use std::{
-  collections::BTreeSet,
-  env, format, fs,
+  collections::{BTreeMap, BTreeSet},
+  env, fs,
   io::{self, Write},
   path::{Path, PathBuf},
   process::{Command, Stdio},
-  string::{String, ToString},
-  vec::Vec,
 };
 
 fn read(path: impl AsRef<Path>) -> String {
@@ -78,18 +76,6 @@ fn versioned_package(name: &str) -> bool {
     .windows(3)
     .any(|w| w[0].is_ascii_digit() && w[1] == b'.' && w[2].is_ascii_digit())
 }
-fn count_profile_with(
-  profile: &Path,
-  cache: &Path,
-  query: impl FnOnce(&Path) -> Option<String>,
-) -> Option<u32> {
-  let target = fs::canonicalize(profile).ok()?;
-  // Only immutable store targets are safe cache keys.
-  if !target.starts_with("/nix/store") {
-    return None;
-  }
-  count_target_with(&target, cache, query)
-}
 fn count_target_with(
   target: &Path,
   cache: &Path,
@@ -132,11 +118,11 @@ fn packages() -> String {
     let Ok(target) = fs::canonicalize(profile) else {
       continue;
     };
-    if !seen.insert((kind, target)) {
+    if !target.starts_with("/nix/store") || !seen.insert((kind, target.clone())) {
       continue;
     }
-    let count = count_profile_with(
-      profile,
+    let count = count_target_with(
+      &target,
       &cache_root().join(format!("packages-{i}")),
       |target| {
         command(
@@ -170,10 +156,10 @@ fn shell_version(fallback: &str) -> String {
   };
   let key = target.to_string_lossy();
   let cache = cache_root().join("shell-version");
-  if target.starts_with("/nix/store") {
-    if let Some(value) = cached_value(&read(&cache), &key) {
-      return value;
-    }
+  if target.starts_with("/nix/store")
+    && let Some(value) = cached_value(&read(&cache), &key)
+  {
+    return value;
   }
   let Some(output) = command(&key, &["--version"]) else {
     return fallback.to_string();
@@ -189,50 +175,71 @@ fn shell_version(fallback: &str) -> String {
   }
   value
 }
-fn gpu_rows() -> Vec<String> {
-  let ids = read(env!("MICROFETCH_PCI_IDS"));
-  let mut result = Vec::new();
+#[derive(Default)]
+struct Graphics {
+  displays: BTreeMap<String, String>,
+  gpus: Vec<String>,
+}
+
+fn graphics() -> Graphics {
+  let mut result = Graphics::default();
   let Ok(entries) = fs::read_dir("/sys/class/drm") else {
     return result;
   };
+  let mut cards = Vec::new();
   for entry in entries.flatten() {
-    let name = entry.file_name().to_string_lossy().into_owned();
-    if !name.starts_with("card") || !name[4..].chars().all(|c| c.is_ascii_digit()) {
+    let name = entry.file_name();
+    let Some(card) = name.to_str().and_then(|s| s.strip_prefix("card")) else {
       continue;
-    }
-    let device = entry.path().join("device");
-    let vendor = read(device.join("vendor"))
-      .trim_start_matches("0x")
-      .to_string();
-    let id = read(device.join("device"))
-      .trim_start_matches("0x")
-      .to_string();
-    if vendor.is_empty() || id.is_empty() {
-      continue;
-    }
-    let mut in_vendor = false;
-    let mut label = format!("PCI {vendor}:{id}");
-    for line in ids.lines() {
-      if line.starts_with('#') || line.is_empty() {
-        continue;
+    };
+    if let Some((_, connector)) = card.split_once('-') {
+      if let Ok(bytes) = fs::read(entry.path().join("edid"))
+        && let Some(model) = edid_model(&bytes)
+      {
+        result.displays.insert(connector.to_owned(), model);
       }
-      if !line.starts_with('\t') {
-        in_vendor = line.starts_with(&format!("{vendor}  "));
-      } else if in_vendor && line.starts_with(&format!("\t{id}  ")) {
-        label = line[7..].trim().to_string();
+    } else if card.parse::<u32>().is_ok() {
+      let device = entry.path().join("device");
+      let hex = |field: &str| read(device.join(field)).trim_start_matches("0x").to_owned();
+      let vendor = hex("vendor");
+      let id = hex("device");
+      if !vendor.is_empty() && !id.is_empty() {
+        let driver = fs::read_link(device.join("driver")).ok();
+        cards.push((vendor, id, driver));
+      }
+    }
+  }
+
+  let ids = read(env!("MICROFETCH_PCI_IDS"));
+  let mut labels = BTreeMap::new();
+  let mut vendor = "";
+  for line in ids.lines() {
+    if line.starts_with('#') || line.is_empty() || line.starts_with("\t\t") {
+      continue;
+    }
+    if !line.starts_with('\t') {
+      vendor = line.split_once("  ").map_or("", |(id, _)| id);
+    } else if let Some((id, label)) = line[1..].split_once("  ")
+      && cards.iter().any(|(v, d, _)| v == vendor && d == id)
+    {
+      labels.insert((vendor, id), label.trim());
+      if labels.len() == cards.len() {
         break;
       }
     }
-    let driver = fs::read_link(device.join("driver"))
-      .ok()
-      .and_then(|p| p.file_name().map(|s| s.to_string_lossy().into_owned()));
-    if let Some(driver) = driver {
-      label.push_str(&format!(" [{driver}]"));
+  }
+  for (vendor, id, driver) in cards {
+    let mut label = labels
+      .get(&(vendor.as_str(), id.as_str()))
+      .map_or_else(|| format!("PCI {vendor}:{id}"), |label| label.to_string());
+    if let Some(name) = driver.as_deref().and_then(Path::file_name) {
+      label.push_str(&format!(" [{}]", name.to_string_lossy()));
     }
-    result.push(label);
+    result.gpus.push(label);
   }
   result
 }
+
 fn edid_model(edid: &[u8]) -> Option<String> {
   if edid.len() < 128 || edid[..8] != [0, 255, 255, 255, 255, 255, 255, 0] {
     return None;
@@ -250,83 +257,12 @@ fn edid_model(edid: &[u8]) -> Option<String> {
     "{manufacturer}{:04X}",
     u16::from_le_bytes([edid[10], edid[11]])
   );
-  let name = edid[54..126].chunks_exact(18).find_map(|block| {
+  let name = edid[54..126].as_chunks::<18>().0.iter().find_map(|block| {
     (block[..5] == [0, 0, 0, 0xfc, 0])
       .then(|| String::from_utf8_lossy(&block[5..]).trim().to_string())
       .filter(|name| !name.is_empty())
   });
   Some(name.map_or(id.clone(), |name| format!("{name} [{id}]")))
-}
-fn display_model(connector: &str) -> Option<String> {
-  fs::read_dir("/sys/class/drm")
-    .ok()?
-    .flatten()
-    .find_map(|entry| {
-      let name = entry.file_name();
-      let (_, output) = name.to_str()?.split_once('-')?;
-      if output != connector {
-        return None;
-      }
-      edid_model(&fs::read(entry.path().join("edid")).ok()?)
-    })
-}
-fn displays() -> Vec<String> {
-  // Niri IPC includes live mode, scaling, refresh rate and physical dimensions.
-  if env::var_os("NIRI_SOCKET").is_none() {
-    return Vec::new();
-  }
-  let Some(text) = command(env!("MICROFETCH_NIRI"), &["msg", "outputs"]) else {
-    return Vec::new();
-  };
-  parse_displays(&text, display_model)
-}
-fn parse_displays(text: &str, model: impl Fn(&str) -> Option<String>) -> Vec<String> {
-  let mut result = Vec::new();
-  let mut name = String::new();
-  let mut mode = String::new();
-  let mut scale = String::new();
-  let mut size = String::new();
-  let flush = |result: &mut Vec<String>, name: &str, mode: &str, scale: &str, size: &str| {
-    if !mode.is_empty() {
-      result.push(format!("{name}: {mode}{scale}{size}"));
-    }
-  };
-  for line in text.lines() {
-    if line.starts_with("Output ") {
-      flush(&mut result, &name, &mode, &scale, &size);
-      let connector = line
-        .rsplit_once('(')
-        .map(|(_, s)| s.trim_end_matches(')'))
-        .unwrap_or("Display");
-      let description = line
-        .strip_prefix("Output \"")
-        .and_then(|s| s.rsplit_once("\" ("))
-        .map(|(description, _)| description);
-      name = model(connector)
-        .or_else(|| {
-          description
-            .filter(|s| !s.is_empty())
-            .map(ToString::to_string)
-        })
-        .map_or_else(
-          || connector.to_string(),
-          |model| format!("{model} ({connector})"),
-        );
-      mode.clear();
-      scale.clear();
-      size.clear();
-    } else if let Some(value) = line.trim().strip_prefix("Current mode: ") {
-      if value != "disabled" {
-        mode = value.replace(" (preferred)", "");
-      }
-    } else if let Some(value) = line.trim().strip_prefix("Scale: ") {
-      scale = format!(", {value}x");
-    } else if let Some(value) = line.trim().strip_prefix("Physical size: ") {
-      size = format!(", {value}");
-    }
-  }
-  flush(&mut result, &name, &mode, &scale, &size);
-  result
 }
 fn swap() -> String {
   let text = read("/proc/meminfo");
@@ -491,28 +427,6 @@ fn config_dir() -> PathBuf {
     .map(PathBuf::from)
     .unwrap_or_else(|| home().join(".config"))
 }
-fn alacritty_font(text: &str) -> Option<String> {
-  let mut section = "";
-  let mut font = None;
-  let mut size = None;
-  for line in text.lines().map(str::trim) {
-    if line.starts_with('[') {
-      section = line;
-    }
-    if section == "[font]" {
-      font = setting(line, "normal.family").or(font);
-      size = setting(line, "size").or(size);
-    } else if section == "[font.normal]" {
-      font = setting(line, "family").or(font);
-    }
-  }
-  font.map(|font| {
-    format!(
-      "{font}{}",
-      size.map(|s| format!(" ({s}pt)")).unwrap_or_default()
-    )
-  })
-}
 fn appearance() -> Vec<(String, String)> {
   let config = config_dir();
   let gtk = read(config.join("gtk-3.0/settings.ini"));
@@ -548,10 +462,10 @@ fn appearance() -> Vec<(String, String)> {
     rows.push(("Terminal".to_string(), term.clone()));
   }
   if term.eq_ignore_ascii_case("alacritty") {
-    let text = read(config.join("alacritty/alacritty.toml"));
-    if let Some(font) = alacritty_font(&text) {
-      rows.push(("Terminal font".to_string(), font));
-    }
+    rows.push((
+      "Terminal font".into(),
+      env!("MICROFETCH_ALACRITTY_FONT").into(),
+    ));
   }
   rows
 }
@@ -575,15 +489,17 @@ fn local_ips() -> Vec<String> {
   .collect()
 }
 
-pub(super) fn render(fields: &Fields) -> Result<(), Error> {
+pub fn render() -> Result<(), Error> {
+  let uts = UtsName::uname()?;
+  let graphics = graphics();
   let mut rows: Vec<(String, String)> = Vec::new();
   let mut add = |k: &str, v: String| {
     if !v.is_empty() {
       rows.push((k.to_string(), v));
     }
   };
-  add("", fields.user_info.clone());
-  add("System", fields.os_name.clone());
+  add("", system::get_username_and_hostname(&uts));
+  add("System", release::get_os_pretty_name()?);
   let host = ["product_name", "product_version"]
     .map(|f| read(Path::new("/sys/class/dmi/id").join(f)))
     .into_iter()
@@ -591,27 +507,31 @@ pub(super) fn render(fields: &Fields) -> Result<(), Error> {
     .collect::<Vec<_>>()
     .join(" ");
   add("Host", host);
-  add("Kernel", fields.kernel_version.clone());
-  add("Uptime", fields.uptime.clone());
+  add("Kernel", release::get_system_info(&uts));
+  add("Uptime", uptime::get_current()?);
   add("Packages", packages());
-  add("Shell", shell_version(&fields.shell));
-  for display in displays() {
-    add("Display", display);
+  add("Shell", shell_version(&system::get_shell()));
+  if env::var_os("NIRI_SOCKET").is_some()
+    && let Some(json) = command(env!("MICROFETCH_NIRI"), &["msg", "--json", "outputs"])
+  {
+    for display in crate::displays::parse(&json, &graphics.displays) {
+      add("Display", display);
+    }
   }
-  add("Desktop", fields.desktop.clone());
+  add("Desktop", desktop::get_desktop_info());
   for (key, value) in appearance() {
     add(&key, value);
   }
-  add("CPU", fields.cpu_name.clone());
-  add("Topology", fields.cpu_cores.clone());
-  for gpu in gpu_rows() {
+  add("CPU", cpu::get_cpu_name());
+  add("Topology", cpu::get_cpu_cores()?);
+  for gpu in graphics.gpus {
     add("GPU", gpu);
   }
-  add("Memory", fields.memory_usage.clone());
+  add("Memory", system::get_memory_usage()?);
   add("Swap", swap());
   add(
     "Storage (/)",
-    format!("{} [{}]", fields.storage, filesystem()),
+    format!("{} [{}]", system::get_root_disk_usage()?, filesystem()),
   );
   for ip in local_ips() {
     add("Local IP", ip);
@@ -627,8 +547,8 @@ pub(super) fn render(fields: &Fields) -> Result<(), Error> {
       .unwrap_or_default(),
   );
   add("Days on Linux", days_on_linux(std::time::SystemTime::now()));
-  add("Colors", fields.colors.clone());
-  let c = crate::colors::Colors::new(crate::colors::is_no_color());
+  add("Colors", colors::print_dots());
+  let c = colors::Colors::new(env::var_os("NO_COLOR").is_some());
   let logo = [
     "⠀⠀⠀⠀⠀⠀⢼⣿⣄⠀⠀⠀⠹⣿⣷⡀⠀⣠⣿⡧⠀⠀⠀⠀⠀⠀",
     "⠀⠀⠀⠀⠀⠀⠈⢿⣿⣆⠀⠀⠀⠘⣿⣿⣴⣿⡿⠁⠀⠀⠀⠀⠀⠀",
@@ -688,14 +608,6 @@ mod tests {
     assert_eq!(edid_model(&edid), None);
   }
   #[test]
-  fn displays_use_edid_when_available() {
-    let output = "Output \"LG Electronics LG ULTRAGEAR+ serial\" (DP-1)\n  Current mode: 3440x1440 @ 240.085 Hz\n";
-    assert_eq!(
-      parse_displays(output, |_| Some("LG ULTRAGEAR+ [GSM780D]".to_string())),
-      ["LG ULTRAGEAR+ [GSM780D] (DP-1): 3440x1440 @ 240.085 Hz"]
-    );
-  }
-  #[test]
   fn linux_days_start_at_original_date_and_advance_at_midnight_utc() {
     use std::time::{Duration, UNIX_EPOCH};
     assert_eq!(
@@ -723,21 +635,6 @@ mod tests {
       Some("WezTerm")
     );
     assert_eq!(terminal_hint("linux", ""), None);
-  }
-  #[test]
-  fn alacritty_font_matches_managed_config_and_normal_section() {
-    assert_eq!(
-      alacritty_font(include_str!("alacritty-test.toml")).as_deref(),
-      Some("JetBrainsMono Nerd Font (12.0pt)")
-    );
-    assert_eq!(
-      alacritty_font(
-        "[font]\nsize = 13\n[font.bold]\nfamily = \"Bold\"\n[font.normal]\nfamily = \"Normal\""
-      )
-      .as_deref(),
-      Some("Normal (13pt)")
-    );
-    assert_eq!(alacritty_font("[window]\nopacity = 1"), None);
   }
   #[test]
   fn cache_requires_exact_target_and_nonempty_value() {
@@ -807,13 +704,5 @@ mod tests {
     fs::write(dir.join("current_now"), "1000000").unwrap();
     assert!(battery_info(&dir).contains("4h 42m remaining"));
     fs::remove_dir_all(dir).unwrap();
-  }
-  #[test]
-  fn display_parser_ignores_disconnected_outputs() {
-    let output = "Output \"Panel\" (eDP-1)\n  Current mode: 2880x1920 @ 120.000 Hz (preferred)\n  Physical size: 280x190 mm\n  Scale: 1.5\nOutput \"Off\" (DP-1)\n  Current mode: disabled\n";
-    assert_eq!(
-      parse_displays(output, |_| None),
-      ["Panel (eDP-1): 2880x1920 @ 120.000 Hz, 1.5x, 280x190 mm"]
-    );
   }
 }
