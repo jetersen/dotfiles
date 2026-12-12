@@ -37,6 +37,7 @@ in
     touch "$out"
   '';
   boot-profile = import ./boot-profile.nix { inherit pkgs configurations; };
+  codex-daemon = import ./codex.nix { inherit pkgs configurations; };
   t3-browser-libraries = import ./browser.nix { inherit pkgs configurations; };
   desktop-activation = import ./desktop.nix { inherit pkgs inputs configurations; };
   dns-routing = import ./dns.nix { inherit pkgs pkgsUnstable; };

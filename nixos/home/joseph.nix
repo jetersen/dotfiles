@@ -2,6 +2,7 @@
 {
   imports = [
     ./ai-tools.nix
+    ./codex.nix
     ./desktop.nix
     ./dms.nix
     ./emoji.nix

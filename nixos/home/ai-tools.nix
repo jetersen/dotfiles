@@ -61,7 +61,6 @@ in
   home.packages = [
     dotfilesPackages.antigravity-cli
     dotfilesPackages.claude-code
-    dotfilesPackages.codex
     dotfilesPackages.t3code
   ];
 
