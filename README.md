@@ -58,9 +58,16 @@ Check the selection with `git config --bool --get agent.work`.
 
 ## Automatic deployment
 
-Hosts follow Forgejo's `main` branch. CI tests and builds each revision,
-publishes missing build outputs to Attic, and notifies the hosts once the
-revision is ready.
+For pushes to `origin/main` from `~/git/dotfiles`, Home Manager adds a Git
+hook alongside Git LFS. It checks the outgoing diff, evaluates both systems
+and builds the Nix checks for the exact commit. Documentation-only pushes
+skip the local Nix step. Run `nix build --no-link --no-update-lock-file .#preflight`
+to check the current tree before committing.
+
+Forgejo builds both systems, the checks and development tools. While building,
+it probes the previous systems’ cache paths. Only fresh results from the same
+run with matching references count toward the new closure. CI verifies the
+remaining binaries before notifying the hosts if the commit still heads `main`.
 
 Each host resolves and pins a revision before upgrading. If it selects a
 different system, Nix downloads the missing paths from the configured binary

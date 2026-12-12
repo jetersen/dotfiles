@@ -35,6 +35,22 @@ in
     };
     includes = [
       { path = "~/.config/git/aliases"; }
+      {
+        condition = "gitdir:~/git/dotfiles/.git";
+        contents.hook.dotfiles = {
+          event = "pre-push";
+          command = lib.getExe (
+            pkgs.writeShellApplication {
+              name = "dotfiles-pre-push";
+              runtimeInputs = [
+                pkgs.gitMinimal
+                osConfig.nix.package
+              ];
+              text = builtins.readFile ./dotfiles-pre-push.sh;
+            }
+          );
+        };
+      }
       { path = osConfig.sops.templates.git-work.path; }
     ];
     settings = {
