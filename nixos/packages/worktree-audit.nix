@@ -1,6 +1,7 @@
 {
   runCommand,
   sessionTools,
+  workstationTools,
   writeShellScript,
   bash,
   gitMinimal,
@@ -9,6 +10,7 @@
 }:
 let
   audit = writeShellScript "worktree-audit" ''
+    export PATH=${workstationTools}/bin:$PATH
     exec ${sessionTools}/bin/session-tools audit "$@"
   '';
 in

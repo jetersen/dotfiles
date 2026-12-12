@@ -27,6 +27,7 @@
     ];
     environment = {
       PC2MQTT_CONFIG = "%d/config.json";
+      PC2MQTT_STORAGE = "1";
     };
     serviceConfig = {
       ExecStart = "${inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pc2mqtt}/bin/pc2mqtt";

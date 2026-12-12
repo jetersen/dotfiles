@@ -45,6 +45,34 @@ fn git(repo: &Path, args: &[&str]) -> Result<String> {
   Ok(s.strip_suffix('\n').unwrap_or(&s).to_string())
 }
 
+fn storage(repo: &Path) -> Result<Value> {
+  let dirs: Vec<_> = [
+    "target",
+    "artifacts",
+    "node_modules",
+    "Library",
+    ".venv",
+    "build",
+  ]
+  .map(|name| repo.join(name))
+  .into_iter()
+  .filter(|path| path.is_dir() && !path.is_symlink())
+  .collect();
+  if dirs.is_empty() {
+    return Ok(json!([]));
+  }
+  let result = Command::new("workstation-tools")
+    .args(["storage", "--json", "--"])
+    .args(dirs)
+    .output()?;
+  ensure!(
+    result.status.success(),
+    "{}",
+    String::from_utf8_lossy(&result.stderr)
+  );
+  Ok(serde_json::from_slice(&result.stdout)?)
+}
+
 fn inspect(
   repo: &Path,
   head: &str,
@@ -140,7 +168,7 @@ fn inspect(
   Ok(())
 }
 
-pub fn run(base: &str, repos: Vec<PathBuf>) -> Result<()> {
+pub fn run(base: &str, repos: Vec<PathBuf>, measure: bool) -> Result<()> {
   let owners = owners()
     .map_err(|e| eprintln!("T3 ownership unavailable: {e}"))
     .ok();
@@ -215,6 +243,16 @@ pub fn run(base: &str, repos: Vec<PathBuf>) -> Result<()> {
           failed = true;
           hold.push("inspection-failed");
           row["error"] = json!(e.to_string());
+        }
+        if measure && !fields.contains_key("bare") && !fields.contains_key("prunable") {
+          match storage(&path) {
+            Ok(usage) => row["storage"] = usage,
+            Err(e) => {
+              failed = true;
+              hold.push("storage-unknown");
+              row["storage_error"] = json!(e.to_string());
+            }
+          }
         }
         row["hold"] = json!(hold);
         println!("{row}");

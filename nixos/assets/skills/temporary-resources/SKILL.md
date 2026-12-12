@@ -13,6 +13,10 @@ Record exact IDs and dependencies as they are created in durable task state
 outside the repository. Include retries and pass the inventory to whoever
 continues the task. Arrange cleanup that survives a failed or interrupted run.
 
+For local experiments, include model downloads, build outputs, Docker
+volumes and copies of test projects. Keep results separate from disposable
+files. Measure large directories with `workstation-tools storage PATH...`.
+
 Remove disposable resources as soon as their purpose ends. For earlier sessions,
 match creation records to live ownership and usage. Check for traffic, shared
 dependencies, retained data and rollback needs. Honor explicit retention,

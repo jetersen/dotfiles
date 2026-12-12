@@ -284,6 +284,7 @@
         extra.TEST_KEYRING = "1";
       };
       packages.x86_64-linux.worktree-audit = pkgs.callPackage ./nixos/packages/worktree-audit.nix {
+        workstationTools = inputs.self.packages.x86_64-linux.workstation-tools;
         sessionTools = inputs.self.packages.x86_64-linux.session-tools;
       };
       packages.x86_64-linux.tstack = pkgs.callPackage ./nixos/packages/tstack.nix {

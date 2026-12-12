@@ -9,7 +9,11 @@ Run this skill's `scripts/audit [--base REF] [REPO ...]` with the requested
 repository paths. It defaults to the current repository and the cached
 `origin/HEAD`. For fleet audits enumerate primary repositories in scope first.
 
-The script returns one JSON record per checkout. It reads local Git and T3
+For disk cleanup, add `--storage` to measure common build directories. Check
+their contents before cleanup. Btrfs exclusive bytes exclude shared extents.
+Compression and sharing make the final free-space change hard to predict.
+
+The script returns one JSON record per checkout. By default it reads local Git and T3
 metadata only. Report errors and gaps. No classification authorizes deletion.
 
 - Keep primary, current, locked, in-use and unfinished worktrees. Inspect

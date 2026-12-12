@@ -20,6 +20,12 @@ git worktree add -b feature "$link"
 expect() { jq -se ".[-1] | $1" >/dev/null; }
 if "$audit" missing . >../rows; then exit 1; fi
 jq -se '.[0].error and (.[1].hold | contains(["primary","current"])) and .[2].hold == []' ../rows
+mkdir "$link/target"
+echo fixture > "$link/target/out"
+ln -s "$link/target" "$link/Library"
+"$audit" --storage | expect '.storage | length == 1 and (.[0].path | endswith("/target")) and .[0].allocated_bytes >= 0'
+rm "$link/Library" "$link/target/out"
+rmdir "$link/target"
 echo local > "$link/ignored"
 touch "$link/"$'new\nfile'
 echo more >> "$link/.gitignore"

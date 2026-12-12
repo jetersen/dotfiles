@@ -41,6 +41,9 @@ enum Action {
     model: PathBuf,
   },
   Audit {
+    /// Measure common build and dependency directories in each checkout.
+    #[arg(long)]
+    storage: bool,
     #[arg(long, default_value = "refs/remotes/origin/HEAD")]
     base: String,
     #[arg(default_value = ".")]
@@ -85,6 +88,10 @@ fn main() -> Result<()> {
     Action::Unlock => keyring::unlock(),
     Action::Layout { codes } => layout::watch(&codes),
     Action::Dictate { model } => dictation::run(&model),
-    Action::Audit { base, repos } => audit::run(&base, repos),
+    Action::Audit {
+      base,
+      repos,
+      storage,
+    } => audit::run(&base, repos, storage),
   }
 }
