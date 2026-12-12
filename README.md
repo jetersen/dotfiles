@@ -43,9 +43,10 @@ port 8086 by default; override it with `--port` if needed.
 
 Home Manager shares [agent skills](nixos/assets/skills) between Codex and Claude.
 Renovate tracks [tstack](https://github.com/t3dotgg/tstack) as a pinned flake
-input. The [Nix package](nixos/packages/tstack.nix) selects six skills, replaces
-five upstream instruction files with local versions and patches the PR watcher.
-Run `nix build .#tstack --no-link` to apply the patch and test the installed watcher.
+input. The [Nix package](nixos/packages/tstack.nix) selects the installed skills.
+Use [patches](nixos/patches/tstack) for targeted changes and local instructions
+for workflows that differ substantially from upstream.
+Run `nix build .#tstack --no-link` to apply the patches and test the installed watcher.
 
 On both workstations, Git sets `agent.work` for the same remotes that select
 the work email. The shared instructions direct agents to read the private

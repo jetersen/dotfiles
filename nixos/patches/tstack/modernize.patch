@@ -1,0 +1,28 @@
+--- a/skills/modernize/SKILL.md
++++ b/skills/modernize/SKILL.md
+@@ -2,6 +2,6 @@
+ name: modernize
+ description: >-
+-  For getting old prs up to date. Use when asked to rebase a pr or
+-  "modernize".
++  Reassess and update an existing PR when asked to modernize or rebase it.
++  Skip general code modernization.
+ ---
+ 
+@@ -13,10 +13,12 @@
+ ## Guardrails
+ 
+-- Always check to make sure you have pulled latest origin for your branch, main
+-  branch, and any other branch related to your work before starting.
++- Fetch the actual PR head and base without pulling into the active checkout.
+ - Treat existing worktree changes as user-owned. Use a disposable worktree when
+   the active worktree is dirty or is being used for other work.
+-- Modernizing authorizes rebasing and updating the PR branch. It does not
+-  authorize merging, closing, changing the base branch, or expanding scope.
++- For assessment alone, stop at the recommendation. Rebase and push only
++  when updating the PR branch is in scope. Never rewrite a default branch,
++  merge, close, retarget or expand scope as part of modernization.
++- Leave Renovate branches to Renovate. Assess them normally, then report
++  any needed rebase without rewriting or pushing the bot's commits.
+ - Never use an unqualified force push. Update a rebased branch with
+   `--force-with-lease` against the head SHA observed before the rebase.

@@ -7,18 +7,27 @@
 let
   overrides = [
     "babysit-pr"
-    "file-pr"
     "full-send"
     "full-stop"
     "sol-loop"
   ];
-  skillNames = overrides ++ [ "leaving-pr-comments" ];
+  skillNames = overrides ++ [
+    "file-pr"
+    "leaving-pr-comments"
+    "modernize"
+    "takeover"
+  ];
 in
 stdenvNoCC.mkDerivation {
   name = "tstack-skills";
   inherit src;
   passthru = { inherit skillNames; };
-  patches = [ ../patches/tstack/pr-wait.patch ];
+  patches = [
+    ../patches/tstack/file-pr.patch
+    ../patches/tstack/modernize.patch
+    ../patches/tstack/pr-wait.patch
+    ../patches/tstack/takeover.patch
+  ];
   patchFlags = [
     "-p1"
     "--fuzz=0"

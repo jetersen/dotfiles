@@ -1,0 +1,43 @@
+--- a/skills/file-pr/SKILL.md
++++ b/skills/file-pr/SKILL.md
+@@ -1,12 +1,11 @@
+ ---
+ name: file-pr
+-description: File a concise pull request. Use when the user asks to file, open, or create a PR.
++description: Open or update a pull request and write its title and description.
+ ---
+ 
+ # File PR
+ 
+-Before filing, check whether a PR for this branch already exists. Review the
+-diff locally against the base branch (usually `origin/main`) to make sure its
+-contents match the goal.
++Fetch the intended base and check the diff against it. Look for an existing
++PR for this branch or change. Update it in place when applicable.
+ 
+ PR titles usually become commit messages, so follow the repository's title
+@@ -34,8 +33,6 @@
+ > ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
+ 
+-Include a brief Verification section stating how you proved the change (repro
+-command output, temporary test run before cleanup, scenario run, or
+-before/after captures). When no permanent test cleared the repo's bar, write
+-`Tests kept: none` and show the proof instead.
++Include a reproduction, screenshot, video or artifact when it helps review.
++Omit routine validation sections, command lists and checks CI already reports.
+ 
+ End the description with the model name and harness that made the changes, for
+@@ -51,9 +48,7 @@
+ secrets and private details.
+ 
+-Open a real PR rather than a draft so review bots run. If `gh pr create` fails
+-because the GraphQL rate limit is used up, open it through REST with
+-`gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file>`. If the user also asked
+-to babysit it, continue with the `babysit-pr` skill.
++Open for review unless a draft was requested. Preserve draft status on
++updates unless asked to change it. If GitHub GraphQL is rate limited,
++use REST. Use `babysit-pr` when monitoring is requested.
+ 
+-Do not post a follow-up PR comment unless it serves the user's request. When a
+-comment is needed, use the `leaving-pr-comments` skill.
++Use `leaving-pr-comments` for authorized comments.
