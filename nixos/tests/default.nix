@@ -36,7 +36,10 @@ in
     touch "$out"
   '';
   boot-profile = import ./boot-profile.nix { inherit pkgs configurations; };
-  codex-daemon = import ./codex.nix { inherit pkgs configurations; };
+  codex-daemon = import ./codex.nix {
+    inherit pkgs configurations;
+    checker = inputs.self.packages.x86_64-linux.agent-idle-update;
+  };
   t3-browser-libraries = import ./browser.nix { inherit pkgs configurations; };
   desktop-activation = import ./desktop.nix { inherit pkgs inputs configurations; };
   agent-session-runtime = import ./agent-session-runtime.nix {
@@ -60,7 +63,7 @@ in
   # Referencing them here also makes a standalone flake check execute the tests,
   # with Nix sharing/substituting the same outputs rather than running them twice.
   native-lanzaboote = configurations.framework.config.boot.lanzaboote.package;
-  native-t3code-idle-update = inputs.self.packages.x86_64-linux.t3code-idle-update;
+  native-agent-idle-update = inputs.self.packages.x86_64-linux.agent-idle-update;
   native-pc2mqtt = inputs.self.packages.x86_64-linux.pc2mqtt;
   native-music-assistant-frontend = inputs.self.packages.x86_64-linux.music-assistant-frontend;
 }

@@ -1,4 +1,8 @@
-{ pkgs, configurations }:
+{
+  pkgs,
+  configurations,
+  checker,
+}:
 let
   home = configurations.rocket.config.home-manager.users.joseph;
   units = home.systemd.user.services;
@@ -22,26 +26,10 @@ pkgs.runCommand "codex-local-daemon" { nativeBuildInputs = [ pkgs.bubblewrap ]; 
   done
   ${cli} app-server daemon version | ${pkgs.lib.getExe pkgs.jq} -e \
     '.status == "running" and .cliVersion == .appServerVersion'
-  ${pkgs.python3.withPackages (p: [ p.websocket-client ])}/bin/python3 - "$pid" <<'PY'
-  import runpy, sys
-  check = runpy.run_path("${../home/codex-idle-update.py}")
-  pid = int(sys.argv[1])
-  assert check["server_idle"](pid)
-  assert not check["server_idle"](pid + 1)
-  def fixture(status, queued):
-    def call(method, params):
-      if method == "thread/loaded/list":
-        return {"data": ["last"]} if params["cursor"] else {"data": [], "nextCursor": "next"}
-      if method == "thread/read":
-        return {"thread": {"status": {"type": status}}}
-      assert method == "thread/queue/list"
-      return {"data": queued}
-    return check["idle"](call)
-
-  assert fixture("idle", [])
-  assert not fixture("idle", [{}])
-  assert not fixture("active", [])
-  assert not fixture("unknown", [])
-  PY
+  check=${pkgs.lib.getExe checker}
+  "$check" codex --check "$pid"
+  status=0
+  "$check" codex --check "$((pid + 1))" || status=$?
+  test "$status" = 1
   touch "$out"
 ''

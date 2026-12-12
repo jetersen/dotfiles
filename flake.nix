@@ -381,8 +381,8 @@
         claude-code = inputs.self.packages.x86_64-linux.claude-code;
         antigravity-cli = inputs.self.packages.x86_64-linux.antigravity-cli;
       };
-      packages.x86_64-linux.t3code-idle-update =
-        pkgs.callPackage ./nixos/packages/t3code-idle-update.nix
+      packages.x86_64-linux.agent-idle-update =
+        pkgs.callPackage ./nixos/packages/agent-idle-update.nix
           { };
       packages.x86_64-linux.pulumi-schema-tools =
         pkgs.callPackage ./nixos/packages/pulumi-schema-tools.nix

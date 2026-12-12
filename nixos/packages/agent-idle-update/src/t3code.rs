@@ -1,6 +1,4 @@
-use std::env;
 use std::path::Path;
-use std::process::ExitCode;
 use std::time::Duration;
 
 use rusqlite::{Connection, OpenFlags};
@@ -16,25 +14,10 @@ fn is_idle(database: &Connection) -> rusqlite::Result<bool> {
   )
 }
 
-fn check(path: &Path) -> rusqlite::Result<bool> {
+pub fn check(path: &Path) -> rusqlite::Result<bool> {
   let database = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
   database.busy_timeout(Duration::from_secs(1))?;
   is_idle(&database)
-}
-
-fn main() -> ExitCode {
-  let Some(path) = env::var_os("T3_IDLE_UPDATE_DATABASE") else {
-    eprintln!("T3_IDLE_UPDATE_DATABASE is unset");
-    return ExitCode::from(2);
-  };
-  match check(Path::new(&path)) {
-    Ok(true) => ExitCode::SUCCESS,
-    Ok(false) => ExitCode::from(1),
-    Err(error) => {
-      eprintln!("Cannot check T3 run status: {error}");
-      ExitCode::from(2)
-    }
-  }
 }
 
 #[cfg(test)]
