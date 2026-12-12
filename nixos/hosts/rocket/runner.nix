@@ -36,6 +36,7 @@ in
     home = "/var/lib/${user}";
     createHome = true;
     autoSubUidGidRange = true;
+    linger = true;
   };
 
   # Existing trusted workflows use the Docker API. Give them only this
@@ -47,6 +48,12 @@ in
     SocketMode = "0660";
   };
   systemd.services.ci-podman = {
+    # Netavark starts the rootless DNS helper through the user manager.
+    after = [ "linger-users.service" ];
+    script = ''
+      export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+      exec ${pkgs.podman}/bin/podman --cgroup-manager=cgroupfs system service --time=0
+    '';
     environment = {
       HOME = "/var/lib/${user}";
       XDG_RUNTIME_DIR = "/run/${user}";
@@ -62,7 +69,6 @@ in
       Delegate = true;
       MemoryMax = "16G";
       MemorySwapMax = "8G";
-      ExecStart = "${pkgs.podman}/bin/podman --cgroup-manager=cgroupfs system service --time=0";
     };
   };
 
