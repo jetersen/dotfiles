@@ -1,14 +1,13 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   pkgsUnstable,
   ...
 }:
 let
   personalEmail = "me@jetersen.dev";
-  workEmail = "jop@moviestarplanet.com";
-  signingKey = lib.trim (builtins.readFile ../keys/joseph.pub);
 in
 {
   home.packages = [ pkgs.forgejo-cli ];
@@ -36,32 +35,11 @@ in
     };
     includes = [
       { path = "~/.config/git/aliases"; }
-    ]
-    ++
-      lib.concatMap
-        (
-          organization:
-          map
-            (prefix: {
-              condition = "hasconfig:remote.*.url:${prefix}${organization}/**";
-              contents = {
-                user.email = workEmail;
-                agent.work = true;
-              };
-            })
-            [
-              "git@github.com:"
-              "https://github.com/"
-            ]
-        )
-        [
-          "moviestarplanet"
-          "moviestarplanet-archives"
-        ];
+      { path = osConfig.sops.templates.git-work.path; }
+    ];
     settings = {
       alias = {
         home = "config user.email ${personalEmail}";
-        work = "config user.email ${workEmail}";
       };
       help.autocorrect = 1;
       user = {
@@ -90,11 +68,7 @@ in
         ff = "only";
       };
       diff.colorMoved = "default";
-      gpg.ssh.allowedSignersFile = toString (
-        pkgs.writeText "git-allowed-signers" ''
-          ${personalEmail},${workEmail} namespaces="git" ${signingKey}
-        ''
-      );
+      gpg.ssh.allowedSignersFile = osConfig.sops.templates.git-signers.path;
       tag.forceSignAnnotated = true;
       url."git@github.com:".insteadOf = "https://github.com/";
       diff.sopsdiffer.textconv = "sops decrypt";

@@ -1,12 +1,24 @@
 { lib, ... }:
 let
-  schema = builtins.fromJSON (builtins.readFile ../secrets/work-schema.json);
+  userSecrets =
+    sopsFile: names:
+    lib.genAttrs names (_: {
+      inherit sopsFile;
+      owner = "joseph";
+      group = "users";
+      mode = "0600";
+    });
 in
 {
-  sops.secrets = lib.genAttrs schema.userSecrets (_: {
-    sopsFile = ../secrets/work.yaml;
-    owner = "joseph";
-    group = "users";
-    mode = "0600";
-  });
+  sops.secrets =
+    userSecrets ../secrets/work.yaml [
+      "aws-config"
+      "kube-config"
+      "npm-config"
+      "victorialogs-mcp-url"
+    ]
+    // userSecrets ../secrets/work-cloud.yaml [
+      "work-ecr-registry"
+      "work-nuget-config"
+    ];
 }

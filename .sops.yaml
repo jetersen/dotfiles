@@ -9,23 +9,17 @@ creation_rules:
           - *joseph
           - *framework
   # Add one age recipient per authorized work machine. Joseph is the recovery recipient.
-  - path_regex: ^nixos/secrets/(varlock|ai-work)\.yaml$
+  - path_regex: ^nixos/secrets/(varlock|ai-work|work-git)\.yaml$
     key_groups:
       - age:
           - *joseph
           - *framework
           - *rocket
-  - path_regex: ^nixos/secrets/work\.yaml$
+  - path_regex: ^nixos/secrets/(work|work-cloud)\.yaml$
     key_groups:
       - age:
           - *joseph
           - *framework
-  - path_regex: ^nixos/secrets/vpn-domains\.yaml$
-    key_groups:
-      - age:
-          - *joseph
-          - *framework
-          - *rocket
   - path_regex: ^nixos/secrets/(rocket\.yaml|pc2mqtt-rocket\.json)$
     key_groups:
       - age:
