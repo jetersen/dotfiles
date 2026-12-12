@@ -8,7 +8,32 @@ fn description(c: &Config) -> String {
   format!("T3 completion notifier {}", c.owner.watch_id)
 }
 
-fn lock(c: &Config) -> Result<Option<File>> {
+struct PollLock(File);
+
+impl Drop for PollLock {
+  fn drop(&mut self) {
+    // A concurrent fork can briefly retain the descriptor until exec.
+    // Release our lock even when that descriptor is still open.
+    let _ = self.0.unlock();
+  }
+}
+
+#[test]
+fn unlocks_even_if_a_child_holds_a_duplicate() -> Result<()> {
+  let dir = tempfile::tempdir()?;
+  let path = dir.path().join("poll.lock");
+  let file = File::create(&path)?;
+  file.try_lock()?;
+  let _inherited = file.try_clone()?;
+  let guard = PollLock(file);
+  let next = File::open(path)?;
+  assert!(matches!(next.try_lock(), Err(fs::TryLockError::WouldBlock)));
+  drop(guard);
+  next.try_lock()?;
+  Ok(())
+}
+
+fn lock(c: &Config) -> Result<Option<PollLock>> {
   let dir = &c.state_directory;
   private(dir)?;
   let file = File::options()
@@ -20,6 +45,7 @@ fn lock(c: &Config) -> Result<Option<File>> {
     Err(e) => return Err(e.into()),
     Ok(()) => {}
   }
+  let guard = PollLock(file);
   let path = dir.join("owner.json");
   let mut owner = json!(c.owner);
   owner["targetSha256"] = json!(digest(&json!([
@@ -38,7 +64,7 @@ fn lock(c: &Config) -> Result<Option<File>> {
     );
     atomic(&path, &owner)?;
   }
-  Ok(Some(file))
+  Ok(Some(guard))
 }
 
 fn stop(c: &Config) -> Result<()> {
