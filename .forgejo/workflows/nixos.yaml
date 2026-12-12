@@ -63,7 +63,7 @@ jobs:
           printf 'NIX_CONFIG<<NIX_CONFIG_END\n%s\nNIX_CONFIG_END\n' "$NIX_CONFIG" >> "$GITHUB_ENV"
       - name: Build systems, checks and development tools in one graph
         shell: bash
-        run: python3 nixos/ci/build-graph.py
+        run: workstation-deploy graph
       - name: Publish cache misses and verify deployment readiness
         if: forgejo.ref == 'refs/heads/main' && forgejo.event_name != 'pull_request'
         shell: bash
@@ -74,7 +74,7 @@ jobs:
           umask 077
           mkdir -p "$HOME/.config/attic"
           printf 'default-server = "homelab"\n[servers.homelab]\nendpoint = "https://nix-cache.jetersen.dev/"\ntoken = "%s"\n' "$CACHE_TOKEN" > "$HOME/.config/attic/config.toml"
-          time python3 nixos/ci/cache-policy.py publish --netrc "$RUNNER_TEMP/nix-netrc" --max-mib 512 --timeout 1800
+          time timeout 1800 workstation-deploy publish --netrc "$RUNNER_TEMP/nix-netrc" --max-mib 512
       - name: Check whether main still selects this revision
         id: current
         if: forgejo.ref == 'refs/heads/main' && forgejo.event_name != 'pull_request'
@@ -92,7 +92,7 @@ jobs:
         shell: bash
         env:
           MQTT_NOTIFY_PASSWORD: ${{ secrets.NIXOS_DEPLOY_MQTT_PASSWORD }}
-        run: python3 nixos/ci/notify-hosts.py
+        run: workstation-deploy notify
       - name: Report job resource use
         if: always()
         shell: bash

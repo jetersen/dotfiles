@@ -9,11 +9,10 @@ Reuse T3's Tailscale Serve endpoint, enabled through the desktop setting or CLI 
 
 ## Supplied resolver
 
-For a systemd user service, use `scripts/local_endpoint.py` on the T3 host. It reads credentials for the selected schedule from SQLite. Add the service name, loopback origin and database path to the watch config:
+Run `t3-notify` on the T3 host. It checks the service process, listener and database ownership before reading the selected schedule from SQLite. Add the service name, loopback origin and database path to the watch config:
 
 ```json
 {
-  "endpointTimeout": 10,
   "t3Compatibility": {
     "origin": "http://127.0.0.1:12345",
     "database": "/absolute/discovered/app.sqlite",
@@ -22,4 +21,4 @@ For a systemd user service, use `scripts/local_endpoint.py` on the T3 host. It r
 }
 ```
 
-Set `endpointCommand` to `["/absolute/python3", "/absolute/skill/scripts/local_endpoint.py", "--config", "/absolute/watch/config.json"]` and supply the absolute `systemctl` path.
+For another credential source, replace `t3Compatibility` with `"endpointCommand": ["/absolute/resolver"]`. It must print `{"url":"…"}` and an optional `signingKey` to the captured pipe. Keep tokens out of files, arguments and logs. Use `t3-notify preflight --config "$WATCH/config.json"` to test resolution without delivery.

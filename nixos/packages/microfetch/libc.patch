@@ -1,0 +1,42 @@
+--- a/crates/asm/src/lib.rs
++++ b/crates/asm/src/lib.rs
+@@ -61,7 +61,6 @@
+ // On macOS these symbols are supplied by libSystem; defining our own would
+ // clash at link time, so the freestanding implementations are Linux-only.
+ #[cfg(not(target_os = "macos"))]
+-#[unsafe(no_mangle)]
+ pub unsafe extern "C" fn memcpy(
+   dest: *mut u8,
+   src: *const u8,
+@@ -82,7 +81,6 @@
+ /// `s` must be a valid pointer to memory of at least `n` bytes.
+ /// The value in `c` is treated as unsigned (lower 8 bits used).
+ #[cfg(not(target_os = "macos"))]
+-#[unsafe(no_mangle)]
+ pub unsafe extern "C" fn memset(s: *mut u8, c: i32, n: usize) -> *mut u8 {
+   for i in 0..n {
+     unsafe {
+@@ -98,7 +96,6 @@
+ ///
+ /// `s1` and `s2` must be valid pointers to memory of at least `n` bytes.
+ #[cfg(not(target_os = "macos"))]
+-#[unsafe(no_mangle)]
+ pub unsafe extern "C" fn bcmp(s1: *const u8, s2: *const u8, n: usize) -> i32 {
+   for i in 0..n {
+     let a = unsafe { *s1.add(i) };
+@@ -116,7 +113,6 @@
+ ///
+ /// `s1` and `s2` must be valid pointers to memory of at least `n` bytes.
+ #[cfg(not(target_os = "macos"))]
+-#[unsafe(no_mangle)]
+ pub unsafe extern "C" fn memcmp(s1: *const u8, s2: *const u8, n: usize) -> i32 {
+   unsafe { bcmp(s1, s2, n) }
+ }
+@@ -127,7 +123,6 @@
+ ///
+ /// `s` must be a valid pointer to a null-terminated string.
+ #[cfg(not(target_os = "macos"))]
+-#[unsafe(no_mangle)]
+ pub const unsafe extern "C" fn strlen(s: *const u8) -> usize {
+   let mut len = 0;
+   while unsafe { *s.add(len) } != 0 {

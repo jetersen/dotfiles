@@ -381,6 +381,9 @@
         claude-code = inputs.self.packages.x86_64-linux.claude-code;
         antigravity-cli = inputs.self.packages.x86_64-linux.antigravity-cli;
       };
+      packages.x86_64-linux.workstation-tools =
+        pkgs.callPackage ./nixos/packages/workstation-tools.nix
+          { };
       packages.x86_64-linux.agent-idle-update =
         pkgs.callPackage ./nixos/packages/agent-idle-update.nix
           { };
@@ -399,18 +402,31 @@
         inherit pkgs;
         dotfilesPackages = inputs.self.packages.x86_64-linux;
       };
-      # IFD sources must be cached alongside runtime closures for cache-only hosts.
-      deploymentEvaluationSources.x86_64-linux = [
-        inputs.self.packages.x86_64-linux.pc2mqtt.evaluationSource
-        lanzabooteSystemProfiles.evaluationSource
-      ];
       packages.x86_64-linux.ci-tools = pkgs.buildEnv {
         name = "dotfiles-ci-tools";
         paths = [
-          (pkgs.python3.withPackages (python: [ python.paho-mqtt ]))
+          inputs.self.packages.x86_64-linux.workstation-tools
           pkgs.attic-client
           pkgsMaster.nixVersions.latest
         ];
+        # IFD sources must be cached alongside runtime closures for cache-only hosts.
+        passthru.evaluationSources = [
+          inputs.self.packages.x86_64-linux.pc2mqtt.evaluationSource
+          lanzabooteSystemProfiles.evaluationSource
+        ];
+        passthru.targets = {
+          checks = map (name: ''.#checks.x86_64-linux."${name}"'') (
+            builtins.attrNames inputs.self.checks.x86_64-linux
+          );
+          shells = map (name: ".#devShells.x86_64-linux.${name}") [
+            "python"
+            "rust"
+            "go"
+            "jvm"
+            "pulumi"
+            "dotnet-preview"
+          ];
+        };
         pathsToLink = [ "/bin" ];
       };
       packages.x86_64-linux.pulumi-cli = pkgs.callPackage ./nixos/packages/pulumi-cli.nix { };

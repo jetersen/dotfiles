@@ -6,7 +6,7 @@ pkgs.writeShellApplication {
     pkgs.util-linux
     pkgs.systemd
     pkgs.espanso-wayland
-    pkgs.python3
+    pkgs.jq
   ];
   text = builtins.readFile ./emoji-expansion-control.sh;
 }

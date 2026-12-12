@@ -8,10 +8,9 @@
 let
   pc2mqtt = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pc2mqtt;
   startUpgrade = "${pkgs.systemd}/bin/systemctl --no-block start nixos-upgrade.service";
-  cachePolicy = pkgs.writeScriptBin "nixos-cache-policy" ''
-    #!${pkgs.python3}/bin/python3
-    ${builtins.readFile ../ci/cache-policy.py}
-  '';
+  deploy = "${
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.workstation-tools
+  }/bin/workstation-deploy";
   cacheNetrc = config.sops.secrets.nix-cache-netrc.path;
 in
 {
@@ -40,7 +39,7 @@ in
 
   systemd.services.nixos-upgrade = {
     script = lib.mkForce ''
-      ${cachePolicy}/bin/nixos-cache-policy upgrade \
+      ${deploy} upgrade \
         --flake ${lib.escapeShellArg "git+https://forgejo.jetersen.dev/jetersen/dotfiles.git?ref=main"} \
         --host ${lib.escapeShellArg config.networking.hostName} \
         --rebuild ${config.system.build.nixos-rebuild}/bin/nixos-rebuild \
@@ -80,8 +79,8 @@ in
     path = [ config.nix.package ];
     serviceConfig = {
       Type = "oneshot";
-      ExecStart = "${cachePolicy}/bin/nixos-cache-policy refresh --netrc ${cacheNetrc}";
-      TimeoutStartSec = "16min";
+      ExecStart = "${deploy} refresh --netrc ${cacheNetrc}";
+      TimeoutStartSec = "15min";
       Nice = 10;
       CPUWeight = 10;
       IOWeight = 10;

@@ -79,7 +79,7 @@ let
     ++ checkHost "prune only system history and refresh retained binaries after GC and upgrades" (
       c.nix.gc.automatic
       && c.nix.gc.options == ""
-      && lib.hasInfix "prune-system-generations.py" c.systemd.services.nix-gc.preStart
+      && lib.hasInfix "workstation-deploy prune" c.systemd.services.nix-gc.preStart
       && lib.all (unit: elem unit retention.after) [
         "nix-gc.service"
         "nix-optimise.service"

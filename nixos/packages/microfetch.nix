@@ -12,22 +12,11 @@ let
 in
 microfetch.overrideAttrs (old: {
   # Use upstream's public library with our own standard-runtime binary.
+  patches = (old.patches or [ ]) ++ [ ./microfetch/libc.patch ];
   postPatch = (old.postPatch or "") + ''
-    rm .cargo/config.toml microfetch/build.rs
-    # Let libc supply the runtime symbols normally exported by the freestanding binary.
-    substituteInPlace crates/asm/src/lib.rs --replace-fail '#[unsafe(no_mangle)]' ""
+    rm .cargo/config.toml
     cp ${./microfetch}/*.rs microfetch/src/
-    cat >microfetch/Cargo.toml <<'TOML'
-    [package]
-    name = "microfetch"
-    version.workspace = true
-    edition.workspace = true
-
-    [dependencies]
-    microfetch-lib.workspace = true
-    serde = { version = "1", features = ["derive"] }
-    serde_json = "1"
-    TOML
+    cp ${./microfetch/Cargo.toml} microfetch/Cargo.toml
   '';
   cargoBuildFlags = [
     "-p"

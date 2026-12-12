@@ -8,7 +8,6 @@ let
         path = ../../. + "/${path}";
       })
       [
-        "nixos/assets/skills/t3-completion-notifier/scripts"
         "tests/test_agent_backup.py"
         "tests/test_agent_search.py"
         "tests/test_agent_config.py"
@@ -24,14 +23,7 @@ let
         "nixos/modules/pc2mqtt-audio.sh"
         "tests/test_argocd_remote_sso.py"
         "tests/test_kargo_remote_sso.py"
-        "nixos/assets/scripts/argocd-remote-sso.py"
-        "nixos/assets/scripts/kargo-remote-sso.py"
-        "tests/test_ci_graph.py"
-        "tests/test_cache_policy.py"
-        "nixos/ci/cache-policy.py"
-        "nixos/ci/build-graph.py"
-        "tests/test_wayland_clipboard.py"
-        "nixos/home/wayland-clipboard.sh"
+        "nixos/assets/scripts/remote-sso.py"
       ]
   );
 in
@@ -40,9 +32,7 @@ pkgs.runCommand "tooling-unit-checks"
     nativeBuildInputs = [
       (pkgs.python3.withPackages (p: [
         p.tomlkit
-        p.websocket-client
       ]))
-      pkgs.openssl
       pkgs.bash
       pkgs.util-linux
       pkgs.sox
@@ -56,6 +46,5 @@ pkgs.runCommand "tooling-unit-checks"
     chmod -R u+w source
     cd source
     python3 -m unittest discover -s tests -p 'test_*.py' -v
-    python3 -B -m unittest discover -s nixos/assets/skills/t3-completion-notifier/scripts -p 'test_*.py' -v
     touch "$out"
   ''

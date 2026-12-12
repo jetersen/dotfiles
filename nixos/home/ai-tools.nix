@@ -62,6 +62,7 @@ in
     dotfilesPackages.antigravity-cli
     dotfilesPackages.claude-code
     dotfilesPackages.t3code
+    dotfilesPackages.workstation-tools
   ];
 
   home.activation.configureAiMcp = lib.hm.dag.entryAfter [ "linkGeneration" ] ''

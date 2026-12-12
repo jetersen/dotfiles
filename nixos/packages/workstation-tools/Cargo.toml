@@ -1,0 +1,25 @@
+[package]
+name = "workstation-tools"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+clap = { version = "4", features = ["derive"] }
+hmac = "0.12"
+rayon = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls-native-roots", "json"] }
+rumqttc = { version = "0.25", default-features = false, features = ["use-rustls-no-provider", "websocket"] }
+rustix = { version = "1", features = ["process", "fs"] }
+rusqlite = "0.44"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+signal-hook = "0.3"
+tempfile = "3"
+uuid = {version = "1", features = ["v4", "serde"]}
+netrc = "0.4.1"
+
+[profile.release]
+opt-level = "s"

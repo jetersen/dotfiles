@@ -54,19 +54,46 @@ let
         "rocket"
         "framework"
       ];
-  manifest = pkgs.writeText "desktop-test-manifest.json" (builtins.toJSON hosts);
+  checkHost = host: ''
+    export HOME="$TMPDIR/${host.name}"
+    export XDG_CONFIG_HOME="$HOME/config" XDG_DATA_HOME="$HOME/data"
+    PATH=/no-ambient-tools ${host.configure}
+    jq -e --slurpfile managed ${host.settings} '
+      .enableFprint == $managed[0].enableFprint and .barConfigs == $managed[0].barConfigs
+    ' "$XDG_CONFIG_HOME/dms/settings.json"
+    plugins="$XDG_CONFIG_HOME/dms/plugin_settings.json"
+    for mode in fresh existing; do
+      if [[ $mode == existing ]]; then
+        jq 'map_values({enabled:false,localOption:7,defaultAction:"copy"}) + {custom:{option:9}}' ${host.pluginSettings} > "$plugins"
+      fi
+      PATH=/no-ambient-tools ${host.plugins}
+      jq -e --slurpfile managed ${host.pluginSettings} --arg mode "$mode" '
+        . as $actual | contains($managed[0]) and
+        ($mode == "fresh" or (.custom.option == 9 and all($managed[0] | keys[]; $actual[.].localOption == 7)))
+      ' "$plugins"
+      cp "$plugins" before
+      PATH=/no-ambient-tools ${host.plugins}
+      cmp before "$plugins"
+    done
+    ${lib.concatLines (
+      lib.mapAttrsToList (name: file: ''
+        install -Dm644 ${file} "$XDG_CONFIG_HOME/${name}"
+      '') host.files
+    )}
+    jq -Res -f ${./niri-rules.jq} "$XDG_CONFIG_HOME/niri/cfg/shared-rules.kdl"
+    ${host.niri} validate -c "$XDG_CONFIG_HOME/niri/config.kdl"
+  '';
   frameworkDms = configurations.framework.config.programs.dux-shell.package;
 in
 pkgs.runCommand "desktop-activation-settings"
   {
     nativeBuildInputs = [
-      pkgs.python3
+      pkgs.jq
       pkgs.nodejs
     ];
   }
   ''
-    # configure-dms's native postCheck covers activation, settings and GTK for each host.
-    python3 ${../../tests/test_desktop.py} ${manifest}
+    ${lib.concatMapStringsSep "\n" checkHost hosts}
     # Source-level state logic only: this does not simulate a Wayland session.
     node ${../../tests/test_dms_screen_idle.mjs} ${frameworkDms}/share/quickshell/dms/Services/IdleService.qml
     touch "$out"

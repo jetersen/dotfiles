@@ -1,18 +1,6 @@
 # Setup
 
-Requires Linux, Python 3.11+ and a systemd user manager available after logout.
-
-## Adapter and config
-
-A read-only adapter prints one JSON object and exits zero for a successful lookup:
-
-```json
-{"jobId":"exact-job-id","state":"succeeded","exitCode":0,"completionValid":true}
-```
-
-States: `running`, `succeeded`, `failed`, `cancelled`, `timed_out`. Running needs only `jobId` and `state`. Match the exact execution and target; exit nonzero for lookup failures. Report success only with exit code zero and `completionValid:true`, based on the job's authoritative results.
-
-Create a mode 0700 watch directory outside repositories/Nix stores. Generate `watchId` with `uuid.uuid4()`; retain the directory and ID when continuing the same watch. Use a fresh watch for separately resumed work. Example config:
+Use a Linux user manager that stays active after logout. Create a private directory (`0700`) per watch. Generate a fresh ID from `/proc/sys/kernel/random/uuid`. Bind the webhook below and save the returned IDs in `$WATCH/config.json`. Example for a public Forgejo run and subsequent NixOS activation:
 
 ```json
 {
@@ -22,31 +10,61 @@ Create a mode 0700 watch directory outside repositories/Nix stores. Generate `wa
   "projectId": "returned-project-id",
   "threadId": "returned-bound-thread-id",
   "stateDirectory": "/absolute/watch/state",
-  "adapterCommand": ["/absolute/python3", "/absolute/watch/status.py"],
-  "endpointCommand": ["/absolute/python3", "/absolute/watch/resolve_endpoint.py"],
-  "systemctl": "/absolute/systemctl"
+  "systemctl": "/run/current-system/sw/bin/systemctl",
+  "t3Compatibility": {
+    "origin": "http://127.0.0.1:12345",
+    "database": "/absolute/discovered/app.sqlite",
+    "runtimeUnit": "discovered-t3.service"
+  },
+  "checks": [
+    {"kind":"forgejo","origin":"https://forgejo.example.org","repo":"owner/repo","run":123,"workflow":"nixos.yaml","sha":"FULL_COMMIT"},
+    {"kind":"nixos","host":"host-alias","revision":"FULL_COMMIT","repository":"/absolute/local/checkout"}
+  ]
 }
 ```
 
-Commands are argv arrays with absolute paths. The resolver prints `{"url":"…"}` into the helper's captured pipe; the URL contains the hook token, so keep it out of config, argv and logs. See [endpoint.md](endpoint.md) for endpoint setup and the supplied resolver.
+See [endpoint.md](endpoint.md) for runtime discovery and HTTPS. Use the Forgejo API run ID. The NixOS check uses SSH and requires successful upgrade evidence. Supply a current local repository to accept verified descendants, or omit it to require the exact revision.
 
-For new local jobs, `scripts/job.py` saves execution identity, exit code and validated results atomically, independently of systemd unit retention. Add these fields:
+## Checks and extensions
+
+All checks must succeed. A terminal failure ends the watch. Additional check examples:
+
+```json
+[
+  {"kind":"github","repo":"owner/repo","run":123,"workflowId":456,"attempt":1,"sha":"FULL_COMMIT","job":"deploy","step":"apply"},
+  {"kind":"systemd","unit":"build.service","invocationId":"32_HEX_DIGITS","system":false}
+]
+```
+
+GitHub uses authenticated `gh api`. Omit `job` and `step` to watch the entire attempt. Selected names must be unique. For runs with more than 100 jobs use an adapter for job selection. A collected systemd unit needs separate durable evidence.
+
+Add `"thenCommand":["/absolute/verify-deployment","argument"]` for a follow-up after success, or replace `checks` with `"adapterCommand":["/absolute/check-status"]` for a fully custom observer. Commands must be read-only and repeatable. Print one JSON object within 64 KiB, then exit zero:
+
+```json
+{"jobId":"exact-job-id","state":"succeeded","exitCode":0,"completionValid":true}
+```
+
+Use `running`, `failed`, `cancelled` or `timed_out` as appropriate. Success requires both fields shown above. A nonzero process exit means observation failed. Revise the checker at the same path for the same execution. Changing the target, command arguments or execution requires a fresh watch. Pending events are immutable.
+
+## Local jobs
+
+Use `"checks":[{"kind":"record"}]` with the following fields to preserve exit status and validation after unit collection:
 
 ```json
 {
   "jobUnit": "selected-job.service",
   "jobRecord": "/absolute/watch/job.json",
   "jobCommand": ["/absolute/job", "task-arguments"],
-  "resultCommand": ["/absolute/python3", "/absolute/watch/verify-results.py"]
+  "resultCommand": ["/absolute/watch/verify-results"]
 }
 ```
 
-The job-specific result verifier prints `{"completionValid":true}` only after checking this execution's inputs and expected results. Set `adapterCommand` to `["/absolute/python3", "/absolute/skill/scripts/job.py", "status", "--config", "/absolute/watch/config.json"]`. Launch the wrapper as the independent job, with an appropriate runtime limit:
+The job-specific result verifier prints `{"completionValid":true}` only after checking this execution's inputs and expected results. Launch independently with a runtime limit:
 
 ```sh
 systemd-run --user --unit="$JOB_UNIT" --property=Type=exec --property=RuntimeMaxSec=1h \
   --property="StandardOutput=append:$WATCH/job.log" --property=StandardError=inherit \
-  /absolute/python3 "$SKILL/scripts/job.py" run --config "$WATCH/config.json"
+  "$(command -v t3-notify)" run --config "$WATCH/config.json"
 ```
 
 Use the same service name as `jobUnit`. Existing jobs need their own durable result adapter. Three consecutive observation errors trigger `observation_failed` with job status `unknown`; a valid tick resets the count. Configure `observationFailureLimit` to change that threshold.
@@ -95,10 +113,11 @@ For observation_failed, investigate the watcher; the job's outcome is unknown an
 
 ## Run
 
-Resolve `SKILL`, `WATCH` and `UNIT=t3-notify-<watchId>`:
+Resolve `WATCH` and `UNIT=t3-notify-<watchId>`:
 
 ```sh
-python3 "$SKILL/scripts/poll.py" start --config "$WATCH/config.json" --interval 5min
+t3-notify check --config "$WATCH/config.json"
+t3-notify start --config "$WATCH/config.json" --interval 5min
 systemctl --user status "$UNIT.timer" "$UNIT.service" --no-pager
 tail -n 10 "$WATCH/state/watcher.log"
 ```

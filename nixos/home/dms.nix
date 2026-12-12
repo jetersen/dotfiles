@@ -17,6 +17,19 @@ let
     rev = "57b8796638d8045105735e50d26af34d131db2db";
     hash = "sha256-5eQ2lyHfkIYwlSsapK291VqGA221LdkWOsGVo7iECfY=";
   };
+  # Dux may cache sibling QML types via the stable Home Manager symlink.
+  # Version both entrypoints and import their siblings from the immutable store.
+  wrapPlugin = component: settings: ''
+    version=$(basename "$out")
+    mkdir "$out/$version"
+    for name in ${component} ${settings}; do
+      printf 'import QtQuick\nimport "file:%s" as Packaged\nPackaged.%s {}\n' "$out" "$name" > "$out/$version/$name.qml"
+    done
+    ${lib.getExe pkgs.jq} --arg root "./$version/" '
+      .component = ($root + "${component}.qml") | .settings = ($root + "${settings}.qml")
+    ' "$out/plugin.json" > "$out/manifest"
+    mv "$out/manifest" "$out/plugin.json"
+  '';
   emojiPicker = pkgs.runCommand "dms-emoji-picker" { } ''
     cp -r ${emojiPickerSource}/emojiPicker "$out"
     chmod -R u+w "$out"
@@ -26,21 +39,7 @@ let
     substituteInPlace "$out/EmojiPicker.qml" \
       --replace-fail '@EXPANSION_CONTROL@' '${lib.getExe expansionControl}'
     ${pkgs.nodejs}/bin/node ${../../tests/test_emoji_search.mjs} "$out"
-    # Resolve entrypoints through the immutable store URL, as for storageMonitor.
-    ${pkgs.python3}/bin/python3 - "$out" <<'PYTHON'
-    import json
-    from pathlib import Path
-    import sys
-    root = Path(sys.argv[1])
-    entrypoints = root / root.name
-    entrypoints.mkdir()
-    manifest = json.loads((root / "plugin.json").read_text())
-    for key, component in (("component", "EmojiPicker"), ("settings", "EmojiPickerSettings")):
-        wrapper = entrypoints / (component + ".qml")
-        wrapper.write_text(f'import QtQuick\nimport "file:{root}" as Packaged\nPackaged.{component} {{}}\n')
-        manifest[key] = "./" + str(wrapper.relative_to(root))
-    (root / "plugin.json").write_text(json.dumps(manifest) + "\n")
-    PYTHON
+    ${wrapPlugin "EmojiPicker" "EmojiPickerSettings"}
   '';
   storageMonitor = pkgs.runCommand "dms-storage-monitor" { } ''
     cp -r ${storageMonitorSource} "$out"
@@ -53,23 +52,7 @@ let
       --replace-fail '"findmnt"' '"${pkgs.util-linux}/bin/findmnt"' \
       --replace-fail '"busctl"' '"${pkgs.systemd}/bin/busctl"' \
       --replace-fail '"udisksctl"' '"${pkgs.udisks2}/bin/udisksctl"'
-    # Qt can cache both entrypoints and sibling types behind HM's stable symlink,
-    # even when Dux changes the entrypoint's query string. Version the wrapper
-    # filenames and import the entire plugin through its immutable store URL.
-    ${pkgs.python3}/bin/python3 - "$out" <<'PYTHON'
-    import json
-    from pathlib import Path
-    import sys
-    root = Path(sys.argv[1])
-    entrypoints = root / root.name
-    entrypoints.mkdir()
-    manifest = json.loads((root / "plugin.json").read_text())
-    for key, component in (("component", "StorageMonitorWidget"), ("settings", "StorageMonitorSettings")):
-        wrapper = entrypoints / (component + ".qml")
-        wrapper.write_text(f'import QtQuick\nimport "file:{root}" as Packaged\nPackaged.{component} {{}}\n')
-        manifest[key] = "./" + str(wrapper.relative_to(root))
-    (root / "plugin.json").write_text(json.dumps(manifest) + "\n")
-    PYTHON
+    ${wrapPlugin "StorageMonitorWidget" "StorageMonitorSettings"}
     PYTHONDONTWRITEBYTECODE=1 ${pkgs.python3}/bin/python3 -m unittest discover -s "$out/tests" -v
     ${pkgs.nodejs}/bin/node "$out/tests/test_power_off_ui.mjs"
   '';

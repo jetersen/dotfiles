@@ -46,19 +46,21 @@ in
     inherit pkgs;
     packages = inputs.self.packages.x86_64-linux;
   };
+  wayland-clipboard = import ./clipboard.nix { inherit pkgs; };
   tooling-unit = import ./tooling.nix { inherit pkgs; };
   dotnet-sdk = import ./dotnet.nix { inherit pkgs inputs configurations; };
   keyring-unlock = import ./keyring.nix { inherit pkgs; };
   module-contracts = import ./modules.nix {
     inherit pkgs configurations;
   };
-  system-generation-retention = pkgs.runCommand "system-generation-retention" { } ''
-    mkdir -p modules tests
-    cp ${../modules/prune-system-generations.py} modules/prune-system-generations.py
-    cp ${./prune-system-generations.py} tests/prune-system-generations.py
-    ${pkgs.python3}/bin/python3 tests/prune-system-generations.py
-    touch "$out"
-  '';
+  notifier = import ./notifier.nix {
+    inherit pkgs;
+    tools = inputs.self.packages.x86_64-linux.workstation-tools;
+  };
+  deployment = import ./deployment.nix {
+    inherit pkgs;
+    tools = inputs.self.packages.x86_64-linux.workstation-tools;
+  };
   # These exact packages already run their native suites during system builds.
   # Referencing them here also makes a standalone flake check execute the tests,
   # with Nix sharing/substituting the same outputs rather than running them twice.

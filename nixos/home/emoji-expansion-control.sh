@@ -17,22 +17,18 @@ case "${1:?pause or resume}" in
       if systemctl --user is-active --quiet espanso.service; then
         espanso cmd enable
       fi
+      config="$XDG_RUNTIME_DIR/espanso-niri/config/default.yml"
+      if [[ -f $config ]]; then
+        # A layout switch while paused can leave the next worker disabled.
+        disabled=$(jq -er '.enable == false | tostring' "$config")
+        if [[ $disabled == true ]]; then
+          tmp=$(mktemp "$config.XXXXXX")
+          trap 'rm -f "$tmp"' EXIT
+          jq '.enable = true' "$config" > "$tmp"
+          mv "$tmp" "$config"
+        fi
+      fi
       rm "$runtime/resume"
-      # Usually no file changes are needed. A layout switch while paused may
-      # have persisted enable=false for the new worker; clear that stale default.
-      python3 - "$XDG_RUNTIME_DIR/espanso-niri/config/default.yml" <<'PYTHON'
-import json
-from pathlib import Path
-import sys
-path = Path(sys.argv[1])
-if path.exists():
-    settings = json.loads(path.read_text())
-    if settings.get("enable") is False:
-        settings["enable"] = True
-        temporary = path.with_suffix(".resume-tmp")
-        temporary.write_text(json.dumps(settings) + "\n")
-        temporary.replace(path)
-PYTHON
     fi
     ;;
   *) exit 2 ;;

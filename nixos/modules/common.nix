@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 {
   nixpkgs.config.allowUnfree = true;
   nix.settings.experimental-features = [
@@ -13,7 +18,9 @@
     randomizedDelaySec = "1h";
   };
   systemd.services.nix-gc.preStart = ''
-    ${pkgs.python3}/bin/python3 ${./prune-system-generations.py} --nix-env ${config.nix.package}/bin/nix-env
+    ${
+      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.workstation-tools
+    }/bin/workstation-deploy prune --nix-env ${config.nix.package}/bin/nix-env
   '';
 
   time.timeZone = "Europe/Copenhagen";

@@ -3,21 +3,21 @@
   home.packages =
     map
       (
-        name:
+        tool:
         pkgs.writeShellApplication {
-          inherit name;
+          name = "${tool}-remote-sso";
           runtimeInputs = [
             pkgs.openssh
             osConfig.services.tailscale.package
             pkgs.yq-go
           ];
           text = ''
-            exec ${pkgs.python3}/bin/python3 ${../assets/scripts + "/${name}.py"} "$@"
+            exec ${pkgs.python3}/bin/python3 ${../assets/scripts/remote-sso.py} ${tool} "$@"
           '';
         }
       )
       [
-        "argocd-remote-sso"
-        "kargo-remote-sso"
+        "argocd"
+        "kargo"
       ];
 }

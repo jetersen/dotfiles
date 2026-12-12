@@ -29,8 +29,8 @@ Use direnv or a Nix development shell for project-specific toolchains:
 nix develop .#python
 ```
 
-Run `nix build --no-link .#agent-idle-update .#microfetch` to check the local
-Rust code. Both builds run rustfmt, Clippy with warnings denied, cargo-machete
+Run `nix build --no-link .#agent-idle-update .#microfetch .#workstation-tools` to check the local
+Rust code. These builds run rustfmt, Clippy with warnings denied, cargo-machete
 and the native tests.
 
 The Codex CLI and its local app server use the same Nix package. Closing a
