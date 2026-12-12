@@ -11,13 +11,12 @@ concurrency:
 jobs:
   build:
     if: forgejo.event_name != 'pull_request' || forgejo.event.pull_request.head.repo.full_name == forgejo.repository
-    runs-on: linux-docker
+    runs-on: dotfiles-nix
     container:
       volumes:
         - dotfiles-nix-cache:/nix
     timeout-minutes: 90
     env:
-      XDG_CACHE_HOME: /nix/var/nix/ci-cache
       TIMEFORMAT: "CI timing: wall=%3Rs user=%3Us sys=%3Ss"
       NIX_CONFIG: |
         experimental-features = nix-command flakes
@@ -56,8 +55,10 @@ jobs:
           extra-substituters = https://nix-cache.jetersen.dev/workstations
           extra-trusted-public-keys = workstations:DVP/4iu54FicWbjvEU44a+Y7izu351Ty7+fbvaiNFas=
           netrc-file = $RUNNER_TEMP/nix-netrc"
+          if [[ -z "${CI_GCROOTS:-}" ]]; then export XDG_CACHE_HOME=/nix/var/nix/ci-cache; fi
+          echo "XDG_CACHE_HOME=$XDG_CACHE_HOME" >> "$GITHUB_ENV"
           tools=$(time nix build .#ci-tools --no-update-lock-file --keep-going \
-            --out-link /nix/var/nix/gcroots/ci-tools --print-out-paths)
+            --out-link "${CI_GCROOTS:-/nix/var/nix/gcroots}/ci-tools" --print-out-paths)
           "$tools/bin/nix" --version
           printf 'PATH=%s/bin:%s\n' "$tools" "$PATH" >> "$GITHUB_ENV"
           printf 'NIX_CONFIG<<NIX_CONFIG_END\n%s\nNIX_CONFIG_END\n' "$NIX_CONFIG" >> "$GITHUB_ENV"
@@ -78,6 +79,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          export HOME="$RUNNER_TEMP"
           mkdir -p "$HOME/.config/attic"
           printf 'default-server = "homelab"\n[servers.homelab]\nendpoint = "https://nix-cache.jetersen.dev/"\ntoken = "%s"\n' "$CACHE_TOKEN" > "$HOME/.config/attic/config.toml"
           time timeout 1800 workstation-deploy publish --netrc "$RUNNER_TEMP/nix-netrc" --max-mib 512

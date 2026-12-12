@@ -17,6 +17,7 @@
     ./dictation.nix
     ./services.nix
     ./runner.nix
+    ./dotfiles-runner.nix
     ./user-services.nix
     ./agent-observability.nix
     ./metrics.nix
