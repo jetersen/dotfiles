@@ -259,8 +259,8 @@ def upgrade(args):
   ], text=True).strip())
   if str(Path("/run/current-system").resolve()) == target:
     # A switch can select this system before Home Manager activation fails.
-    # Retry only explicitly declared failed activations, without transferring
-    # network ownership or restarting healthy services on every notification.
+    # Retry only explicitly declared failed activations, without
+    # restarting healthy services on every notification.
     for unit in getattr(args, "retry_failed_unit", []):
       state = subprocess.check_output([
         "systemctl", "show", unit, "--property=ActiveState", "--value",
@@ -279,9 +279,6 @@ def upgrade(args):
     ], check=True)
     if str(root.resolve(strict=True)) != target:
       raise RuntimeError("Downloaded system does not match the selected store path")
-    prepare = getattr(args, "prepare_switch", None)
-    if prepare:
-      subprocess.run([prepare], check=True)
     signal.alarm(0)
     # Some nixos-rebuild versions re-execute through a fresh evaluation even
     # with --store-path. Switch using the rebuild executable we already have.
@@ -315,7 +312,6 @@ def main():
   parser.add_argument("--flake")
   parser.add_argument("--host", choices=["framework", "rocket"])
   parser.add_argument("--rebuild")
-  parser.add_argument("--prepare-switch")
   parser.add_argument("--retry-failed-unit", action="append", default=[])
   parser.add_argument("paths", nargs="*")
   args = parser.parse_args()

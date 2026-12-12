@@ -2,6 +2,7 @@
 { lib, pkgs, ... }:
 {
   imports = [
+    ../modules/tailscale.nix
     ../modules/virtualisation.nix
     ../modules/gitops.nix
     ../modules/storage-maintenance.nix

@@ -9,21 +9,7 @@ concurrency:
   group: nixos-build
   cancel-in-progress: false
 jobs:
-  tooling:
-    if: forgejo.event_name != 'pull_request' || forgejo.event.pull_request.head.repo.full_name == forgejo.repository
-    runs-on: [linux-docker, runner-kubernetes]
-    timeout-minutes: 5
-    steps:
-      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: python3 -m unittest discover -s tests -p 'test_ci_graph.py'
-      - run: python3 -m unittest discover -s tests -p 'test_cache_policy.py'
-      - run: python3 -m unittest discover -s tests -p 'test_wayland_clipboard.py'
-      - run: python3 -m unittest discover -s tests -p 'test_pc2mqtt_audio.py'
-      - run: python3 -B -m unittest discover -s nixos/assets/skills/t3-completion-notifier/scripts -p 'test_*.py'
   build:
-    needs: tooling
     if: forgejo.event_name != 'pull_request' || forgejo.event.pull_request.head.repo.full_name == forgejo.repository
     runs-on: linux-docker
     container:
@@ -77,7 +63,7 @@ jobs:
           printf 'NIX_CONFIG<<NIX_CONFIG_END\n%s\nNIX_CONFIG_END\n' "$NIX_CONFIG" >> "$GITHUB_ENV"
       - name: Build systems, checks and development tools in one graph
         shell: bash
-        run: bash nixos/ci/build-systems.sh
+        run: python3 nixos/ci/build-graph.py
       - name: Publish cache misses and verify deployment readiness
         if: forgejo.ref == 'refs/heads/main' && forgejo.event_name != 'pull_request'
         shell: bash

@@ -8,14 +8,12 @@
 {
   imports = [
     ../../modules/pc2mqtt.nix
-    ../../modules/work-tailnet.nix
     inputs.self.nixosModules.workstation
     inputs.self.nixosModules.work
     inputs.self.nixosModules.encrypted-laptop
     inputs.self.nixosModules.secure-boot
     inputs.nixos-hardware.nixosModules.framework-intel-core-ultra-series3
     ./hardware-configuration.nix
-    ../../modules/tailscale-multinet.nix
     ./disk.nix
   ];
 
@@ -26,23 +24,17 @@
   };
 
   networking.hostName = "framework";
-  dotfiles.tailscaleMultinet = {
-    enable = true;
-    stateDirectory = "tailscale-multi-profile-test";
+  services.tailscale = {
     interfaceName = "tailscale-mp";
+    extraSetFlags = [ "--accept-routes=true" ];
   };
-  systemd.services.tailscale-multi-profile.environment = {
+  systemd.services.tailscaled.serviceConfig.StateDirectory = "tailscale-multi-profile-test";
+  systemd.services.tailscaled.environment = {
     TS_EXPERIMENTAL_DNS_FALLBACK_PROBE = "example.org";
     TS_EXPERIMENTAL_DNS_FALLBACK_PRIVATE_DOMAINS = "jetersen.dev";
   };
   users.users.joseph.uid = 1000;
   users.users.joseph.linger = true;
-  # Authenticate relay connections through the existing tailnet SSH policy.
-  services.tailscale.extraSetFlags = [
-    "--ssh=true"
-    # Let the T3 user service manage its tailnet HTTPS endpoint.
-    "--operator=joseph"
-  ];
   # Ethernet and Wi-Fi can share a subnet while Ethernet remains preferred.
   networking.firewall.checkReversePath = "loose";
   boot.kernel.sysctl = {

@@ -16,9 +16,9 @@
   systemd.slices.system.sliceConfig.MemoryMin = "1G";
   imports = [
     {
-      systemd.services = lib.genAttrs [ "sshd" "tailscale-multi-profile" "NetworkManager" ] (name: {
+      systemd.services = lib.genAttrs [ "sshd" "tailscaled" "NetworkManager" ] (name: {
         serviceConfig = {
-          MemoryMin = if name == "tailscale-multi-profile" then "512M" else "128M";
+          MemoryMin = if name == "tailscaled" then "512M" else "128M";
           OOMScoreAdjust = -1000;
           ManagedOOMPreference = "omit";
         };

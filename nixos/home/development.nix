@@ -5,8 +5,7 @@
 }:
 {
   imports = [
-    ./argocd-remote-sso.nix
-    ./kargo-remote-sso.nix
+    ./remote-sso.nix
   ];
 
   home.packages = with pkgs; [

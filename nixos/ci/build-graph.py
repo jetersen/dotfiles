@@ -72,21 +72,6 @@ def root(path, target):
   temporary.replace(path)
 
 
-def cleanup_legacy_roots(roots):
-  # Exact names from the former system planner and multi-output Proton build.
-  identities = {
-    "ci-eval-framework.drv": r"nixos-system-framework-[^/\s]+\.drv",
-    "ci-eval-rocket.drv": r"nixos-system-rocket-[^/\s]+\.drv",
-    "ci-systems": r"nixos-system-(?:framework|rocket)-[^/\s]+(?<!\.drv)",
-    "ci-systems-1": r"nixos-system-(?:framework|rocket)-[^/\s]+(?<!\.drv)",
-    "ci-proton-ge-steamcompattool": r"proton-ge-[^/\s]+-steamcompattool",
-  }
-  for name, identity in identities.items():
-    path = roots / name
-    if path.is_symlink() and re.fullmatch(r"/nix/store/[a-z0-9]{32}-" + identity, os.readlink(path)):
-      path.unlink()
-
-
 def main():
   temporary = Path(os.environ["RUNNER_TEMP"])
   roots = Path(os.environ.get("CI_GCROOTS", "/nix/var/nix/gcroots"))
@@ -159,8 +144,6 @@ def main():
       root(roots / f"ci-{root_names[group]}{suffix}", path)
     if group in manifests:
       (temporary / group).write_text("".join(path + "\n" for path in paths))
-
-  cleanup_legacy_roots(roots)
 
 
 if __name__ == "__main__":

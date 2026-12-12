@@ -5,8 +5,7 @@ NixOS and Home Manager configuration for my workstations.
 ## Installation
 
 Use the [host configuration](nixos/hosts/) for hardware and storage settings.
-Verify disk IDs before running Disko. For systems that reuse existing
-partitions, follow the [storage and recovery guide](docs/rocket-recovery.md).
+Verify disk IDs and existing partitions before running Disko.
 
 To build a configuration locally, replace `HOST` with its flake configuration name:
 
@@ -30,16 +29,10 @@ Use direnv or a Nix development shell for project-specific toolchains:
 nix develop .#python
 ```
 
-For SSO from a terminal without a desktop session, open the browser on another
-Tailscale-connected workstation and copy the login back:
-
-```sh
-argocd-remote-sso framework --server argocd.moviestarplanet.tech
-kargo-remote-sso framework --server kargo.moviestarplanet.tech
-```
-
-Both helpers accept `--copy-only` to reuse the remote login. Kargo uses callback
-port 8086 by default; override it with `--port` if needed.
+The Codex CLI and its local app server use the same Nix package. Closing a
+terminal leaves the server running. During upgrades, active turns and queued
+work keep the previous server running until the next idle check. Compare
+versions with `codex app-server daemon version`.
 
 Home Manager shares [agent skills](nixos/assets/skills) between Codex and Claude.
 Renovate tracks [tstack](https://github.com/t3dotgg/tstack) and

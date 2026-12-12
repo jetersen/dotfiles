@@ -4,7 +4,6 @@ import io
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,10 +12,10 @@ import unittest
 from unittest.mock import Mock, patch
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "nixos/ci/build-systems.sh"
+SCRIPT = Path(__file__).resolve().parents[1] / "nixos/ci/build-graph.py"
 
 
-SPEC = importlib.util.spec_from_file_location("build_graph", SCRIPT.with_name("build-graph.py"))
+SPEC = importlib.util.spec_from_file_location("build_graph", SCRIPT)
 graph = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(graph)
 
@@ -85,7 +84,6 @@ def fixture_nix(args, base, mode):
     print(json.dumps(rows))
     sys.exit()
   (base / "built").touch()
-  if mode == "fail-manifest": (base / "project-shells").mkdir()
   if mode == "fail-check-build": sys.exit(1)
   rows = []
   for item in args[1:args.index("--no-update-lock-file")]:
@@ -134,7 +132,7 @@ class BuildGraph(unittest.TestCase):
   def run_graph(self, mode="", *, real=False):
     """Four real runs cover CLI wiring, planner waiting, and publication failures."""
     if real:
-      command = [shutil.which("bash"), str(SCRIPT)]
+      command = [sys.executable, str(SCRIPT)]
       environment = {**self.environment, "FIXTURE_MODE": mode}
       if mode != "fail-framework":
         return subprocess.run(command, env=environment, capture_output=True, text=True, timeout=10)
@@ -317,67 +315,3 @@ class BuildGraph(unittest.TestCase):
     path.write_text(duplicate)
     with self.assertRaisesRegex(ValueError, "Duplicate JSON key: drvPath"):
       graph.read_plan(path)
-
-  def legacy_roots(self):
-    roots = self.directory / "roots"
-    roots.mkdir(exist_ok=True)
-    targets = {
-      "ci-eval-framework.drv": "nixos-system-framework-old.drv",
-      "ci-eval-rocket.drv": "nixos-system-rocket-old.drv",
-      "ci-systems": "nixos-system-framework-old",
-      "ci-systems-1": "nixos-system-rocket-old",
-      "ci-proton-ge-steamcompattool": "proton-ge-GE-Proton10-1-steamcompattool",
-    }
-    for name, target in targets.items():
-      (roots / name).symlink_to("/nix/store/" + "a" * 32 + "-" + target)
-    return roots, targets
-
-  def test_verified_legacy_roots_removed_after_success(self):
-    roots, targets = self.legacy_roots()
-    (roots / "ci-systems-2").symlink_to(os.readlink(roots / "ci-systems"))
-    (roots / "ci-eval-99.drv").symlink_to(os.readlink(roots / "ci-eval-framework.drv"))
-    self.assertEqual(self.run_graph().returncode, 0)
-    for name in targets:
-      self.assertFalse((roots / name).is_symlink(), name)
-    self.assertTrue((roots / "ci-systems-2").is_symlink())
-    self.assertTrue((roots / "ci-eval-99.drv").is_symlink())
-    self.assertTrue((roots / "ci-framework").is_symlink())
-    self.assertTrue((roots / "ci-proton-ge-1").is_symlink())
-
-  def test_unexpected_legacy_roots_preserved(self):
-    roots, targets = self.legacy_roots()
-    unexpected = ["regular", "directory", "/nix/store/" + "a" * 32 + "-unrelated.drv",
-                  "/nix/store/" + "a" * 32 + "-nixos-system-rocket-old.drv",
-                  "../proton-ge-old-steamcompattool"]
-    for name, target in zip(targets, unexpected):
-      path = roots / name
-      path.unlink()
-      if target == "regular": path.write_text("keep")
-      elif target == "directory": path.mkdir()
-      else: path.symlink_to(target)
-    self.assertEqual(self.run_graph().returncode, 0)
-    for name, target in zip(targets, unexpected):
-      path = roots / name
-      if target == "regular": self.assertEqual(path.read_text(), "keep")
-      elif target == "directory": self.assertTrue(path.is_dir())
-      else: self.assertEqual(os.readlink(path), target)
-
-  def test_failed_attempts_preserve_legacy_roots(self):
-    roots, targets = self.legacy_roots()
-    original = {name: os.readlink(roots / name) for name in targets}
-    for mode in ("fail-framework", "fail-rocket", "fail-check-build", "result-mismatch"):
-      with self.subTest(mode=mode):
-        self.assertNotEqual(self.run_graph(mode).returncode, 0)
-        self.assertEqual({name: os.readlink(roots / name) for name in targets}, original)
-
-  def test_failed_replacement_preserves_legacy_roots(self):
-    roots, targets = self.legacy_roots()
-    original = {name: os.readlink(roots / name) for name in targets}
-    # A directory prevents atomic replacement of the final managed output root.
-    (roots / "ci-proton-ge-1").mkdir()
-    self.assertNotEqual(self.run_graph().returncode, 0)
-    self.assertEqual({name: os.readlink(roots / name) for name in targets}, original)
-    (roots / "ci-proton-ge-1").rmdir()
-    # The build fixture blocks a manifest after initial stale-manifest cleanup.
-    self.assertNotEqual(self.run_graph("fail-manifest").returncode, 0)
-    self.assertEqual({name: os.readlink(roots / name) for name in targets}, original)

@@ -8,8 +8,6 @@
 {
   imports = [
     ../../modules/pc2mqtt.nix
-    ../../modules/work-tailnet.nix
-    ../../modules/tailscale-multinet.nix
     inputs.self.nixosModules.workstation
     inputs.self.nixosModules.gaming
     ./hardware-configuration.nix
@@ -25,19 +23,14 @@
   ];
   home-manager.backupFileExtension = "pre-nixos";
   networking.hostName = "rocket";
-  dotfiles.tailscaleMultinet.enable = true;
+  systemd.services.tailscaled.serviceConfig.StateDirectory = "tailscale-multi-profile";
   # Keep the login keyring encrypted; unlock it separately after desktop login.
   services.displayManager.autoLogin = {
     enable = true;
     user = "joseph";
   };
   # This desktop stays on the homelab LAN; use its local service VIPs directly.
-  services.tailscale.extraSetFlags = lib.mkForce [
-    "--accept-routes=false"
-    "--ssh=true"
-    # Let the user manage Tailscale Serve for the T3 server.
-    "--operator=joseph"
-  ];
+  services.tailscale.extraSetFlags = [ "--accept-routes=false" ];
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.loader.systemd-boot = {
     enable = true;

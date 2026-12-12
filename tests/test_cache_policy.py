@@ -317,9 +317,9 @@ class UpgradeTests(unittest.TestCase):
       with self.assertRaises(subprocess.CalledProcessError):
         policy.upgrade(args)
 
-  def test_changed_system_prepares_only_after_the_download_is_rooted(self):
+  def test_changed_system_stays_rooted_through_activation(self):
     args = argparse.Namespace(flake="git+https://example.test/repo?ref=main", host="framework",
-                              rebuild="rebuild", prepare_switch="prepare")
+                              rebuild="rebuild")
     events, roots = [], []
     def execute(argv, **kwargs):
       events.append(argv[0])
@@ -334,28 +334,20 @@ class UpgradeTests(unittest.TestCase):
          patch.object(policy.subprocess, "run", side_effect=execute), \
          patch.object(policy.signal, "alarm"):
       policy.upgrade(args)
-    self.assertEqual(events, ["nix", "prepare", "rebuild"])
+    self.assertEqual(events, ["nix", "rebuild"])
     self.assertFalse(roots[0].parent.exists(), "temporary root must be released afterward")
 
-  def test_missing_cache_or_failed_preparation_never_switches(self):
+  def test_failed_download_never_switches(self):
     args = argparse.Namespace(flake="git+https://example.test/repo?ref=main", host="framework",
-                              rebuild="rebuild", prepare_switch="prepare")
-    for command, error in (
-        ("nix", subprocess.CalledProcessError(1, "nix")),
-        ("nix", TimeoutError("deadline exceeded")),
-        ("prepare", subprocess.CalledProcessError(1, "prepare")),
-    ):
-      def execute(argv, **kwargs):
-        if argv[0] == command:
-          raise error
+                              rebuild="rebuild")
+    for error in (subprocess.CalledProcessError(1, "nix"), TimeoutError("deadline exceeded")):
       with self.subTest(error=error), \
            patch.object(policy.subprocess, "check_output", side_effect=[json.dumps({"locked": {"rev": "a" * 40}}), SYSTEM]), \
            patch.object(policy.Path, "resolve", side_effect=[Path(CODEX), Path(SYSTEM)]), \
-           patch.object(policy.subprocess, "run", side_effect=execute) as run:
+           patch.object(policy.subprocess, "run", side_effect=error) as run:
         with self.assertRaises(type(error)):
           policy.upgrade(args)
-        self.assertEqual([call.args[0][0] for call in run.call_args_list],
-                         ["nix"] if command == "nix" else ["nix", "prepare"])
+        self.assertEqual([call.args[0][0] for call in run.call_args_list], ["nix"])
 
   def test_existing_revision_is_replaced(self):
     result = policy.pinned_flake("git+https://example.test/repo?ref=main&rev=" + "a" * 40, "b" * 40)

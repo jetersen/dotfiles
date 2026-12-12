@@ -199,7 +199,6 @@
       lanzabooteSystemProfiles = import ./nixos/lib/lanzaboote-system-profiles.nix {
         inherit inputs pkgs;
       };
-      pkgsUnstable = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux;
       pkgsMaster = import inputs.nixpkgs-master {
         inherit (pkgs.stdenv.hostPlatform) system;
         config.allowUnfree = true;
@@ -235,7 +234,7 @@
     {
       formatter.x86_64-linux = pkgs.nixfmt;
       checks.x86_64-linux = import ./nixos/tests {
-        inherit pkgs pkgsUnstable inputs;
+        inherit pkgs inputs;
       };
       packages.x86_64-linux.installer-iso =
         inputs.self.nixosConfigurations.installer.config.system.build.isoImage;
@@ -420,11 +419,8 @@
           { };
 
       nixosModules = {
-        common = { pkgs, ... }: {
+        common = { ... }: {
           system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
-          # Includes the upstream IPv6 link-local batching fix; no custom daemon.
-          services.tailscale.package =
-            inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.tailscale;
           imports = [
             sops-nix.nixosModules.sops
             ./nixos/modules/common.nix

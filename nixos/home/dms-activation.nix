@@ -21,9 +21,7 @@ let
     builtins.toJSON (
       (import ./dms-settings.nix {
         enableFprint = osConfig.services.fprintd.enable;
-        extraRightWidgets =
-          lib.optional osConfig.dotfiles.workTailnet.enable "workTailnet"
-          ++ lib.optional osConfig.dotfiles.work.enable "storageMonitor";
+        extraRightWidgets = lib.optional osConfig.dotfiles.work.enable "storageMonitor";
       })
       // {
         customThemeFile = "${config.xdg.configHome}/dms/themes/catppuccin/theme.json";
@@ -87,7 +85,6 @@ let
     '';
   };
   plugins = {
-    workTailnet.enabled = osConfig.dotfiles.workTailnet.enable;
     emojiPicker = {
       enabled = true;
       defaultAction = "paste";
@@ -108,7 +105,7 @@ let
       if [[ -s "$settings" ]]; then current="$settings"; fi
       temporary=$(mktemp "$(dirname "$settings")/.plugins.XXXXXX")
       trap 'rm -f "$temporary"' EXIT
-      jq --slurpfile overlay ${pluginSettings} 'del(.openvpn3) * $overlay[0]' "$current" <<< '{}' > "$temporary"
+      jq --slurpfile overlay ${pluginSettings} 'del(.openvpn3, .workTailnet) * $overlay[0]' "$current" <<< '{}' > "$temporary"
       if ! cmp -s "$temporary" "$settings"; then mv "$temporary" "$settings"; fi
     '';
   };

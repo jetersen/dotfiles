@@ -1,6 +1,5 @@
 {
   pkgs,
-  pkgsUnstable,
   inputs,
 }:
 let
@@ -40,18 +39,15 @@ in
   codex-daemon = import ./codex.nix { inherit pkgs configurations; };
   t3-browser-libraries = import ./browser.nix { inherit pkgs configurations; };
   desktop-activation = import ./desktop.nix { inherit pkgs inputs configurations; };
-  dns-routing = import ./dns.nix { inherit pkgs pkgsUnstable; };
   agent-session-runtime = import ./agent-session-runtime.nix {
     inherit pkgs;
     packages = inputs.self.packages.x86_64-linux;
   };
   tooling-unit = import ./tooling.nix { inherit pkgs; };
   dotnet-sdk = import ./dotnet.nix { inherit pkgs inputs configurations; };
-  work-tailnet-isolation = import ./work-tailnet.nix { inherit pkgs; };
   keyring-unlock = import ./keyring.nix { inherit pkgs; };
   module-contracts = import ./modules.nix {
-    inherit pkgs pkgsUnstable configurations;
-    pc2mqtt = inputs.self.packages.x86_64-linux.pc2mqtt;
+    inherit pkgs configurations;
   };
   system-generation-retention = pkgs.runCommand "system-generation-retention" { } ''
     mkdir -p modules tests

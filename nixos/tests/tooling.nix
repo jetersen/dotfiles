@@ -19,24 +19,17 @@ let
         "nixos/home/emoji-expansion-control.sh"
         "nixos/packages/emoji-shortcodes.jq"
         "nixos/assets/config/niri/cfg/input.kdl"
-        "tests/test_work_tailnet.py"
-        "tests/test_dns_resolver.py"
-        "nixos/assets/homelab-dns/resolv-conf.sh"
-        "tests/test_work_tailnet_peer_dns.py"
-        "nixos/modules/work-tailnet/netns.sh"
-        "nixos/assets/homelab-dns/dnsdist.conf"
-        "nixos/modules/work-tailnet/control.py"
-        "nixos/modules/work-tailnet/peer_dns.py"
         "nixos/hosts/rocket/dictation.py"
+        "tests/test_pc2mqtt_audio.py"
+        "nixos/modules/pc2mqtt-audio.sh"
+        "tests/test_argocd_remote_sso.py"
+        "tests/test_kargo_remote_sso.py"
+        "nixos/assets/scripts/argocd-remote-sso.py"
+        "nixos/assets/scripts/kargo-remote-sso.py"
         "tests/test_ci_graph.py"
         "tests/test_cache_policy.py"
-        "tests/test_multinet_state.py"
-        "tests/test_multinet_dirs.py"
-        "nixos/ops/multinet_state.py"
-        "nixos/ops/multinet_dirs.py"
         "nixos/ci/cache-policy.py"
         "nixos/ci/build-graph.py"
-        "nixos/ci/build-systems.sh"
         "tests/test_wayland_clipboard.py"
         "nixos/home/wayland-clipboard.sh"
       ]
@@ -48,13 +41,13 @@ pkgs.runCommand "tooling-unit-checks"
       (pkgs.python3.withPackages (p: [
         p.tomlkit
         p.websocket-client
-        p.dnspython
       ]))
       pkgs.openssl
       pkgs.bash
       pkgs.util-linux
       pkgs.sox
       pkgs.jq
+      pkgs.yq-go
       pkgs.gawk
     ];
   }
@@ -63,6 +56,6 @@ pkgs.runCommand "tooling-unit-checks"
     chmod -R u+w source
     cd source
     python3 -m unittest discover -s tests -p 'test_*.py' -v
-    python3 -B -m unittest discover -s nixos/assets/skills/t3-completion-notifier/scripts -p 'test_poll.py' -v
+    python3 -B -m unittest discover -s nixos/assets/skills/t3-completion-notifier/scripts -p 'test_*.py' -v
     touch "$out"
   ''

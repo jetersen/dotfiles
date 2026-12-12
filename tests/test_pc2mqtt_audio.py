@@ -3,12 +3,13 @@
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ADAPTER = Path(__file__).resolve().parents[1] / "nixos/modules/pc2mqtt-audio.sh"
-FAKE = """#!/usr/bin/env python3
+FAKE = "#!" + sys.executable + """
 import json, os, sys
 from pathlib import Path
 p=Path(os.environ["AUDIO_FIXTURE"])
