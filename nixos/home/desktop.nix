@@ -1,11 +1,12 @@
 {
+  dotfilesPackages,
   lib,
   pkgs,
   osConfig,
   ...
 }:
 {
-  home.packages = [ (pkgs.callPackage ../packages/unlock-keyring.nix { }) ];
+  home.packages = [ dotfilesPackages.unlock-keyring ];
 
   home.pointerCursor = {
     enable = true;

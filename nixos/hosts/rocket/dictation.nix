@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 let
   whisper = pkgs.whisper-cpp-vulkan;
   model = pkgs.fetchurl {
@@ -39,11 +44,14 @@ in
       };
       Service = {
         Type = "exec";
-        ExecStart = "${pkgs.python3}/bin/python3 ${./dictation.py} ${model}";
+        ExecStart = "${
+          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.session-tools
+        }/bin/session-tools dictate ${model}";
         Environment = [
           "PATH=${
             lib.makeBinPath [
               whisper
+              pkgs.coreutils
               pkgs.sox
               pkgs.playerctl
               pkgs.libnotify

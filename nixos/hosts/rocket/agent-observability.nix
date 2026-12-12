@@ -12,7 +12,17 @@
       assets = ./agent-observability;
       dataDir = "/media/games/agent-observability/search";
       modelRoot = dotfilesPackages.nomic-embed-text.modelRoot;
-      python = pkgs.python3.withPackages (p: [ p.tomlkit ]);
+      tools = "${dotfilesPackages.session-tools}/bin/session-tools";
+      backup = pkgs.writeShellApplication {
+        name = "agent-backup";
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.kopia
+          pkgs.curl
+          dotfilesPackages.session-tools
+        ];
+        text = builtins.readFile ./agent-observability/backup.sh;
+      };
       protected = {
         UMask = "0077";
         CPUWeight = 20;
@@ -39,8 +49,11 @@
       home.activation.configureAgentSearch =
         lib.hm.dag.entryBetween [ "reloadSystemd" ] [ "linkGeneration" ]
           ''
-            run ${python}/bin/python3 ${assets}/merge_config.py \
-              --target ${dataDir}/config.toml --template ${assets}/config.toml --mountpoint /media/games
+            if ! ${pkgs.util-linux}/bin/mountpoint -q /media/games; then
+              echo "Search data filesystem must be mounted before configuration" >&2
+              exit 1
+            fi
+            run ${tools} merge ${dataDir}/config.toml ${assets}/config.toml
           '';
       systemd.user.services = {
         agent-embeddings = {
@@ -97,8 +110,16 @@
           };
           Service = protected // {
             Type = "oneshot";
-            Environment = [ "AGENTSVIEW_DATA_DIR=${dataDir}" ];
-            ExecStart = "${pkgs.python3}/bin/python3 ${assets}/t3_search.py";
+            Environment = [
+              "AGENTSVIEW_DATA_DIR=${dataDir}"
+              "PATH=${
+                lib.makeBinPath [
+                  pkgs.curl
+                  pkgs.zip
+                ]
+              }"
+            ];
+            ExecStart = "${tools} index";
             MemoryMax = "2G";
             TimeoutStartSec = "30min";
           };
@@ -114,9 +135,8 @@
             WorkingDirectory = "${config.home.homeDirectory}/git/homelab";
             Environment = [
               "BACKUP_S3_CONFIGURED=true"
-              "KOPIA_BIN=${pkgs.kopia}/bin/kopia"
             ];
-            ExecStart = "${dotfilesPackages.varlock}/bin/varlock run --filter BACKUP_* -- ${pkgs.python3}/bin/python3 ${assets}/agent_backup.py";
+            ExecStart = "${dotfilesPackages.varlock}/bin/varlock run --filter BACKUP_* -- ${lib.getExe backup}";
             MemoryHigh = "3G";
             MemoryMax = "4G";
             TimeoutStartSec = "2h";

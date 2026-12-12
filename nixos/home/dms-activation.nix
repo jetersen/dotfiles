@@ -43,7 +43,14 @@ let
       osConfig.programs.niri.package
     ];
     derivationArgs.postCheck = ''
-      ${pkgs.python3}/bin/python3 ${../../tests/test_dms_activation.py} "$target"
+      PATH=${
+        lib.makeBinPath [
+          pkgs.coreutils
+          pkgs.diffutils
+          pkgs.jq
+          pkgs.gnugrep
+        ]
+      } ${pkgs.bash}/bin/bash ${../../tests/dms-activation.sh} "$target"
     '';
     text = ''
       config_dir="''${XDG_CONFIG_HOME:-$HOME/.config}"

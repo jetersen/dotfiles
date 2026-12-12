@@ -267,7 +267,12 @@
       packages.x86_64-linux.pstack = pkgs.callPackage ./nixos/packages/pstack.nix {
         src = inputs.pstack + "/pstack";
       };
-      packages.x86_64-linux.worktree-audit = pkgs.callPackage ./nixos/packages/worktree-audit.nix { };
+      packages.x86_64-linux.session-tools = pkgs.callPackage ./nixos/packages/session-tools.nix {
+        craneLib = inputs.crane.mkLib pkgs;
+      };
+      packages.x86_64-linux.worktree-audit = pkgs.callPackage ./nixos/packages/worktree-audit.nix {
+        sessionTools = inputs.self.packages.x86_64-linux.session-tools;
+      };
       packages.x86_64-linux.tstack = pkgs.callPackage ./nixos/packages/tstack.nix {
         src = inputs.tstack;
       };
@@ -284,7 +289,9 @@
         src = inputs.topf-source;
         version = pkgs.lib.removePrefix "v" (githubReleaseTag "topf-source");
       };
-      packages.x86_64-linux.unlock-keyring = pkgs.callPackage ./nixos/packages/unlock-keyring.nix { };
+      packages.x86_64-linux.unlock-keyring = pkgs.callPackage ./nixos/packages/unlock-keyring.nix {
+        sessionTools = inputs.self.packages.x86_64-linux.session-tools;
+      };
       packages.x86_64-linux.freelens = pkgs.callPackage ./nixos/packages/freelens.nix {
         src = inputs.freelens-source;
         version = pkgs.lib.removePrefix "v" (githubReleaseTag "freelens-source");

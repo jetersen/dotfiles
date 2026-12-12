@@ -10,7 +10,6 @@
 }:
 let
   workEnabled = osConfig.dotfiles.work.enable;
-  mcpPython = pkgs.python3.withPackages (p: [ p.tomlkit ]);
   mcpPolicy = {
     remove = [
       "rea"
@@ -27,7 +26,7 @@ let
   configureAiMcp = pkgs.writeShellApplication {
     name = "configure-ai-mcp";
     text = ''
-      exec ${mcpPython}/bin/python3 ${./configure-ai-mcp.py} ${lib.escapeShellArg (builtins.toJSON mcpPolicy)}
+      exec ${dotfilesPackages.session-tools}/bin/session-tools mcp ${lib.escapeShellArg (builtins.toJSON mcpPolicy)}
     '';
   };
   t3FontFamily = "Inter Variable, Noto Color Emoji";

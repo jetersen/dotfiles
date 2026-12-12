@@ -1,20 +1,16 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
 }:
 let
-  layoutWatcher = pkgs.writeShellApplication {
-    name = "espanso-niri-layout";
-    runtimeInputs = [
-      pkgs.python3
-      pkgs.systemd
-    ];
-    text = ''
-      exec python3 ${../home/espanso-layout.py} ${../assets/config/niri/cfg/input.kdl}
-    '';
-  };
+  tools = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.session-tools;
+  lines = lib.splitString "\n" (builtins.readFile ../assets/config/niri/cfg/input.kdl);
+  layout =
+    lib.lists.findSingle (m: m != null) (throw "Missing niri layout") (throw "Ambiguous niri layout")
+      (map (builtins.match ''[[:space:]]*layout "([a-z,]+)"[[:space:]]*'') lines);
 in
 {
   services.espanso = {
@@ -25,10 +21,11 @@ in
     description = "Synchronize Espanso with niri's active keyboard layout";
     partOf = [ "graphical-session.target" ];
     wantedBy = [ "graphical-session.target" ];
+    path = [ pkgs.systemd ];
     serviceConfig = {
       Type = "notify";
       NotifyAccess = "all";
-      ExecStart = lib.getExe layoutWatcher;
+      ExecStart = "${tools}/bin/session-tools layout ${builtins.head layout}";
       Restart = "on-failure";
     };
   };

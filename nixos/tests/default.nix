@@ -47,9 +47,12 @@ in
     packages = inputs.self.packages.x86_64-linux;
   };
   wayland-clipboard = import ./clipboard.nix { inherit pkgs; };
-  tooling-unit = import ./tooling.nix { inherit pkgs; };
+  tooling-unit = import ./tooling.nix {
+    inherit pkgs;
+    packages = inputs.self.packages.x86_64-linux;
+  };
   dotnet-sdk = import ./dotnet.nix { inherit pkgs inputs configurations; };
-  keyring-unlock = import ./keyring.nix { inherit pkgs; };
+  native-session-tools = inputs.self.packages.x86_64-linux.session-tools;
   module-contracts = import ./modules.nix {
     inherit pkgs configurations;
   };

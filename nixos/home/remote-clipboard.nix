@@ -31,12 +31,12 @@ in
       runtimeInputs = [
         pkgs.openssh
         osConfig.services.tailscale.package
-        pkgs.wl-clipboard
-        pkgs.systemd
+        (clipboardWrapper "wl-copy")
+        pkgs.coreutils
       ];
-      text = ''
-        exec ${pkgs.python3}/bin/python3 ${../assets/scripts/remote-clip.py} "$@"
-      '';
+      text =
+        builtins.readFile ../assets/scripts/remote-desktop.sh
+        + builtins.readFile ../assets/scripts/remote-clip.sh;
     })
   ];
 }

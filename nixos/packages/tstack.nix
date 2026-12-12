@@ -1,6 +1,8 @@
 {
   lib,
   stdenvNoCC,
+  bash,
+  jq,
   python3,
   src,
 }:
@@ -36,6 +38,7 @@ stdenvNoCC.mkDerivation {
   ];
 
   buildInputs = [ python3 ];
+  nativeInstallCheckInputs = [ jq ];
   installPhase = ''
     runHook preInstall
     mkdir -p "$out"
@@ -55,7 +58,7 @@ stdenvNoCC.mkDerivation {
     runHook preInstallCheck
     cd "$out"
     babysit-pr/scripts/pr-wait --help > /dev/null
-    ${python3}/bin/python3 ${../tests/pr-wait.py}
+    ${bash}/bin/bash ${../tests/pr-wait.sh}
     runHook postInstallCheck
   '';
 }
