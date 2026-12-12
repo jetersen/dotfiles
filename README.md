@@ -41,9 +41,11 @@ kargo-remote-sso framework --server kargo.moviestarplanet.tech
 Both helpers accept `--copy-only` to reuse the remote login. Kargo uses callback
 port 8086 by default; override it with `--port` if needed.
 
-Home Manager shares [agent skills](nixos/assets/skills) between Codex and Claude,
-including vendored skills from
-[Theo's tstack](https://github.com/t3dotgg/tstack/tree/1085050f3baed1ac724caa4a8166145fb2ac88af/skills).
+Home Manager shares [agent skills](nixos/assets/skills) between Codex and Claude.
+Renovate tracks [tstack](https://github.com/t3dotgg/tstack) as a pinned flake
+input. The [Nix package](nixos/packages/tstack.nix) selects six skills, replaces
+five upstream instruction files with local versions and patches the PR watcher.
+Run `nix build .#tstack --no-link` to apply the patch and test the installed watcher.
 
 On both workstations, Git sets `agent.work` for the same remotes that select
 the work email. The shared instructions direct agents to read the private

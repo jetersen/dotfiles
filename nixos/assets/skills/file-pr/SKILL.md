@@ -15,7 +15,8 @@ when it demonstrates the change. Omit routine validation sections, command
 lists and checks CI already reports.
 
 End with `Created with <model> in <harness>.` Credit models that contributed
-code. Use verified public names or just the harness if unknown.
+code. Use the human-readable model name reported by the harness. Credit
+only the harness when it provides no model name.
 
 Check text, quotes and attachments for secrets and private details. If GitHub
 GraphQL is rate limited, use REST. Use `leaving-pr-comments` for authorized

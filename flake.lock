@@ -717,6 +717,7 @@
         "t3code-cli": "t3code-cli",
         "t3code-desktop": "t3code-desktop",
         "topf-source": "topf-source",
+        "tstack": "tstack",
         "varlock-source": "varlock-source",
         "vite-plus-source": "vite-plus-source",
         "zen-browser": "zen-browser"
@@ -836,6 +837,24 @@
       "original": {
         "type": "file",
         "url": "https://github.com/postfinance/topf/releases/download/v0.6.2/topf_linux_amd64.tar.gz"
+      }
+    },
+    "tstack": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796957908,
+        "narHash": "sha256-hQeuN/IfiODEwztirkLDSPbmUAFebtrigd49pSAtgiQ=",
+        "ref": "refs/heads/main",
+        "rev": "1b7c50ecfdd85154180fa0282a75a7f635ea451e",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/t3dotgg/tstack.git"
+      },
+      "original": {
+        "rev": "1b7c50ecfdd85154180fa0282a75a7f635ea451e",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/t3dotgg/tstack.git"
       }
     },
     "varlock-source": {

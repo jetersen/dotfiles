@@ -103,6 +103,10 @@
       url = "git+https://github.com/vercel-labs/skills.git?rev=d6a9216cb6f70efaec9906aa923dd4a3d4b1f5a3&shallow=1";
       flake = false;
     };
+    tstack = {
+      url = "git+https://github.com/t3dotgg/tstack.git?rev=1b7c50ecfdd85154180fa0282a75a7f635ea451e&shallow=1";
+      flake = false;
+    };
     lambda-tools-source = {
       url = "file+https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.0.0/amazon.lambda.tools.7.0.0.nupkg";
       flake = false;
@@ -257,6 +261,9 @@
         version = githubReleaseTag "proton-ge-source";
       };
       packages.x86_64-linux.microfetch = pkgs.callPackage ./nixos/packages/microfetch.nix { };
+      packages.x86_64-linux.tstack = pkgs.callPackage ./nixos/packages/tstack.nix {
+        src = inputs.tstack;
+      };
       packages.x86_64-linux.music-assistant-frontend =
         pkgs.callPackage ./nixos/packages/music-assistant-frontend.nix
           { };

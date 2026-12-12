@@ -10,8 +10,11 @@ requested change, rebasing its PR branch with `--force-with-lease`, and the
 testing needed to demonstrate the result. Respect branch protection and
 any narrower user instructions.
 
-Use existing tests and direct evidence proportional to risk. This request
-covers running the app, browsers, simulators and devices for in-scope testing
+Use existing tests and direct evidence proportional to risk. A temporary
+reproduction can prove a fix. Keep a test when it protects against a
+realistic regression the existing suite misses.
+
+Full send covers running the app, browsers, simulators and devices for testing
 even where the project normally asks first. Use `temporary-resources` before
 provisioning disposable infrastructure. Production changes, deleting user data
 and unrelated external actions need separate authorization.
@@ -19,8 +22,8 @@ and unrelated external actions need separate authorization.
 Use `sol-loop` when requested or warranted by risk. Preserve the agreed design
 through review. Fix substantiated findings and recheck changed behavior.
 
-For PRs, use `file-pr` and `babysit-pr`. On the latest head, verify required
-checks and reviews, address unresolved findings and confirm mergeability
+For PRs, use `file-pr` and `babysit-pr`. On the latest head, verify checks
+and reviews applicable to the merging account, resolve findings and confirm mergeability
 against the current base. Never merge with an outstanding human request
 for changes, even when reviews are optional. Use the repository's merge
 method and follow any queue through completion. Never bypass protections.

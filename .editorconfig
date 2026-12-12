@@ -15,3 +15,6 @@ trim_trailing_whitespace = false
 
 [nixos/patches/music-assistant/*.patch]
 trim_trailing_whitespace = false
+
+[nixos/patches/tstack/*.patch]
+trim_trailing_whitespace = false

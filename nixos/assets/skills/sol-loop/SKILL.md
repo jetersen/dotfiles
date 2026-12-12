@@ -25,6 +25,7 @@ subagents or external actions. Keep the diff stable during review.
 Ask for APPROVE or CHANGES with stable finding IDs, locations, evidence,
 severity and suggested fixes. Judge severity by impact and likelihood.
 Rare data loss or access failures can block landing.
+For a proposed permanent test, identify the regression existing checks miss.
 
 ## Rounds
 
