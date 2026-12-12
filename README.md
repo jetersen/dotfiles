@@ -45,6 +45,11 @@ Home Manager shares [agent skills](nixos/assets/skills) between Codex and Claude
 including vendored skills from
 [Theo's tstack](https://github.com/t3dotgg/tstack/tree/1085050f3baed1ac724caa4a8166145fb2ac88af/skills).
 
+On both workstations, Git sets `agent.work` for the same remotes that select
+the work email. The shared instructions direct agents to read the private
+`~/.config/ai/work.md` only in those repositories and their worktrees.
+Check the selection with `git config --bool --get agent.work`.
+
 ## Automatic deployment
 
 Hosts follow Forgejo's `main` branch. CI tests and builds each revision,

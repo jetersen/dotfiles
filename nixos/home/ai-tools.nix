@@ -10,9 +10,6 @@
 }:
 let
   workEnabled = osConfig.dotfiles.work.enable;
-  personalInstructions = builtins.replaceStrings [ "@AI_WORK_INSTRUCTIONS@" ] [ "" ] (
-    builtins.readFile ../assets/ai-instructions.md
-  );
   mcpPython = pkgs.python3.withPackages (p: [ p.tomlkit ]);
   mcpPolicy = {
     remove = [
@@ -58,15 +55,7 @@ let
       if ! cmp -s "$temporary" "$settings"; then mv "$temporary" "$settings"; fi
     '';
   };
-  instructions =
-    if workEnabled then
-      {
-        source = config.lib.file.mkOutOfStoreSymlink osConfig.sops.templates.ai-instructions.path;
-      }
-    else
-      {
-        text = personalInstructions;
-      };
+  instructions.source = ../assets/ai-instructions.md;
 in
 {
   home.packages = [
@@ -104,6 +93,7 @@ in
         // {
           gh-stack = pkgsUnstable.gh-stack.src + "/skills/gh-stack";
           t3-completion-notifier = ../assets/skills/t3-completion-notifier;
+          temporary-resources = ../assets/skills/temporary-resources;
           work-tailnet = ../assets/skills/work-tailnet;
           full-send = ../assets/skills/full-send;
           full-stop = ../assets/skills/full-stop;

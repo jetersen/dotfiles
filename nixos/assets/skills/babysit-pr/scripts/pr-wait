@@ -18,8 +18,9 @@ Progress and errors that do not end the run go to stderr.
 Exit codes
   0  the --until condition is met, or the PR merged
   1  the condition cannot be met without action: a required check failed, the
-     branch conflicts with its base, the PR closed, `ready` is blocked by
-     unresolved threads or a BEHIND branch, or GitHub stayed unreachable
+     branch conflicts with its base, the PR closed, no CI checks appeared,
+     `ready` is blocked by unresolved threads or a BEHIND branch, or GitHub
+     stayed unreachable
   2  bad arguments, unknown PR, or another pr-wait already watches this PR
 
 Events
@@ -68,6 +69,7 @@ STATE_DIR = Path.home() / ".local" / "state" / "pr-wait"
 # instead of replaying hours of comments as new events.
 STALE_STATE_SECONDS = 6 * 3600
 MAX_FAILED_POLLS = 10
+CHECK_REGISTRATION_SECONDS = 5 * 60
 TRANSIENT = re.compile(
     r"HTTP (5\d\d|429)|rate limit|timed? ?out|connection (reset|refused)|EOF|"
     r"temporar|could not resolve host|TLS handshake|Something went wrong",
@@ -258,7 +260,8 @@ class Watcher:
         self.printed: set[str] = set()
         self.events = 0
         self.required: set[str] | None = None
-        self.prev_snapshot: list[tuple[str, str]] | None = None
+        self.missing_since: float | None = None
+        self.prev_snapshot: tuple[str, list[tuple[str, str]]] | None = None
         self.pr_files: dict[str, set[str]] = {}
 
     def load(self) -> Json | None:
@@ -381,7 +384,12 @@ class Watcher:
         all_done = gate_done and all(c["bucket"] != "pending" for c in watched.values())
         # Checks appear a few seconds after a push. Two identical polls in a row
         # guard against calling a half-registered set of checks finished.
-        snapshot = sorted((name, c["bucket"]) for name, c in watched.items())
+        snapshot = head, sorted((name, c["bucket"]) for name, c in watched.items())
+        missing = self.required - checks.keys()
+        if not missing:
+            self.missing_since = None
+        elif self.missing_since is None or self.prev_snapshot is None or self.prev_snapshot[0] != head:
+            self.missing_since = time.monotonic()
         stable = snapshot == self.prev_snapshot
         self.prev_snapshot = snapshot
         green = gate_done and stable and not fail_lines
@@ -500,6 +508,10 @@ class Watcher:
                 self.finish(1, [dirty_line])
             if fail_lines:
                 self.finish(1, fail_lines)
+            if stable and not gate:
+                self.finish(1, [f"no CI checks on {short}: verify workflow triggers and branch rules"])
+            if self.missing_since is not None and time.monotonic() - self.missing_since >= CHECK_REGISTRATION_SECONDS:
+                self.finish(1, [f"required checks missing on {short}: {', '.join(sorted(missing))}"])
             if green and self.until == "green":
                 self.reported.add(checks_key)
                 self.finish(0, [f"green on {short}: {summary}{self.behind(base, base_oid, head)}"])

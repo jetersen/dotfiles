@@ -10,6 +10,9 @@ let
   varlock = dotfilesPackages.varlock;
 in
 {
+  home.file.".config/ai/work.md".source =
+    config.lib.file.mkOutOfStoreSymlink osConfig.sops.secrets.ai-work-instructions.path;
+
   home.file.".config/varlock/work/.env.schema".source =
     config.lib.file.mkOutOfStoreSymlink osConfig.sops.secrets.varlock-work-schema.path;
 

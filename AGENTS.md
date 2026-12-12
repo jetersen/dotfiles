@@ -16,8 +16,9 @@ Installation instructions are in `README.md`.
   Use Forgejo's `fast-forward-only` merge style and let Renovate rebase outdated
   branches. Keep `automergeStrategy: "auto"`; Renovate 44.132.2 uses strict fast-forward
   for `"fast-forward"` when allowed, with a rebase fallback. Keep the strict repository default.
-- Prefer the normal CI/Attic/systemd deployment path: push authorized changes to
-  `origin/main`, wait for CI to cache the target revision, then let the on-demand NixOS upgrade service deploy.
+- For routine shipping, confirm the push to `origin/main` and let CI handle deployment.
+  Flag known failures. When asked to deploy or verify, follow the revision through
+  CI, Attic and the on-demand NixOS upgrade service on each target host.
   If a manual check is needed, start `nixos-upgrade.service` on the target host.
   Use local `nixos-rebuild` only as a fallback when that path is unavailable or
   for explicitly requested local testing or recovery. Explain why before using it.
@@ -40,5 +41,5 @@ Installation instructions are in `README.md`.
 ## Validation
 
 Run `git diff --check` and checks appropriate to the changed file. For modifier scripts,
-verify fresh input, preservation of existing local settings, and idempotence. Review the target diff before applying; report which machines
-were actually updated.
+verify fresh input, preservation of existing local settings, and idempotence. Review the target diff before applying.
+For deployment tasks, report which machines actually updated.

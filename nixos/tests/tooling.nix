@@ -9,6 +9,8 @@ let
       })
       [
         "nixos/assets/skills/t3-completion-notifier/scripts"
+        "nixos/assets/skills/babysit-pr/scripts/pr-wait"
+        "tests/test_pr_wait.py"
         "tests/test_agent_backup.py"
         "tests/test_agent_search.py"
         "tests/test_agent_config.py"

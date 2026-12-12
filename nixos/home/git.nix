@@ -44,7 +44,10 @@ in
           map
             (prefix: {
               condition = "hasconfig:remote.*.url:${prefix}${organization}/**";
-              contents.user.email = workEmail;
+              contents = {
+                user.email = workEmail;
+                agent.work = true;
+              };
             })
             [
               "git@github.com:"
