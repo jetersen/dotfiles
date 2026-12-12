@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -48,21 +49,21 @@ in
     SocketMode = "0660";
   };
   systemd.services.ci-podman = {
-    # Netavark starts the rootless DNS helper through the user manager.
+    # Podman delegates its rootless network process to the user manager.
     after = [ "linger-users.service" ];
     script = ''
-      runtime="/run/user/$(id -u)"
-      export DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus"
-      # systemd-run --user resolves its private socket through XDG_RUNTIME_DIR.
-      ln -sfn "$runtime/systemd" "$XDG_RUNTIME_DIR/systemd"
+      export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
       exec ${pkgs.podman}/bin/podman --cgroup-manager=cgroupfs system service --time=0
     '';
     environment = {
       HOME = "/var/lib/${user}";
       XDG_RUNTIME_DIR = "/run/${user}";
     };
-    path = [
+    # Let Netavark start aardvark directly. Its private /run hides the
+    # user manager socket that systemd-run would need.
+    path = lib.mkForce [
       "/run/wrappers"
+      pkgs.coreutils
       pkgs.podman
     ];
     serviceConfig = {
