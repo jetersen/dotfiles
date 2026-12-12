@@ -86,6 +86,16 @@
       "datasourceTemplate": "nuget",
       "versioningTemplate": "nuget",
       "autoReplaceStringTemplate": "file+https://api.nuget.org/v3-flatcontainer/{{{depName}}}/{{{newValue}}}/{{{depName}}}.{{{newValue}}}.nupkg"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^nixos\\/hosts\\/rocket\\/runner\\.nix$/"
+      ],
+      "matchStrings": [
+        "(?<depName>forgejo\\.jetersen\\.dev/jetersen/homelab/runner-job):(?<currentValue>[^@]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [

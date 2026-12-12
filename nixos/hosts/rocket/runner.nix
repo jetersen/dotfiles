@@ -1,64 +1,115 @@
-{ config, pkgs, ... }:
-let
-  composeDirectory = "/home/joseph/git/homelab/infrastructure/forgejo/runner";
-  registrationDirectory = "/home/joseph/.local/state/forgejo-runner/registration";
-  compose = "${pkgs.docker-compose}/bin/docker-compose --project-name homelab-forgejo-runner --file ${composeDirectory}/compose.yaml";
-  waitForCache = pkgs.writeShellScript "wait-for-runner-cache-dns" ''
-    until ${pkgs.getent}/bin/getent ahostsv4 truenas.lan.jetersen.dev >/dev/null; do
-      ${pkgs.coreutils}/bin/sleep 3
-    done
-  '';
-in
 {
-  # The homelab repository owns the pinned images, runner labels and Compose topology.
-  # Restore its two named data volumes and registration before creating this marker.
-  systemd.services.forgejo-runner = {
-    description = "Homelab Forgejo runner";
-    # A timer starts the container health check without blocking desktop boot.
-    restartIfChanged = false;
-    requires = [ "docker.service" ];
-    # Docker upgrades stop dependent services; pull the runner back into startup
-    # and propagate explicit Docker restarts without restarting it for unit edits.
-    wantedBy = [ "docker.service" ];
-    partOf = [ "docker.service" ];
-    wants = [
-      "network-online.target"
-      "tailscaled.service"
-    ];
-    after = [
-      "docker.service"
-      "network-online.target"
-      "tailscaled.service"
-    ];
-    unitConfig.ConditionPathExists = [
-      "${composeDirectory}/compose.yaml"
-      "${registrationDirectory}/uuid"
-      "${registrationDirectory}/token"
-      "/var/lib/forgejo-runner/migration-ready"
-    ];
-    environment.RUNNER_REGISTRATION_DIR = registrationDirectory;
-    path = [ config.virtualisation.docker.package ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      WorkingDirectory = composeDirectory;
-      # network-online.target has no waiter on this desktop. Wait only here,
-      # before Docker tries resolving the NFS volume through the LAN resolver.
-      ExecStartPre = "${pkgs.coreutils}/bin/timeout 120 ${waitForCache}";
-      ExecStart = "${compose} up --detach --wait --no-build";
-      ExecStop = "${compose} stop";
-      TimeoutStartSec = 420;
-      TimeoutStopSec = 660;
-      UMask = "0077";
-      Restart = "on-failure";
-      RestartSec = 15;
+  config,
+  pkgs,
+  ...
+}:
+let
+  user = "homelab-ci";
+  socket = "/run/ci-podman.sock";
+  image = "forgejo.jetersen.dev/jetersen/homelab/runner-job:1.19.0@sha256:363bd00dfbfaf05bdf671331d727c87f2903589c8d15c80a8ce3216b003e0775";
+  # Podman expects a digest reference without the Renovate version tag.
+  pinned = builtins.concatStringsSep "" (builtins.match "([^:]+):[^@]+(@sha256:.*)" image);
+  runnerConfig = (pkgs.formats.yaml { }).generate "homelab-runner.yaml" {
+    runner = {
+      capacity = 4;
+      timeout = "90m";
+      shutdown_timeout = "10m";
+      # Forgejo uses the same executor protocol for Docker and Podman.
+      labels = map (name: "${name}:docker://${pinned}") [
+        "linux-docker"
+        "runner-rocket"
+      ];
+    };
+    cache.enabled = false;
+    container = {
+      docker_host = "automount";
+      force_pull = true;
     };
   };
-  systemd.timers.forgejo-runner = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnBootSec = "30s";
-      Unit = "forgejo-runner.service";
+in
+{
+  virtualisation.containers.enable = true;
+  users.groups.${user} = { };
+  users.users.${user} = {
+    isSystemUser = true;
+    group = user;
+    home = "/var/lib/${user}";
+    createHome = true;
+    autoSubUidGidRange = true;
+  };
+
+  # Existing trusted workflows use the Docker API. Give them only this
+  # rootless engine, separate from the desktop and the runner credentials.
+  systemd.sockets.ci-podman.socketConfig = {
+    ListenStream = socket;
+    SocketUser = user;
+    SocketGroup = user;
+    SocketMode = "0660";
+  };
+  systemd.services.ci-podman = {
+    environment = {
+      HOME = "/var/lib/${user}";
+      XDG_RUNTIME_DIR = "/run/${user}";
     };
+    path = [
+      "/run/wrappers"
+      pkgs.podman
+    ];
+    serviceConfig = {
+      User = user;
+      RuntimeDirectory = user;
+      RuntimeDirectoryMode = "0700";
+      Delegate = true;
+      MemoryMax = "16G";
+      MemorySwapMax = "8G";
+      ExecStart = "${pkgs.podman}/bin/podman --cgroup-manager=cgroupfs system service --time=0";
+    };
+  };
+
+  systemd.services.ci-image-prune = {
+    startAt = "weekly";
+    requires = [ "ci-podman.socket" ];
+    after = [ "ci-podman.socket" ];
+    serviceConfig = {
+      Type = "oneshot";
+      User = user;
+      ExecStart = "${pkgs.podman}/bin/podman --remote --url=unix://${socket} image prune --force --all --filter until=720h";
+    };
+  };
+
+  sops.secrets."forgejo-homelab/uuid" = { };
+  sops.secrets."forgejo-homelab/token" = { };
+  systemd.services.homelab-runner = {
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [
+      "network-online.target"
+      "ci-podman.socket"
+    ];
+    requires = [ "ci-podman.socket" ];
+    path = [ pkgs.gitMinimal ];
+    environment = {
+      DOCKER_HOST = "unix://${socket}";
+      HOME = "/var/lib/homelab-runner";
+    };
+    serviceConfig = {
+      DynamicUser = true;
+      SupplementaryGroups = [ user ];
+      StateDirectory = "homelab-runner";
+      WorkingDirectory = "/var/lib/homelab-runner";
+      LoadCredential = [
+        "uuid:${config.sops.secrets."forgejo-homelab/uuid".path}"
+        "token:${config.sops.secrets."forgejo-homelab/token".path}"
+      ];
+      Restart = "always";
+      RestartSec = 10;
+      TimeoutStopSec = 660;
+      UMask = "0077";
+    };
+    script = ''
+      exec ${pkgs.forgejo-runner}/bin/forgejo-runner --config ${runnerConfig} daemon \
+        --url https://forgejo.jetersen.dev --uuid "$(cat "$CREDENTIALS_DIRECTORY/uuid")" \
+        --token-url "file:$CREDENTIALS_DIRECTORY/token"
+    '';
   };
 }

@@ -4,7 +4,6 @@ let
   inherit (builtins) elem head;
   framework = configurations.framework.config;
   rocket = configurations.rocket.config;
-  runner = rocket.systemd.services.forgejo-runner;
   rocketUnits = rocket.home-manager.users.joseph.systemd.user.services;
   laptopUnits = framework.home-manager.users.joseph.systemd.user.services;
   socket = "/run/user/${toString rocket.users.users.joseph.uid}/pipewire-0";
@@ -159,18 +158,6 @@ let
       && elem "/media/games" rocket.fileSystems."/home/joseph/.cache/go-build".depends
       && elem "/media/games" rocket.systemd.services.go-build-cache-directory.unitConfig.RequiresMountsFor
     )
-    ++
-      check "Rocket: order the runner after Docker and the tailnet without restarting during deployment"
-        (
-          elem "tailscaled.service" runner.after
-          && lib.all (deps: elem "docker.service" deps) [
-            runner.requires
-            runner.wantedBy
-            runner.partOf
-            runner.after
-          ]
-          && !runner.restartIfChanged
-        )
     ++ check "Rocket: limit MQTT audio access to the watched PipeWire socket" (
       rocket.systemd.services.pc2mqtt.serviceConfig.ProtectHome == "tmpfs"
       && rocket.systemd.services.pc2mqtt.serviceConfig.BindReadOnlyPaths == [ "-${socket}" ]

@@ -26,8 +26,7 @@
     }
   ];
 
-  # The existing Forgejo Compose deployment needs privileged DinD and named volumes.
-  # Restore only the managed runner volumes/registration into a fresh Docker data root.
+  # Keep the existing Docker data root for local development.
   virtualisation.docker = {
     enable = true;
     rootless.enable = lib.mkForce false;
