@@ -1,4 +1,4 @@
-config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/DankMaterialShell"
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/dms"
 mkdir -p "$config_dir"
 temporary=$(mktemp "$config_dir/.displays.XXXXXX")
 trap 'rm -f "$temporary"' EXIT

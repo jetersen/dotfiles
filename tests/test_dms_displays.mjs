@@ -37,7 +37,7 @@ assert.equal(findConfig(data, [panelId, identifier(monitor('different'), 'DP-7')
 
 const directory = mkdtempSync(join(tmpdir(), 'dms-displays-'));
 try {
-  const config = join(directory, 'DankMaterialShell');
+  const config = join(directory, 'dms');
   const run = () => execFileSync(process.argv[4], [profilesPath], {
     env: { ...process.env, XDG_CONFIG_HOME: directory, PATH: '/no-ambient-tools' },
   });

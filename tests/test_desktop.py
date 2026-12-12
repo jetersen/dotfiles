@@ -16,11 +16,11 @@ for host in json.loads(Path(sys.argv[1]).read_text()):
                            XDG_DATA_HOME=str(root / 'data'), PATH='/no-ambient-tools')
         # This also ensures the tested native postCheck is a dependency of this check.
         subprocess.run([host['configure']], env=environment, check=True)
-        settings = json.loads((config / 'DankMaterialShell/settings.json').read_text())
+        settings = json.loads((config / 'dms/settings.json').read_text())
         managed = json.loads(Path(host['settings']).read_text())
         assert settings['enableFprint'] == managed['enableFprint'], host['name']
         assert settings['barConfigs'] == managed['barConfigs'], host['name']
-        plugins = config / 'DankMaterialShell/plugin_settings.json'
+        plugins = config / 'dms/plugin_settings.json'
         expected = json.loads(Path(host['pluginSettings']).read_text())
         for initial in [None, {'custom': {'enabled': True, 'option': 9},
                                **{key: {'enabled': False, 'localOption': 7,

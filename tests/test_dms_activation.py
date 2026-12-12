@@ -33,7 +33,7 @@ class DmsActivationTests(unittest.TestCase):
       root = Path(directory)
       self.activate(root)
       binds = root / 'config/niri/dms/binds.kdl'
-      settings = json.loads((root / 'config/DankMaterialShell/settings.json').read_text())
+      settings = json.loads((root / 'config/dms/settings.json').read_text())
       workspace = next(widget for widget in settings['barConfigs'][0]['leftWidgets']
                        if isinstance(widget, dict) and widget['id'] == 'workspaceSwitcher')
       self.assertEqual(workspace['workspaceIndicatorStyle'], 'dots')
@@ -46,6 +46,7 @@ class DmsActivationTests(unittest.TestCase):
       self.assert_dms_screenshots(before.decode())
       self.activate(root)
       self.assertEqual(binds.read_bytes(), before)
+      self.assertEqual(json.loads((root / 'config/dms/settings.json').read_text()), settings)
 
   def test_existing_custom_bind_survives_removal(self):
     with tempfile.TemporaryDirectory() as directory:
@@ -99,17 +100,20 @@ class DmsActivationTests(unittest.TestCase):
   def test_settings_preserve_local_values_and_extra_bars(self):
     with tempfile.TemporaryDirectory() as directory:
       root = Path(directory)
-      settings = root / 'config/DankMaterialShell/settings.json'
+      settings = root / 'config/dms/settings.json'
       settings.parent.mkdir(parents=True)
       custom = {'pattern': 'my-app', 'replacement': 'my-icon', 'type': 'exact'}
       extra = {'id': 'side', 'screenPreferences': ['DP-9'], 'custom': 42}
       settings.write_text(json.dumps({
         'localSetting': {'keep': True}, 'animationSpeed': 999,
+        'customThemeFile': str(root / 'config/DankMaterialShell/themes/catppuccin/theme.json'),
         'barConfigs': [{'id': 'default', 'screenPreferences': ['DP-1'], 'local': 17}, extra],
         'appIdSubstitutions': [custom],
       }))
       self.activate(root)
       data = json.loads(settings.read_text())
+      self.assertEqual(Path(data['customThemeFile']).parts[-4:], ('dms', 'themes', 'catppuccin', 'theme.json'))
+      self.assertFalse(os.path.lexists(root / 'config/DankMaterialShell'))
       self.assertEqual(data['localSetting'], {'keep': True})
       self.assertEqual(data['animationSpeed'], 0)
       self.assertEqual(data['barConfigs'][0]['screenPreferences'], ['DP-1'])

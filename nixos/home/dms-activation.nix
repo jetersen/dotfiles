@@ -26,7 +26,7 @@ let
           ++ lib.optional osConfig.dotfiles.work.enable "storageMonitor";
       })
       // {
-        customThemeFile = "${config.xdg.configHome}/DankMaterialShell/themes/catppuccin/theme.json";
+        customThemeFile = "${config.xdg.configHome}/dms/themes/catppuccin/theme.json";
         cursorSettings = {
           theme = config.home.pointerCursor.name;
           size = config.home.pointerCursor.size;
@@ -49,11 +49,11 @@ let
     '';
     text = ''
       config_dir="''${XDG_CONFIG_HOME:-$HOME/.config}"
-      mkdir -p "$config_dir/DankMaterialShell" "$config_dir/niri/dms"
-      settings="$config_dir/DankMaterialShell/settings.json"
+      mkdir -p "$config_dir/dms" "$config_dir/niri/dms"
+      settings="$config_dir/dms/settings.json"
       current=/dev/stdin
       if [[ -s "$settings" ]]; then current="$settings"; fi
-      temporary=$(mktemp "$config_dir/DankMaterialShell/.settings.XXXXXX")
+      temporary=$(mktemp "$config_dir/dms/.settings.XXXXXX")
       trap 'rm -f "$temporary"' EXIT
       jq --slurpfile overlay ${dmsSettings} --slurpfile appIdDefaults ${dmsAppIdDefaults} \
         -f ${./merge-dms-settings.jq} \
@@ -103,7 +103,7 @@ let
       pkgs.jq
     ];
     text = ''
-      settings="''${XDG_CONFIG_HOME:-$HOME/.config}/DankMaterialShell/plugin_settings.json"
+      settings="''${XDG_CONFIG_HOME:-$HOME/.config}/dms/plugin_settings.json"
       current=/dev/stdin
       if [[ -s "$settings" ]]; then current="$settings"; fi
       temporary=$(mktemp "$(dirname "$settings")/.plugins.XXXXXX")

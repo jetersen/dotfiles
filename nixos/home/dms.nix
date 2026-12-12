@@ -103,12 +103,12 @@ in
   '';
 
   xdg.configFile = {
-    "DankMaterialShell/plugins/emojiPicker" = {
+    "dms/plugins/emojiPicker" = {
       source = emojiPicker;
       # These immutable assets may already be present from a local trial.
       force = true;
     };
-    "DankMaterialShell/plugins/storageMonitor" = lib.mkIf osConfig.dotfiles.work.enable {
+    "dms/plugins/storageMonitor" = lib.mkIf osConfig.dotfiles.work.enable {
       source = storageMonitor;
     };
     "matugen/config.toml".source = (pkgs.formats.toml { }).generate "matugen-config.toml" {
@@ -119,8 +119,7 @@ in
         post_hook = "${pkgs.dbus}/bin/dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0";
       };
     };
-    "DankMaterialShell/themes/catppuccin/theme.json".source =
-      ../assets/config/DankMaterialShell/themes/catppuccin/theme.json;
+    "dms/themes/catppuccin/theme.json".source = ../assets/config/dms/themes/catppuccin/theme.json;
 
   };
 }

@@ -74,7 +74,7 @@ let
   };
 in
 {
-  xdg.configFile."DankMaterialShell/plugins/frameworkPanel".source = panelPolicy;
+  xdg.configFile."dms/plugins/frameworkPanel".source = panelPolicy;
   home.activation.configureDockDisplays = lib.hm.dag.entryAfter [ "configureDms" ] ''
     run ${lib.getExe configureDisplays} ${profiles}
   '';

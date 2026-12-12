@@ -215,7 +215,7 @@ in
         ];
       };
     };
-    home-manager.users.joseph.xdg.configFile."DankMaterialShell/plugins/workTailnet".source =
+    home-manager.users.joseph.xdg.configFile."dms/plugins/workTailnet".source =
       pkgs.runCommand "dms-work-tailnet" { }
         ''
           mkdir -p "$out"
