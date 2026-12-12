@@ -319,7 +319,34 @@
             };
         };
       });
-      packages.x86_64-linux.codex = pkgsMaster.codex;
+      # Use the complete upstream layout while nixpkgs trails the CLI release.
+      packages.x86_64-linux.codex = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
+        pname = "codex";
+        version = "0.177.3";
+        src = pkgs.fetchurl {
+          url = "https://github.com/openai/codex/releases/download/rust-v${finalAttrs.version}/codex-package-x86_64-unknown-linux-musl.tar.gz";
+          hash = "sha256-OFrSO6blyD/s09uo4B8Dsao/htGD4IKKDnr4aZ8NuFA=";
+        };
+        nativeBuildInputs = [ pkgs.installShellFiles ];
+        unpackPhase = ''
+          tar -xzf "$src"
+        '';
+        installPhase = ''
+          runHook preInstall
+          mkdir -p "$out"
+          cp -a bin codex-package.json codex-path codex-resources "$out/"
+          installShellCompletion --cmd codex \
+            --bash <("$out/bin/codex" completion bash) \
+            --fish <("$out/bin/codex" completion fish) \
+            --zsh <("$out/bin/codex" completion zsh)
+          runHook postInstall
+        '';
+        # Preserve the packaged executables for the app-server's identity checks.
+        dontFixup = true;
+        doInstallCheck = true;
+        nativeInstallCheckInputs = [ pkgs.versionCheckHook ];
+        meta = pkgsMaster.codex.meta;
+      });
       # Upstream's Nix manifest can lag behind its published CLI release.
       packages.x86_64-linux.aspire-cli = inputs.aspire.packages.x86_64-linux.aspire-cli.overrideAttrs {
         src = inputs.aspire-cli-source;
