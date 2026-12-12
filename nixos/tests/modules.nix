@@ -245,6 +245,24 @@ let
     }
     {
       assertion =
+        let
+          services = framework.home-manager.users.joseph.systemd.user.services;
+          proxy = services.t3code-serve;
+        in
+        framework.users.users.joseph.linger
+        && lib.hasSuffix " serve --no-browser --host 127.0.0.1 --port 3773" (
+          builtins.head services.t3code.Service.ExecStart
+        )
+        && builtins.elem "t3code.service" proxy.Install.WantedBy
+        && lib.hasInfix "tailscale wait" proxy.Service.ExecStartPre
+        && lib.hasSuffix "tailscale serve --https=443 http://127.0.0.1:3773" (
+          builtins.head proxy.Service.ExecStart
+        )
+        && proxy.Service.Restart == "always";
+      message = "Framework: start T3 locally even when offline and retry its private HTTPS proxy independently";
+    }
+    {
+      assertion =
         lib.hasInfix " serve --no-browser --tailscale-serve --host 0.0.0.0 --port 3773" (
           builtins.head rocket.home-manager.users.joseph.systemd.user.services.t3code.Service.ExecStart
         )

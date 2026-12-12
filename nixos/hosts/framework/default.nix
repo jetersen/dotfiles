@@ -36,10 +36,11 @@
     TS_EXPERIMENTAL_DNS_FALLBACK_PRIVATE_DOMAINS = "jetersen.dev";
   };
   users.users.joseph.uid = 1000;
+  users.users.joseph.linger = true;
   # Authenticate relay connections through the existing tailnet SSH policy.
   services.tailscale.extraSetFlags = [
     "--ssh=true"
-    # Let the desktop app manage its Tailscale Serve HTTPS endpoint.
+    # Let the T3 user service manage its tailnet HTTPS endpoint.
     "--operator=joseph"
   ];
   # Ethernet and Wi-Fi can share a subnet while Ethernet remains preferred.
@@ -78,7 +79,10 @@
     output "eDP-1" { scale 1.5; }
   '';
   home-manager.users.joseph = {
-    imports = [ ./displays.nix ];
+    imports = [
+      ./displays.nix
+      ./t3code.nix
+    ];
     dotfiles.prompt.showBattery = true;
     # Reuse the work dock's serial-based names, independent of connector numbering.
     dotfiles.niri.workspaceOutputs = {
