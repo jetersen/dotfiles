@@ -12,6 +12,9 @@ Installation instructions are in `README.md`.
   each host. Do not introduce per-host deployment branches.
 - Keep `main` linear; do not create merge commits. Both hosts follow
   the current `main` revision, including authorized rewritten history.
+- Update dependencies and lock files without asking, including when a stale pin
+  blocks an unrelated build or deployment. Refresh the affected inputs, verify
+  the changes and push to `origin/main`.
 - Preserve Renovate's author and committer as `renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>`.
   Use Forgejo's `fast-forward-only` merge style and let Renovate rebase outdated
   branches. Keep `automergeStrategy: "auto"`; Renovate 44.132.2 uses strict fast-forward
