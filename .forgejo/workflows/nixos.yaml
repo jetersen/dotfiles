@@ -23,7 +23,7 @@ jobs:
         experimental-features = nix-command flakes
         sandbox = true
         sandbox-fallback = false
-        max-jobs = 1
+        max-jobs = 2
         cores = 4
         substituters = https://cache.nixos.org
         narinfo-cache-negative-ttl = 0
@@ -63,7 +63,13 @@ jobs:
           printf 'NIX_CONFIG<<NIX_CONFIG_END\n%s\nNIX_CONFIG_END\n' "$NIX_CONFIG" >> "$GITHUB_ENV"
       - name: Build systems, checks and development tools in one graph
         shell: bash
-        run: workstation-deploy graph
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ $GITHUB_REF == refs/heads/main && $GITHUB_EVENT_NAME != pull_request ]]; then
+            args+=(--netrc "$RUNNER_TEMP/nix-netrc")
+          fi
+          time workstation-deploy graph "${args[@]}"
       - name: Publish cache misses and verify deployment readiness
         if: forgejo.ref == 'refs/heads/main' && forgejo.event_name != 'pull_request'
         shell: bash

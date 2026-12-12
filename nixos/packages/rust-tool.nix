@@ -3,20 +3,21 @@
   callPackage,
   craneLib,
   pkg-config,
-  sqlite,
-  dbus,
-  gnome-keyring,
+}:
+{
+  src,
+  buildInputs,
+  checkInputs ? [ ],
+  description,
+  extra ? { },
 }:
 let
   common = {
-    pname = "session-tools";
+    pname = builtins.baseNameOf src;
     version = "0.1.0";
-    src = craneLib.cleanCargoSource ./session-tools;
+    src = craneLib.cleanCargoSource src;
     nativeBuildInputs = [ pkg-config ];
-    buildInputs = [
-      sqlite
-      dbus
-    ];
+    inherit buildInputs;
   };
   checks = callPackage ./rust-checks.nix { };
   cargoArtifacts = craneLib.buildDepsOnly common;
@@ -26,12 +27,12 @@ craneLib.buildPackage (
   // {
     inherit cargoArtifacts;
     passthru = { inherit cargoArtifacts; };
-    nativeCheckInputs = checks.nativeCheckInputs ++ [
-      dbus
-      gnome-keyring
-    ];
+    nativeCheckInputs = checks.nativeCheckInputs ++ checkInputs;
     preCheck = checks.preCheck;
-    TEST_KEYRING = "1";
-    meta.platforms = lib.platforms.linux;
+    meta = {
+      inherit description;
+      platforms = lib.platforms.linux;
+    };
   }
+  // extra
 )

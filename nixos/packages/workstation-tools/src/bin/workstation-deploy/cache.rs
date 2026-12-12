@@ -1,4 +1,8 @@
-use super::{generations, graph::MANIFESTS, output, store_name};
+use super::{
+  generations,
+  graph::{EXTRAS, SYSTEMS},
+  output, store_name,
+};
 use anyhow::{Context, Result, ensure};
 use rayon::prelude::*;
 use reqwest::{Method, StatusCode, Url, blocking::Client};
@@ -17,7 +21,7 @@ const PUBLIC: &str = "https://cache.nixos.org/";
 type Paths = BTreeSet<String>;
 type Inventory = BTreeMap<String, Metadata>;
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 struct Metadata {
   references: Paths,
   #[serde(rename = "narSize")]
@@ -43,7 +47,11 @@ struct Caches {
 impl Caches {
   fn open(file: &Path) -> Result<Self> {
     rayon::ThreadPoolBuilder::new()
-      .num_threads(16)
+      .num_threads(if env::var_os("GITHUB_RUN_ID").is_some() {
+        32
+      } else {
+        16
+      })
       .build_global()?;
     let private = Url::parse(PRIVATE)?;
     let netrc = netrc::Netrc::parse(fs::read(file)?.as_slice())
@@ -188,27 +196,12 @@ fn inventory(roots: &[String]) -> Result<Inventory> {
   Ok(paths)
 }
 
-fn walk(
-  mut pending: Paths,
-  expected: Option<&Inventory>,
-  lookup: impl Fn(&str) -> Result<Paths> + Sync,
-) -> Result<usize> {
+fn walk(mut pending: Paths, lookup: impl Fn(&str) -> Result<Paths> + Sync) -> Result<usize> {
   let mut seen = Paths::new();
   while !pending.is_empty() {
     let refs = pending
       .par_iter()
-      .map(|path| {
-        let refs = lookup(path)?;
-        if let Some(inventory) = expected {
-          ensure!(
-            inventory
-              .get(path)
-              .is_some_and(|entry| entry.references == refs),
-            "Cache references differ for {path}"
-          );
-        }
-        Ok(refs)
-      })
+      .map(|path| lookup(path))
       .collect::<Result<Vec<_>>>()?;
     seen.append(&mut pending);
     pending = refs
@@ -223,7 +216,85 @@ fn walk(
 
 pub fn verify(netrc: &Path, paths: Vec<String>) -> Result<()> {
   let caches = Caches::open(netrc)?;
-  walk(paths.into_iter().collect(), None, |p| caches.available(p))?;
+  walk(paths.into_iter().collect(), |p| caches.available(p))?;
+  Ok(())
+}
+
+pub const EVIDENCE: &str = "cache-probes.json";
+type Probes = BTreeMap<String, Paths>;
+
+#[derive(serde::Serialize, Deserialize)]
+struct Evidence {
+  run: String,
+  revision: String,
+  started: std::time::SystemTime,
+  probes: Probes,
+}
+
+// Previous roots predict work only. Every positive result must come from a fresh
+// narinfo and NAR request in this job. A cold runner simply has no predictions.
+pub fn prefetch(file: &Path, roots: &Path, dir: &Path) -> Result<()> {
+  let previous: Vec<_> = ["ci-framework", "ci-rocket"]
+    .iter()
+    .filter_map(|name| fs::canonicalize(roots.join(name)).ok())
+    .map(|p| p.to_string_lossy().into_owned())
+    .collect();
+  if previous.is_empty() {
+    return Ok(());
+  }
+  let started = std::time::SystemTime::now();
+  let paths = inventory(&previous)?;
+  let caches = Caches::open(file)?;
+  let probes: Probes = paths
+    .par_iter()
+    .filter_map(|(path, _)| {
+      // Removed or expired paths need no recovery unless the new systems use them.
+      caches.available(path).ok().map(|refs| (path.clone(), refs))
+    })
+    .collect();
+  println!(
+    "Preverified {}/{} previous paths in {:.2?}",
+    probes.len(),
+    paths.len(),
+    started.elapsed()?
+  );
+  let evidence = Evidence {
+    run: env::var("GITHUB_RUN_ID")?,
+    revision: env::var("GITHUB_SHA")?,
+    started,
+    probes,
+  };
+  fs::write(dir.join(EVIDENCE), serde_json::to_vec(&evidence)?)?;
+  Ok(())
+}
+
+fn fresh(dir: &Path, run: &str, revision: &str) -> Result<Probes> {
+  let path = dir.join(EVIDENCE);
+  if !path.try_exists()? {
+    return Ok(Probes::new());
+  }
+  let data = fs::read(&path)?;
+  fs::remove_file(path)?;
+  let prior: Evidence = serde_json::from_slice(&data)?;
+  if prior.run != run
+    || prior.revision != revision
+    || !prior
+      .started
+      .elapsed()
+      .is_ok_and(|age| age < Duration::from_secs(300))
+  {
+    return Ok(Probes::new());
+  }
+  Ok(prior.probes)
+}
+
+fn check_closure(required: &Inventory) -> Result<()> {
+  for (path, info) in required {
+    ensure!(
+      info.references.iter().all(|r| required.contains_key(r)),
+      "Incomplete local closure at {path}"
+    );
+  }
   Ok(())
 }
 
@@ -231,10 +302,10 @@ fn upload_needed(
   metadata: &Metadata,
   required: bool,
   limit: u64,
-  upstream: Option<Paths>,
+  cached: Option<&Paths>,
 ) -> Result<bool> {
-  if let Some(refs) = upstream {
-    ensure!(metadata.references == refs, "Upstream references differ");
+  if let Some(refs) = cached {
+    ensure!(&metadata.references == refs, "Cache references differ");
     return Ok(false);
   }
   Ok(required || metadata.size < limit)
@@ -253,29 +324,44 @@ impl Options {
       "map toString",
     ]))?)?;
     ensure!(!roots.is_empty(), "Missing evaluation sources");
-    let mut extras = Vec::new();
-    for name in MANIFESTS {
-      let manifest = fs::read_to_string(dir.join(name))?;
-      ensure!(!manifest.trim().is_empty(), "Empty manifest {name}");
-      if name.ends_with("-system") {
-        roots.push(manifest.trim().to_owned());
-      } else {
-        extras.extend(manifest.lines().map(String::from));
-      }
+    for name in SYSTEMS {
+      roots.push(fs::read_to_string(dir.join(name))?.trim().to_owned());
     }
     let required = inventory(&roots)?;
-    extras.extend_from_slice(&roots);
-    let all = inventory(&extras)?;
+    check_closure(&required)?;
+    let extras = fs::read_to_string(dir.join(EXTRAS))?;
+    let mut all = inventory(&[extras.trim().to_owned()])?;
+    all.extend(required.clone());
     let limit = u64::from(self.max_mib) << 20;
-    println!("Checking {} paths, {} required", all.len(), required.len());
+    let prior = fresh(
+      &dir,
+      &env::var("GITHUB_RUN_ID").unwrap_or_default(),
+      &env::var("GITHUB_SHA").unwrap_or_default(),
+    )?;
+    let start = std::time::Instant::now();
     let selected = all
       .par_iter()
       .map(|(path, info)| {
-        let cached = caches.probe(&caches.public, path)?;
+        let probe;
+        let cached = match prior.get(path) {
+          Some(refs) => Some(refs),
+          None => {
+            probe = caches.probe(&caches.public, path)?;
+            probe.as_ref()
+          }
+        };
         Ok(upload_needed(info, required.contains_key(path), limit, cached)?.then_some(path))
       })
       .collect::<Result<Vec<_>>>()?;
     let selected = selected.into_iter().flatten().collect::<Vec<_>>();
+    let reused = all.keys().filter(|p| prior.contains_key(*p)).count();
+    println!(
+      "Checked {} paths in {:.2?}, reused {reused} probes, {} Attic candidates",
+      all.len(),
+      start.elapsed(),
+      selected.len()
+    );
+    let start = std::time::Instant::now();
     if !selected.is_empty() {
       let mut child = Command::new("attic")
         .args([
@@ -295,9 +381,27 @@ impl Options {
       ensure!(child.wait()?.success(), "Attic upload failed");
       written?;
     }
-    walk(roots.into_iter().collect(), Some(&required), |p| {
-      caches.available(p)
+    println!("Attic push took {:.2?}", start.elapsed());
+    // Nix provided the entire recursive inventory. Every edge is in the set and
+    // every reference set must match, so independent probes need no depth barriers.
+    let start = std::time::Instant::now();
+    selected.par_iter().try_for_each(|path| -> Result<()> {
+      if let Some(info) = required.get(*path) {
+        let refs = caches
+          .probe(&caches.private, path)?
+          .with_context(|| format!("Missing uploaded binary: {path}"))?;
+        ensure!(
+          info.references == refs,
+          "Attic references differ for {path}"
+        );
+      }
+      Ok(())
     })?;
+    println!(
+      "Verified {} cached paths. Post-upload checks took {:.2?}",
+      required.len(),
+      start.elapsed()
+    );
     Ok(())
   }
 
@@ -352,9 +456,9 @@ mod tests {
   fn cycles_missing_dependencies_and_reference_drift() -> Result<()> {
     let roots = Paths::from(["a".into()]);
     let refs = Paths::from(["b".into()]);
-    assert_eq!(walk(roots.clone(), None, |_| Ok(refs.clone()))?, 2);
+    assert_eq!(walk(roots.clone(), |_| Ok(refs.clone()))?, 2);
     assert!(
-      walk(roots.clone(), None, |path| {
+      walk(roots.clone(), |path| {
         ensure!(path != "b", "missing");
         Ok(refs.clone())
       })
@@ -366,13 +470,45 @@ mod tests {
     };
     assert!(upload_needed(&info, true, 512, None)?);
     assert!(!upload_needed(&info, false, 512, None)?);
-    assert!(upload_needed(&info, true, 512, Some(Paths::new())).is_err());
-    assert!(
-      walk(roots, Some(&BTreeMap::from([("a".into(), info)])), |_| Ok(
-        Paths::new()
-      ))
-      .is_err()
+    assert!(upload_needed(&info, true, 512, Some(&Paths::new())).is_err());
+    assert!(!upload_needed(&info, true, 512, Some(&info.references))?);
+    let mut inventory = Inventory::from([("a".into(), info)]);
+    assert!(check_closure(&inventory).is_err());
+    inventory.insert(
+      "b".into(),
+      Metadata {
+        references: roots,
+        size: 0,
+      },
     );
+    check_closure(&inventory)
+  }
+
+  #[test]
+  fn probes_are_single_use_and_scoped_to_a_recent_run() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let probes = Probes::from([("a".into(), Paths::new())]);
+    for (run, revision, age) in [
+      ("another", "rev", 0),
+      ("job", "other", 0),
+      ("job", "rev", 301),
+      ("job", "rev", 0),
+    ] {
+      let evidence = Evidence {
+        run: run.into(),
+        revision: revision.into(),
+        started: std::time::SystemTime::now() - Duration::from_secs(age),
+        probes: probes.clone(),
+      };
+      fs::write(dir.path().join(EVIDENCE), serde_json::to_vec(&evidence)?)?;
+      let got = fresh(dir.path(), "job", "rev")?;
+      if run == "job" && revision == "rev" && age == 0 {
+        assert_eq!(got, probes);
+      } else {
+        assert!(got.is_empty());
+      }
+      assert!(fresh(dir.path(), "job", "rev")?.is_empty());
+    }
     Ok(())
   }
 

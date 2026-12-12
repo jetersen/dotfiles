@@ -15,7 +15,10 @@ const HOSTS: [&str; 2] = ["framework", "rocket"];
 
 #[derive(Parser)]
 enum Action {
-  Graph,
+  Graph {
+    #[arg(long)]
+    netrc: Option<PathBuf>,
+  },
   Notify,
   Prune {
     #[arg(long)]
@@ -69,7 +72,7 @@ fn store_name(path: &str) -> Result<&str> {
 
 fn main() -> Result<()> {
   match Action::parse() {
-    Action::Graph => graph::build(),
+    Action::Graph { netrc } => graph::build(netrc.as_deref()),
     Action::Notify => mqtt::notify(),
     Action::Prune { nix_env, dry_run } => generations::prune(nix_env, dry_run),
     Action::Upgrade(options) => options.run(),

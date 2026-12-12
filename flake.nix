@@ -196,6 +196,9 @@
     }:
     let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      rustTool = pkgs.callPackage ./nixos/packages/rust-tool.nix {
+        craneLib = inputs.crane.mkLib pkgs;
+      };
       lanzabooteSystemProfiles = import ./nixos/lib/lanzaboote-system-profiles.nix {
         inherit inputs pkgs;
       };
@@ -267,8 +270,18 @@
       packages.x86_64-linux.pstack = pkgs.callPackage ./nixos/packages/pstack.nix {
         src = inputs.pstack + "/pstack";
       };
-      packages.x86_64-linux.session-tools = pkgs.callPackage ./nixos/packages/session-tools.nix {
-        craneLib = inputs.crane.mkLib pkgs;
+      packages.x86_64-linux.session-tools = rustTool {
+        src = ./nixos/packages/session-tools;
+        buildInputs = [
+          pkgs.sqlite
+          pkgs.dbus
+        ];
+        checkInputs = [
+          pkgs.dbus
+          pkgs.gnome-keyring
+        ];
+        description = "Desktop and agent session helpers";
+        extra.TEST_KEYRING = "1";
       };
       packages.x86_64-linux.worktree-audit = pkgs.callPackage ./nixos/packages/worktree-audit.nix {
         sessionTools = inputs.self.packages.x86_64-linux.session-tools;
@@ -388,9 +401,11 @@
         claude-code = inputs.self.packages.x86_64-linux.claude-code;
         antigravity-cli = inputs.self.packages.x86_64-linux.antigravity-cli;
       };
-      packages.x86_64-linux.workstation-tools =
-        pkgs.callPackage ./nixos/packages/workstation-tools.nix
-          { };
+      packages.x86_64-linux.workstation-tools = rustTool {
+        src = ./nixos/packages/workstation-tools;
+        buildInputs = [ pkgs.sqlite ];
+        description = "Workstation deployment and T3 completion tools";
+      };
       packages.x86_64-linux.agent-idle-update =
         pkgs.callPackage ./nixos/packages/agent-idle-update.nix
           { };
@@ -421,21 +436,37 @@
           inputs.self.packages.x86_64-linux.pc2mqtt.evaluationSource
           lanzabooteSystemProfiles.evaluationSource
         ];
-        passthru.targets = {
-          checks = map (name: ''.#checks.x86_64-linux."${name}"'') (
-            builtins.attrNames inputs.self.checks.x86_64-linux
-          );
-          shells = map (name: ".#devShells.x86_64-linux.${name}") [
-            "python"
-            "rust"
-            "go"
-            "jvm"
-            "pulumi"
-            "dotnet-preview"
-          ];
-        };
-        pathsToLink = [ "/bin" ];
       };
+      # Retain compiled dependencies in the runner store without uploading the
+      # transitive Cargo vendor trees with the deployment.
+      packages.x86_64-linux.ci-checks = pkgs.linkFarm "workstation-checks" (
+        inputs.self.checks.x86_64-linux
+        // {
+          workstation-deps = inputs.self.packages.x86_64-linux.workstation-tools.cargoArtifacts;
+          session-deps = inputs.self.packages.x86_64-linux.session-tools.cargoArtifacts;
+        }
+      );
+      # Force both full derivations, including assertions, without realizing or
+      # activating the unpublished systems. The only build here is the test set.
+      packages.x86_64-linux.preflight = builtins.deepSeq (map
+        (host: inputs.self.nixosConfigurations.${host}.config.system.build.toplevel.drvPath)
+        [
+          "framework"
+          "rocket"
+        ]
+      ) inputs.self.packages.x86_64-linux.ci-checks;
+      packages.x86_64-linux.ci-extras =
+        let
+          packages = inputs.self.packages.x86_64-linux;
+        in
+        pkgs.linkFarm "workstation-extras" (
+          inputs.self.devShells.x86_64-linux
+          // {
+            proton = packages.proton-ge.out;
+            proton-compat = packages.proton-ge.steamcompattool;
+            pc2mqtt-deps = packages.pc2mqtt.cargoArtifacts;
+          }
+        );
       packages.x86_64-linux.pulumi-cli = pkgs.callPackage ./nixos/packages/pulumi-cli.nix { };
       packages.x86_64-linux.pulumi-language-dotnet =
         pkgs.callPackage "${inputs.pulumi-packages}/pkgs/languages/pulumi-dotnet/package.nix"
