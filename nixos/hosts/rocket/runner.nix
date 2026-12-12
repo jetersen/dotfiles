@@ -51,7 +51,10 @@ in
     # Netavark starts the rootless DNS helper through the user manager.
     after = [ "linger-users.service" ];
     script = ''
-      export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+      runtime="/run/user/$(id -u)"
+      export DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus"
+      # systemd-run --user resolves its private socket through XDG_RUNTIME_DIR.
+      ln -sfn "$runtime/systemd" "$XDG_RUNTIME_DIR/systemd"
       exec ${pkgs.podman}/bin/podman --cgroup-manager=cgroupfs system service --time=0
     '';
     environment = {
