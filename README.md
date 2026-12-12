@@ -42,11 +42,17 @@ Both helpers accept `--copy-only` to reuse the remote login. Kargo uses callback
 port 8086 by default; override it with `--port` if needed.
 
 Home Manager shares [agent skills](nixos/assets/skills) between Codex and Claude.
-Renovate tracks [tstack](https://github.com/t3dotgg/tstack) as a pinned flake
-input. The [Nix package](nixos/packages/tstack.nix) selects the installed skills.
-Use [patches](nixos/patches/tstack) for targeted changes and local instructions
-for workflows that differ substantially from upstream.
-Run `nix build .#tstack --no-link` to apply the patches and test the installed watcher.
+Renovate tracks [tstack](https://github.com/t3dotgg/tstack) and
+[pstack](https://github.com/cursor/plugins/tree/main/pstack) as pinned flake inputs.
+The [tstack](nixos/packages/tstack.nix) and [pstack](nixos/packages/pstack.nix)
+packages select individual skills. Use [patches](nixos/patches) for targeted
+changes and local instructions for workflows that differ substantially from upstream.
+
+Run `~/.agents/skills/worktree-audit/scripts/audit [--base REF] [REPO ...]`
+for a read-only inventory of local Git worktrees and T3 associations. It uses
+cached remote refs and defaults to `origin/HEAD`. Check live PRs before cleanup.
+Run `nix build .#pstack .#tstack .#worktree-audit --no-link` to apply the
+patches and test the watcher and audit tool.
 
 On both workstations, Git sets `agent.work` for the same remotes that select
 the work email. The shared instructions direct agents to read the private

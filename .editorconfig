@@ -18,3 +18,6 @@ trim_trailing_whitespace = false
 
 [nixos/patches/tstack/*.patch]
 trim_trailing_whitespace = false
+
+[nixos/patches/pstack/*.patch]
+trim_trailing_whitespace = false

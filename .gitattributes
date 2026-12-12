@@ -2,3 +2,4 @@
 nixos/patches/lanzaboote/*.patch whitespace=-blank-at-eol
 nixos/patches/music-assistant/*.patch whitespace=-blank-at-eol
 nixos/patches/tstack/*.patch whitespace=-blank-at-eol
+nixos/patches/pstack/*.patch whitespace=-blank-at-eol

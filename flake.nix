@@ -103,6 +103,10 @@
       url = "git+https://github.com/vercel-labs/skills.git?rev=d6a9216cb6f70efaec9906aa923dd4a3d4b1f5a3&shallow=1";
       flake = false;
     };
+    pstack = {
+      url = "git+https://github.com/cursor/plugins.git?rev=c6a1d764ee9eb0308ee099e17c04e566c76128b9&shallow=1";
+      flake = false;
+    };
     tstack = {
       url = "git+https://github.com/t3dotgg/tstack.git?rev=1b7c50ecfdd85154180fa0282a75a7f635ea451e&shallow=1";
       flake = false;
@@ -261,6 +265,10 @@
         version = githubReleaseTag "proton-ge-source";
       };
       packages.x86_64-linux.microfetch = pkgs.callPackage ./nixos/packages/microfetch.nix { };
+      packages.x86_64-linux.pstack = pkgs.callPackage ./nixos/packages/pstack.nix {
+        src = inputs.pstack + "/pstack";
+      };
+      packages.x86_64-linux.worktree-audit = pkgs.callPackage ./nixos/packages/worktree-audit.nix { };
       packages.x86_64-linux.tstack = pkgs.callPackage ./nixos/packages/tstack.nix {
         src = inputs.tstack;
       };

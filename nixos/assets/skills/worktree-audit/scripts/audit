@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Read-only inventory of local Git worktrees and T3 associations."""
+
+import argparse
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+from collections import Counter, defaultdict
+from contextlib import closing
+from pathlib import Path
+
+
+def t3_owners():
+  home = Path(os.environ.get("T3CODE_HOME", Path.home() / ".t3"))
+  db = home.resolve() / "userdata/statev2.sqlite"
+  owners = defaultdict(set)
+  try:
+    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as connection:
+      for path, pinned, override in connection.execute("""
+        SELECT json_extract(payload_json, '$.worktreePath'),
+               json_extract(payload_json, '$.pinnedAt'),
+               json_extract(payload_json, '$.settledOverride')
+        FROM orchestration_v2_projection_threads WHERE deleted_at IS NULL
+      """):
+        if path:
+          state = "settled" if override == "settled" else "unsettled"
+          owners[os.path.realpath(path)].add("pinned" if pinned else state)
+  except (sqlite3.Error, OSError, TypeError) as error:
+    print(f"T3 ownership unavailable: {error}", file=sys.stderr)
+    return None
+  return owners
+
+
+def git(repo, *args):
+  command = ["git", "--no-optional-locks", "--no-lazy-fetch", "-c", "core.fsmonitor=false",
+             "-C", repo, *args]
+  return subprocess.check_output(command, stderr=subprocess.PIPE)
+
+
+def inventory(repo, base, owners):
+  entries = git(repo, "worktree", "list", "--porcelain", "-z").split(b"\0\0")
+  try:
+    target = git(repo, "rev-parse", "--verify", "--end-of-options", base + "^{commit}").strip()
+  except subprocess.CalledProcessError:
+    target = None
+
+  for index, entry in enumerate(entries):
+    if not entry:
+      continue
+    fields = {}
+    for line in entry.split(b"\0"):
+      key, _, value = os.fsdecode(line).partition(" ")
+      fields[key] = value
+    path = os.path.realpath(fields["worktree"])
+    states = ["unknown"] if owners is None else sorted(owners.get(path, []))
+    holds = [key for key in ("locked", "bare", "prunable", "detached") if key in fields]
+    if index == 0:
+      holds.append("primary")
+    if Path.cwd().is_relative_to(path):
+      holds.append("current")
+    if set(states) - {"settled"}:
+      holds.append("t3")
+    if not target:
+      holds.append("unknown-base")
+
+    head = fields.get("HEAD")
+    row = dict(path=path, branch=fields.get("branch", "").removeprefix("refs/heads/"),
+               head=head, base=base, base_head=os.fsdecode(target) if target else None,
+               t3=states, hold=holds)
+    if "bare" not in fields and "prunable" not in fields:
+      try:
+        inspect(path, head, target, row)
+      except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        holds.append("inspection-failed")
+        row["error"] = str(error)
+    yield row
+
+
+def inspect(path, head, target, row):
+  if not head or not Path(path, ".git").exists() or git(path, "rev-parse", "HEAD").strip() != os.fsencode(head):
+    raise ValueError("Missing or changed checkout")
+  git_dir = Path(os.fsdecode(git(path, "rev-parse", "--absolute-git-dir").removesuffix(b"\n")))
+  operations = ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_START",
+                "rebase-merge", "rebase-apply", "sequencer", "index.lock")
+  if any((git_dir / name).exists() for name in operations):
+    row["hold"].append("git-operation")
+  status = git(path, "status", "--porcelain=v1", "-z", "--no-renames",
+               "--untracked-files=normal", "--ignored=matching", "--ignore-submodules=none")
+  row["changes"] = Counter({b"??": "untracked", b"!!": "ignored"}.get(item[:2], "tracked")
+                           for item in status.split(b"\0") if item)
+  row["hold"].extend(row["changes"])
+  row["outside_remotes"] = int(git(path, "rev-list", "--count", head, "--not", "--remotes"))
+  if row["outside_remotes"]:
+    row["hold"].append("local-commits")
+  if not target:
+    return
+  ahead = int(git(path, "rev-list", "--count", head, "--not", target))
+  row["ahead"] = ahead
+  if not ahead:
+    row["integration"] = "ancestor"
+    return
+
+  # Compare only the paths this branch changed, including both sides of renames.
+  # Equal content is a hint after a squash, never proof of a merged PR.
+  row["hold"].append("diverged-or-ahead")
+  fork = git(path, "merge-base", head, target).strip()
+
+  def changed(left, right):
+    delta = git(path, "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", left, right, "--")
+    return set(delta.split(b"\0")) - {b""}
+
+  touched = changed(fork, head)
+  if not touched:
+    row["integration"] = "no-net-change"
+  elif touched.isdisjoint(changed(head, target)):
+    row["integration"] = "matching-paths"
+  else:
+    row["integration"] = "differs"
+
+
+def main():
+  parser = argparse.ArgumentParser(description=__doc__)
+  parser.add_argument("--base", default="refs/remotes/origin/HEAD")
+  parser.add_argument("repos", nargs="*", default=["."])
+  args = parser.parse_args()
+  owners = t3_owners()
+  seen = set()
+  failed = False
+  for repo in args.repos:
+    try:
+      common = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
+      if common in seen:
+        continue
+      seen.add(common)
+      for row in inventory(repo, args.base, owners):
+        print(json.dumps(row))
+        failed |= "error" in row or not row["base_head"]
+    except (OSError, subprocess.CalledProcessError) as error:
+      print(json.dumps({"repo": repo, "error": str(error)}))
+      failed = True
+  return int(failed)
+
+
+if __name__ == "__main__":
+  sys.exit(main())

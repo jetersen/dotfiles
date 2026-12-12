@@ -90,12 +90,14 @@ in
       }
       (
         agentSkillSources
+        // lib.genAttrs dotfilesPackages.pstack.skillNames (name: "${dotfilesPackages.pstack}/${name}")
         // lib.genAttrs dotfilesPackages.tstack.skillNames (name: "${dotfilesPackages.tstack}/${name}")
         // {
           gh-stack = pkgsUnstable.gh-stack.src + "/skills/gh-stack";
           t3-completion-notifier = ../assets/skills/t3-completion-notifier;
           temporary-resources = ../assets/skills/temporary-resources;
           work-tailnet = ../assets/skills/work-tailnet;
+          worktree-audit = dotfilesPackages.worktree-audit;
         }
       );
 }

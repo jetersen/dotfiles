@@ -620,6 +620,24 @@
         "url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-17/GE-Proton11-17-x86_64.tar.gz"
       }
     },
+    "pstack": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797037227,
+        "narHash": "sha256-GYpB4VIvlLBgraPXv//YxSOSmmRtJVd455ljusRxxyw=",
+        "ref": "refs/heads/main",
+        "rev": "c6a1d764ee9eb0308ee099e17c04e566c76128b9",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/cursor/plugins.git"
+      },
+      "original": {
+        "rev": "c6a1d764ee9eb0308ee099e17c04e566c76128b9",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/cursor/plugins.git"
+      }
+    },
     "pulumi-packages": {
       "flake": false,
       "locked": {
@@ -708,6 +726,7 @@
         "powershell-childitemcolor": "powershell-childitemcolor",
         "powershell-posh-git": "powershell-posh-git",
         "proton-ge-source": "proton-ge-source",
+        "pstack": "pstack",
         "pulumi-packages": "pulumi-packages",
         "pulumi-schema-tools-source": "pulumi-schema-tools-source",
         "pulumi-upgrade-provider-source": "pulumi-upgrade-provider-source",

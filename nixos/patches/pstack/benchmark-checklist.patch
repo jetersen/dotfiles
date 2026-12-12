@@ -1,0 +1,27 @@
+--- a/benchmark-checklist/SKILL.md
++++ b/benchmark-checklist/SKILL.md
+@@ -10,3 +10,9 @@
+ 
+-For a quick ballpark the user asked for, one run is enough. Still check questions 4 and 7, and say that it is one run. Skip the rest unless that run looks wrong. A choice between options is never a ballpark.
++For exploratory measurements, check errors and completed work (4 and 7).
++A single run is fine if labelled preliminary. Save profiling and repeated,
++alternating runs for decisions, regressions and speedup claims. Compare
++cold and warm paths separately when caching matters.
++
++Use existing tools and realistic data within the authorized environment.
++Use `temporary-resources` before provisioning disposable capacity.
+ 
+@@ -16,3 +22,3 @@
+ - Read the measurement script. Note what it times, counts, and ignores.
+-- Check the load average with `uptime` and the core count with `nproc`. If the machine is busy, find out what is running. If you cannot stop it, interleave the sides so both see the same noise, and say so in the report.
++- Check the load average with `uptime` and the core count with `nproc`. If the machine is busy, find out what is running. Leave unrelated processes running. Interleave the sides so both see the same noise, and say so in the report.
+ 
+@@ -33,7 +39,2 @@
+ - Call the verdict inconclusive when you claim a difference but cannot name the limiter, when a side ran untuned, or when you could not check questions 4 and 7. Name the gap.
+-- Keep a PR body to one primary number. Put the runs, range, and limiter evidence in a linked artifact or notes file.
+-
+-## Other perf material
+-
+-- Vet the **Perf issue** playbook's baseline before the playbook plans from it, and every number after that.
+-- Vet the **Hillclimb** playbook's harness before it is frozen. The frozen harness then prints error and work counts, so each keep-or-revert checks questions 4 and 7 for free.
++- Include numbers in a PR only when useful to the reviewer. Link existing evidence when available.
