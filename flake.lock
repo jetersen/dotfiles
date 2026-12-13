@@ -623,16 +623,16 @@
     "pstack": {
       "flake": false,
       "locked": {
-        "lastModified": 1797037227,
-        "narHash": "sha256-GYpB4VIvlLBgraPXv//YxSOSmmRtJVd455ljusRxxyw=",
-        "ref": "refs/heads/main",
-        "rev": "c6a1d764ee9eb0308ee099e17c04e566c76128b9",
+        "lastModified": 1797123639,
+        "narHash": "sha256-7+S53vF3649H9FxXzILKa/FCwLR563BkBw2RPHCKCLc=",
+        "ref": "HEAD",
+        "rev": "67f6abcbeaa4b549c30f7fd7074424b3f747dcab",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/cursor/plugins.git"
       },
       "original": {
-        "rev": "c6a1d764ee9eb0308ee099e17c04e566c76128b9",
+        "rev": "67f6abcbeaa4b549c30f7fd7074424b3f747dcab",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/cursor/plugins.git"
