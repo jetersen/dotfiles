@@ -611,13 +611,13 @@
     "proton-ge-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-3c8UprDoHd/NjLtSHdQGgszkRvpOaugX9YP8exy/Vak=",
+        "narHash": "sha256-uQ7+EeiDd6nqEbMP4Tnsr30puXliWikFu28esLWjX1Q=",
         "type": "file",
-        "url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-17/GE-Proton11-17-x86_64.tar.gz"
+        "url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-18/GE-Proton11-18-x86_64.tar.gz"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-17/GE-Proton11-17-x86_64.tar.gz"
+        "url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-18/GE-Proton11-18-x86_64.tar.gz"
       }
     },
     "pstack": {
