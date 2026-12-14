@@ -767,16 +767,16 @@
     "skill-finder": {
       "flake": false,
       "locked": {
-        "lastModified": 1796963439,
-        "narHash": "sha256-9nv5+FGugK0emVPoSMDGOdBxVK2lS+/gzZsq3I1OTdY=",
+        "lastModified": 1797226308,
+        "narHash": "sha256-47CkmTmZz4y48XY4RCTQylELMxalOEHh9jiK1UDfI70=",
         "ref": "HEAD",
-        "rev": "d6a9216cb6f70efaec9906aa923dd4a3d4b1f5a3",
+        "rev": "5a6667828c196eb777dd1dc55189464b6f08a333",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/vercel-labs/skills.git"
       },
       "original": {
-        "rev": "d6a9216cb6f70efaec9906aa923dd4a3d4b1f5a3",
+        "rev": "5a6667828c196eb777dd1dc55189464b6f08a333",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/vercel-labs/skills.git"
