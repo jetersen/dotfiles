@@ -15,7 +15,7 @@ rustix = { version = "1", features = ["process", "fs"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
-signal-hook = "0.3"
+signal-hook = "0.4"
 tempfile = "3"
 toml_edit = "0.25"
 zeroize = "1"
