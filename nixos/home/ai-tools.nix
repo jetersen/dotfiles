@@ -54,7 +54,6 @@ let
       if ! cmp -s "$temporary" "$settings"; then mv "$temporary" "$settings"; fi
     '';
   };
-  instructions.source = ../assets/ai-instructions.md;
 in
 {
   home.packages = [
@@ -82,11 +81,7 @@ in
           ".claude/skills/${name}".source = source;
         }
       )
-      {
-        ".codex/AGENTS.md" = instructions;
-        ".claude/CLAUDE.md" = instructions;
-        ".config/ai/AGENTS.md" = instructions;
-      }
+      { }
       (
         agentSkillSources
         // lib.genAttrs dotfilesPackages.pstack.skillNames (name: "${dotfilesPackages.pstack}/${name}")

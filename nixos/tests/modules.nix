@@ -49,7 +49,6 @@ let
       ]
       && private c.sops.secrets.git-work-email
       && private c.sops.secrets.git-work-org
-      && private c.sops.secrets.ai-work-instructions
       && private c.sops.secrets.varlock-work-schema
       && lib.all (key: (c.sops.secrets ? ${key}) == isLaptop) [
         "aws-config"

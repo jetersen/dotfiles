@@ -13,9 +13,6 @@ let
 in
 {
   sops.secrets = {
-    ai-work-instructions = private // {
-      sopsFile = ../secrets/ai-work.yaml;
-    };
     varlock-work-schema = private // {
       sopsFile = ../secrets/varlock.yaml;
     };
@@ -53,8 +50,6 @@ in
       content = ''
         [user]
           email = ${email}
-        [agent]
-          work = true
       '';
     };
     git-signers = private // {

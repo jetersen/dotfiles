@@ -51,11 +51,6 @@ cached remote refs and defaults to `origin/HEAD`. Check live PRs before cleanup.
 Run `nix build .#pstack .#tstack .#worktree-audit --no-link` to apply the
 patches and test the watcher and audit tool.
 
-On both workstations, Git sets `agent.work` for the same remotes that select
-the work email. The shared instructions direct agents to read the private
-`~/.config/ai/work.md` only in those repositories and their worktrees.
-Check the selection with `git config --bool --get agent.work`.
-
 ## Automatic deployment
 
 For pushes to `origin/main` from `~/git/dotfiles`, Home Manager adds a Git
