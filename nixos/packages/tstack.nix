@@ -14,6 +14,7 @@ let
     "sol-loop"
   ];
   skillNames = overrides ++ [
+    "catch-up"
     "file-pr"
     "leaving-pr-comments"
     "modernize"
@@ -25,6 +26,7 @@ stdenvNoCC.mkDerivation {
   inherit src;
   passthru = { inherit skillNames; };
   patches = [
+    ../patches/tstack/catch-up.patch
     ../patches/tstack/file-pr.patch
     ../patches/tstack/modernize.patch
     ../patches/tstack/pr-wait.patch

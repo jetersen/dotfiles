@@ -1,0 +1,44 @@
+--- a/skills/catch-up/SKILL.md
++++ b/skills/catch-up/SKILL.md
+@@ -1,5 +1,8 @@
+ ---
+ name: catch-up
+-description: Trigger this if the user says 'catch up' or 'catch me up'.
++description: >-
++  When asked to "catch up" or "catch me up" on an old work thread, drop
++  obsolete work or modernize the branch and summarize what remains.
++  Use recall for a broader search across sessions.
+ ---
+ 
+@@ -16,6 +19,11 @@
+ ## 1. Check if the work is still needed
+ 
+-Fetch latest `origin` and verify against live GitHub and the current default
+-branch:
++Recover the goal and identify this thread's work from its history. Honor
++narrower requests such as a summary only. Follow repository rules for
++branches, worktrees and delivery. Never merge, rewrite a default branch
++or modify someone else's work. Leave Renovate branches to Renovate.
++
++Fetch the actual base and head. Check the authoritative forge and default
++branch, accounting for forks, mirrors and stacked PRs.
+ 
+ - Was our PR already merged or closed?
+@@ -55,10 +63,11 @@
+    - If the goal still holds but the implementation no longer fits, stop before
+      pushing and note the smallest credible rewrite in the ELI5.
+-   - Otherwise rebase onto the freshly fetched base (use a disposable worktree
+-     if the active one has uncommitted user edits), verify intent with
+-     `git range-diff`, run focused checks for the touched area, and push with
+-     `--force-with-lease` against the pre-rebase head SHA.
+-   - With no PR yet, rebase a clean local branch onto latest base and leave
+-     dirty edits untouched.
++   - For this thread's open PR, use `modernize` to rebase onto its intended
++     base, verify with `git range-diff` and focused checks, then push with
++     `--force-with-lease` against the pre-rebase head SHA. If a separate
++     worktree is needed but disallowed, leave the checkout alone and report it.
++   - With no PR yet, rebase only this task's clean local feature branch.
++     For direct pushes, check what landed and fast-forward a clean default
++     branch only. Preserve uncommitted edits and report any divergence.
+ 2. **ELI5:** Leave the thread unsettled and summarize in plain English so the
+    user can scan it in 15 seconds (no commit logs or diff play-by-play):
