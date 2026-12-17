@@ -43,10 +43,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1797465345,
-        "narHash": "sha256-waKATxjztPtrGqcApxKDkUULArgE9KIsokzpaG+UwwU=",
+        "lastModified": 1797478050,
+        "narHash": "sha256-zhxw6uPWlVe4vFsI6AF3sMd4vkM4kFmR9jxktrb4UsA=",
         "ref": "main",
-        "rev": "3b2f2468eeb1bdc2a8df54b7d77e2fead9145f2a",
+        "rev": "0951e79b4948b7c0eb7b0bd153097f6917bd7940",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/microsoft/aspire.git"
@@ -177,10 +177,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1797255597,
-        "narHash": "sha256-JmALrym7jFLg1smW4prFfy1QQRjbe61HKHvqlVOuNlk=",
+        "lastModified": 1797487853,
+        "narHash": "sha256-VIwO+hqaTPucB9gInsZNw3VCpLr+irPc+nq6IVZhpAc=",
         "ref": "master",
-        "rev": "6a4d8dfe4ae5803b9a16c7312cd37376afe2cdcb",
+        "rev": "a4a30114d91417e1cb2e211418eb8a952cbfd760",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/disko.git"
@@ -481,11 +481,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1797474966,
-        "narHash": "sha256-ecNo7Q+L2jSpDHAdGJh0YvxcqZV9o4jGiOs1gyTA7Lc=",
+        "lastModified": 1797487399,
+        "narHash": "sha256-S4fFdtHNduYSZXrS29gYWCOO5ByhE0qfVYeCnn4lttY=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "1b62caec864ee16c72122f833b35e183cbc7e85e",
+        "rev": "2afec6c937f558e97ded72851d28ff3307e9f0ef",
         "type": "github"
       },
       "original": {
