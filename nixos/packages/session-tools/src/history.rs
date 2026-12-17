@@ -43,11 +43,19 @@ pub fn snapshot(source: &Path, target: &Path) -> Result<()> {
     }
   }
   let mut hash = Sha256::new();
-  io::copy(&mut fs::File::open(&dest)?, &mut hash)?;
+  let mut file = fs::File::open(&dest)?;
+  let mut buffer = [0; 65536];
+  loop {
+    let n = io::Read::read(&mut file, &mut buffer)?;
+    if n == 0 {
+      break;
+    }
+    hash.update(&buffer[..n]);
+  }
   let manifest = json!({
     "database": target.file_name().and_then(|v| v.to_str()),
     "counts": counts,
-    "sha256": format!("{:x}", hash.finalize())
+    "sha256": hex::encode(hash.finalize())
   });
   fs::rename(dest, target)?;
   atomic(
@@ -349,7 +357,7 @@ mod tests {
       serde_json::from_slice(&fs::read(dir.path().join("snapshot-manifest.json"))?)?;
     assert_eq!(
       manifest["sha256"],
-      format!("{:x}", Sha256::digest(fs::read(&dest)?))
+      hex::encode(Sha256::digest(fs::read(&dest)?))
     );
     assert_eq!(
       manifest["counts"]["orchestration_v2_projection_messages"],

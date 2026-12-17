@@ -1,5 +1,5 @@
 use super::*;
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use reqwest::{Url, blocking::Client};
 use rusqlite::{Connection, OpenFlags};
 use std::collections::BTreeSet;
@@ -256,7 +256,7 @@ pub fn post(c: &Config, event: &Value) -> Result<String> {
     mac.update(&bytes);
     request = request.header(
       "x-t3-notify-signature",
-      format!("sha256={:x}", mac.finalize().into_bytes()),
+      format!("sha256={}", hex::encode(mac.finalize().into_bytes())),
     );
   }
   let response = request.body(bytes).send().context("webhook request")?;

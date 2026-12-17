@@ -30,7 +30,7 @@
       flake = false;
     };
     proton-ge-source = {
-      url = "file+https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-18/GE-Proton11-18-x86_64.tar.gz";
+      url = "file+https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-19/GE-Proton11-19-x86_64.tar.gz";
       flake = false;
     };
     topf-source = {
@@ -42,7 +42,7 @@
       flake = false;
     };
     vite-plus-source = {
-      url = "file+https://github.com/voidzero-dev/vite-plus/releases/download/v1.10.0/vp-x86_64-unknown-linux-gnu.tar.gz";
+      url = "file+https://github.com/voidzero-dev/vite-plus/releases/download/v1.11.0/vp-x86_64-unknown-linux-gnu.tar.gz";
       flake = false;
     };
     agentsview-source = {
@@ -69,7 +69,7 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    crane.url = "git+https://github.com/ipetkov/crane.git?rev=5b11710bb76ad7a97764dc630775a89d34d8c019&shallow=1";
+    crane.url = "git+https://github.com/ipetkov/crane.git?rev=d998cece3aa3e1b6bbb405f361af53b7e3682406&shallow=1";
     disko = {
       url = "git+https://github.com/nix-community/disko.git?ref=master&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -92,7 +92,7 @@
       };
     };
     pulumi-packages = {
-      url = "git+https://github.com/unmango/pulumipkgs.git?rev=1d15e34f14becdd77797f8a6cbb211c38542ff79&shallow=1";
+      url = "git+https://github.com/unmango/pulumipkgs.git?rev=2d5d2488ebe343084694747a4752610c38222a33&shallow=1";
       flake = false;
     };
     dms-storage-monitor = {
@@ -100,15 +100,15 @@
       flake = false;
     };
     skill-finder = {
-      url = "git+https://github.com/vercel-labs/skills.git?rev=5a6667828c196eb777dd1dc55189464b6f08a333&shallow=1";
+      url = "git+https://github.com/vercel-labs/skills.git?rev=aa68c188ed117887708f51c7cc051a837e2f955f&shallow=1";
       flake = false;
     };
     pstack = {
-      url = "git+https://github.com/cursor/plugins.git?rev=0a7e681e52d45436846fd182ca728e7d5b5f7435&shallow=1";
+      url = "git+https://github.com/cursor/plugins.git?rev=21fd23b108e61ccfbc99f48a07a3168dbec8e052&shallow=1";
       flake = false;
     };
     tstack = {
-      url = "git+https://github.com/t3dotgg/tstack.git?rev=1b7c50ecfdd85154180fa0282a75a7f635ea451e&shallow=1";
+      url = "git+https://github.com/t3dotgg/tstack.git?rev=b4260d887cf22bd26617cdf86847138577d46414&shallow=1";
       flake = false;
     };
     lambda-tools-source = {
@@ -144,7 +144,7 @@
       flake = false;
     };
     pulumi-upgrade-provider-source = {
-      url = "git+https://github.com/pulumi/upgrade-provider.git?rev=e75e24ff8e71cbc513f06b660f8de0b3ca5ba02c&shallow=1";
+      url = "git+https://github.com/pulumi/upgrade-provider.git?rev=c416ef5400cae16475dc0f51a8d67dcc1e71d752&shallow=1";
       flake = false;
     };
     powershell-posh-git = {
@@ -404,6 +404,7 @@
       };
       packages.x86_64-linux.workstation-tools = rustTool {
         src = ./nixos/packages/workstation-tools;
+        extra.SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
         buildInputs = [ pkgs.sqlite ];
         description = "Workstation deployment and T3 completion tools";
       };

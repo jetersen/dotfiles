@@ -43,10 +43,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796965575,
-        "narHash": "sha256-CascGiMDIH6t8zaoRxCsSZxP2l16hyyNXslsoGFE4RQ=",
+        "lastModified": 1797465345,
+        "narHash": "sha256-waKATxjztPtrGqcApxKDkUULArgE9KIsokzpaG+UwwU=",
         "ref": "main",
-        "rev": "047cb82d1545846d34faa4543ecbd80ef43595e3",
+        "rev": "3b2f2468eeb1bdc2a8df54b7d77e2fead9145f2a",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/microsoft/aspire.git"
@@ -84,16 +84,16 @@
     },
     "crane": {
       "locked": {
-        "lastModified": 1796168165,
-        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
-        "ref": "HEAD",
-        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
+        "lastModified": 1797383977,
+        "narHash": "sha256-u1XjFo2JhkMnUTMTEdR1GiI5LOnFJf24fobt1D9U9OQ=",
+        "ref": "refs/heads/master",
+        "rev": "d998cece3aa3e1b6bbb405f361af53b7e3682406",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/ipetkov/crane.git"
       },
       "original": {
-        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
+        "rev": "d998cece3aa3e1b6bbb405f361af53b7e3682406",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/ipetkov/crane.git"
@@ -177,10 +177,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796912355,
-        "narHash": "sha256-wqU68YYaaIq4x24qBe3IrlnOwxrB5DPYrHY2gbDIcWs=",
+        "lastModified": 1797255597,
+        "narHash": "sha256-JmALrym7jFLg1smW4prFfy1QQRjbe61HKHvqlVOuNlk=",
         "ref": "master",
-        "rev": "e1bafa5eb173b5449fd61e5cb39ec175418fb15e",
+        "rev": "6a4d8dfe4ae5803b9a16c7312cd37376afe2cdcb",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/disko.git"
@@ -221,7 +221,7 @@
       "locked": {
         "lastModified": 1792591154,
         "narHash": "sha256-Dltc7zCxBBkrYaG3FZ3dk8IURMZ7O6ssTK0+hJ22Zn4=",
-        "ref": "HEAD",
+        "ref": "refs/heads/main",
         "rev": "1732a2de807e64e98480d46b75ae76d9bb34b092",
         "shallow": true,
         "type": "git",
@@ -310,7 +310,7 @@
       "locked": {
         "lastModified": 1767039857,
         "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
-        "ref": "HEAD",
+        "ref": "refs/heads/master",
         "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
         "shallow": true,
         "type": "git",
@@ -358,10 +358,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796789813,
-        "narHash": "sha256-xM7h7yqLkcKaEeRxS8BCQp1h+CJFV/e7UpSgYVuA8jc=",
+        "lastModified": 1797052598,
+        "narHash": "sha256-zybrwawu3muLEEEariE7Jb8cQQV/UyjmL5q3OzTJVmU=",
         "ref": "release-26.11",
-        "rev": "2020811f261f0a8257e5da64fcff740fb11e6b2e",
+        "rev": "3be7d9ff828ecc71ea5f1228ccaa235e59c510a0",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
@@ -431,11 +431,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796554698,
-        "narHash": "sha256-HD+gzu9E9NDrh3T5CaZiCwP5JRKhu3PpNLgGcw9EtDk=",
+        "lastModified": 1797180189,
+        "narHash": "sha256-hhm/mu8BU4J3NYffSz8I7B/NChaKE8M5kbU0f/xFMGY=",
         "owner": "nix-community",
         "repo": "nix-index-database",
-        "rev": "8b44a868d76dad6f757029e918541b3803a3539d",
+        "rev": "994c41041a6b4f1e58d01fe07f69a881553678e7",
         "type": "github"
       },
       "original": {
@@ -451,10 +451,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796906369,
-        "narHash": "sha256-vEeIESsXzY8A7cbv5ZdZ47ManqEcfrxcX6qUUvoxqQU=",
+        "lastModified": 1797081500,
+        "narHash": "sha256-9IrIkP24q8lL2Qz/8d5hYRzlhDS9XdkPXGpvbwTc368=",
         "ref": "master",
-        "rev": "0837393fc236f9decb96b58db40e637cef852410",
+        "rev": "30df15cf202a5afb53eb10139ae6b8dc7ab2c920",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixos-hardware.git"
@@ -468,11 +468,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796759870,
-        "narHash": "sha256-mmnEk77AphSjhcMOY7CCmtB/PfQIg0iNzMWOxLbOgO0=",
-        "rev": "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
+        "lastModified": 1797330049,
+        "narHash": "sha256-V1n7gDHl7NElJB9HbeTYT/QnUpcb9LILNiV3ALXvkVQ=",
+        "rev": "1a164748c5d5451df848db85587cb879247d700a",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.1731.4d32be5ef474/nixexprs.tar.xz"
+        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.2683.1a164748c5d5/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
@@ -481,11 +481,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1796967362,
-        "narHash": "sha256-z4ls+tvxo6cfH+5TU2X2ZDLQ/21yAHa84a0FUo9g2Ng=",
+        "lastModified": 1797467912,
+        "narHash": "sha256-sLufTsG/p9lRjGAk6QJ8VH3xVZsLLq80FXu5gjTwoa8=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "acd34017fc625ec1f09091cd56beff67e8b0d9d7",
+        "rev": "b46faa767c94d18f057759922546dc0757995ea6",
         "type": "github"
       },
       "original": {
@@ -497,11 +497,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1796541329,
-        "narHash": "sha256-JrxHJS0a3/yfWFvNxtZHtzHxy4xkAbDoJtRHNwe8sEE=",
-        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "lastModified": 1797333387,
+        "narHash": "sha256-Tc0WyYoS6/KxHqm+f/ooxVXN+gkCKskTbI52wMeiFdI=",
+        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1137158.f13cc2263db2/nixexprs.tar.xz"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1143173.0e38b80e8995/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
@@ -611,28 +611,28 @@
     "proton-ge-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-uQ7+EeiDd6nqEbMP4Tnsr30puXliWikFu28esLWjX1Q=",
+        "narHash": "sha256-0OH1Doz0sDBbtmE5DrexpZH7sOIRGDyise7OGFOoUEw=",
         "type": "file",
-        "url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-18/GE-Proton11-18-x86_64.tar.gz"
+        "url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-19/GE-Proton11-19-x86_64.tar.gz"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-18/GE-Proton11-18-x86_64.tar.gz"
+        "url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-19/GE-Proton11-19-x86_64.tar.gz"
       }
     },
     "pstack": {
       "flake": false,
       "locked": {
-        "lastModified": 1797206904,
-        "narHash": "sha256-Ps70p24xoZL2yGaPFKQQL/TSCu5aeCNscNrhvucwixw=",
-        "ref": "HEAD",
-        "rev": "0a7e681e52d45436846fd182ca728e7d5b5f7435",
+        "lastModified": 1797464919,
+        "narHash": "sha256-l+9Ry36iEKFUydYfnSyCBfmAtDnfS8GSLvw8qjOaNY8=",
+        "ref": "refs/heads/main",
+        "rev": "21fd23b108e61ccfbc99f48a07a3168dbec8e052",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/cursor/plugins.git"
       },
       "original": {
-        "rev": "0a7e681e52d45436846fd182ca728e7d5b5f7435",
+        "rev": "21fd23b108e61ccfbc99f48a07a3168dbec8e052",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/cursor/plugins.git"
@@ -641,16 +641,16 @@
     "pulumi-packages": {
       "flake": false,
       "locked": {
-        "lastModified": 1797088299,
-        "narHash": "sha256-4xbIlv1oUQfXIwFQfJdl3HfF1CqTdgGnbAmLIcE57ZA=",
-        "ref": "HEAD",
-        "rev": "1d15e34f14becdd77797f8a6cbb211c38542ff79",
+        "lastModified": 1797236020,
+        "narHash": "sha256-81GN7QofSQGi45pmhC1ap7xmTbBAff6iYUYnXGEqUw0=",
+        "ref": "refs/heads/main",
+        "rev": "2d5d2488ebe343084694747a4752610c38222a33",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/unmango/pulumipkgs.git"
       },
       "original": {
-        "rev": "1d15e34f14becdd77797f8a6cbb211c38542ff79",
+        "rev": "2d5d2488ebe343084694747a4752610c38222a33",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/unmango/pulumipkgs.git"
@@ -677,16 +677,16 @@
     "pulumi-upgrade-provider-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1793633840,
-        "narHash": "sha256-6zup/iSgkEQI+y3Mdjn3qxqGOv4P1+w8oUHKLyEg0ns=",
-        "ref": "HEAD",
-        "rev": "e75e24ff8e71cbc513f06b660f8de0b3ca5ba02c",
+        "lastModified": 1797374177,
+        "narHash": "sha256-5hOhKnvfv23mp2zUQEuBwxN9ZmycyOX625Y49e1Bo4w=",
+        "ref": "refs/heads/main",
+        "rev": "c416ef5400cae16475dc0f51a8d67dcc1e71d752",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pulumi/upgrade-provider.git"
       },
       "original": {
-        "rev": "e75e24ff8e71cbc513f06b660f8de0b3ca5ba02c",
+        "rev": "c416ef5400cae16475dc0f51a8d67dcc1e71d752",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pulumi/upgrade-provider.git"
@@ -751,7 +751,7 @@
       "locked": {
         "lastModified": 1789889921,
         "narHash": "sha256-aL/ogiN7qZCGeNovS1f9hX73jwYIKb4Pcq6AZm57WtY=",
-        "ref": "HEAD",
+        "ref": "refs/heads/master",
         "rev": "1fb104a12a8667045559b2575d6d448ae2fbd99b",
         "shallow": true,
         "type": "git",
@@ -767,16 +767,16 @@
     "skill-finder": {
       "flake": false,
       "locked": {
-        "lastModified": 1797226308,
-        "narHash": "sha256-47CkmTmZz4y48XY4RCTQylELMxalOEHh9jiK1UDfI70=",
-        "ref": "HEAD",
-        "rev": "5a6667828c196eb777dd1dc55189464b6f08a333",
+        "lastModified": 1797396243,
+        "narHash": "sha256-wnoAUTvN/0h9M6hHdcv4Oq4uuER4YFK7S5kkB5itOgQ=",
+        "ref": "refs/heads/main",
+        "rev": "aa68c188ed117887708f51c7cc051a837e2f955f",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/vercel-labs/skills.git"
       },
       "original": {
-        "rev": "5a6667828c196eb777dd1dc55189464b6f08a333",
+        "rev": "aa68c188ed117887708f51c7cc051a837e2f955f",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/vercel-labs/skills.git"
@@ -861,16 +861,16 @@
     "tstack": {
       "flake": false,
       "locked": {
-        "lastModified": 1796957908,
-        "narHash": "sha256-hQeuN/IfiODEwztirkLDSPbmUAFebtrigd49pSAtgiQ=",
+        "lastModified": 1797225307,
+        "narHash": "sha256-blRWDuVEZqPaUfKtJ8UyccS62Sg5TQK5dg1cA+7g3GA=",
         "ref": "refs/heads/main",
-        "rev": "1b7c50ecfdd85154180fa0282a75a7f635ea451e",
+        "rev": "b4260d887cf22bd26617cdf86847138577d46414",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/t3dotgg/tstack.git"
       },
       "original": {
-        "rev": "1b7c50ecfdd85154180fa0282a75a7f635ea451e",
+        "rev": "b4260d887cf22bd26617cdf86847138577d46414",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/t3dotgg/tstack.git"
@@ -891,13 +891,13 @@
     "vite-plus-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-7QACeIZlydKGdo8OoQ9bWPvIfX32deMoADpisKLvKeA=",
+        "narHash": "sha256-K24NDgBJPKHQsaH9gzrttUckORnL05RhbzustZky/M8=",
         "type": "file",
-        "url": "https://github.com/voidzero-dev/vite-plus/releases/download/v1.10.0/vp-x86_64-unknown-linux-gnu.tar.gz"
+        "url": "https://github.com/voidzero-dev/vite-plus/releases/download/v1.11.0/vp-x86_64-unknown-linux-gnu.tar.gz"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/voidzero-dev/vite-plus/releases/download/v1.10.0/vp-x86_64-unknown-linux-gnu.tar.gz"
+        "url": "https://github.com/voidzero-dev/vite-plus/releases/download/v1.11.0/vp-x86_64-unknown-linux-gnu.tar.gz"
       }
     },
     "zen-browser": {
@@ -910,10 +910,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796912604,
-        "narHash": "sha256-gynJGCs4lnjbCPnFVV9POZAI87OgrDElg3rI4C6H7zg=",
+        "lastModified": 1797404252,
+        "narHash": "sha256-MjWVhhPcmJ4XR01ZtWt2qhhk7b/wcNjwQWZZK71N4Xk=",
         "ref": "main",
-        "rev": "5232fa8576de46590d681a7ade3e4c9140b7b136",
+        "rev": "4e50f8583c504ec76f270d7ad481f6e63ada0b30",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/0xc000022070/zen-browser-flake.git"

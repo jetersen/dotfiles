@@ -81,7 +81,7 @@ fn incomplete_success_cannot_trigger_followup_or_delivery_as_success() -> Result
 
 #[test]
 fn retries_identical_signed_bytes_then_only_retries_timer_cleanup() -> Result<()> {
-  use hmac::{Hmac, Mac};
+  use hmac::{Hmac, KeyInit, Mac};
   let (tmp, mut c) = fixture()?;
   let dir = tmp.path();
   let key = "synthetic-key-for-loopback-testing";
@@ -116,8 +116,8 @@ fn retries_identical_signed_bytes_then_only_retries_timer_cleanup() -> Result<()
       let mut mac = Hmac::<Sha256>::new_from_slice(key.as_bytes())?;
       mac.update(&body);
       assert!(headers.contains(&format!(
-        "x-t3-notify-signature: sha256={:x}",
-        mac.finalize().into_bytes()
+        "x-t3-notify-signature: sha256={}",
+        hex::encode(mac.finalize().into_bytes())
       )));
       assert!(!std::str::from_utf8(&body)?.contains("omit-me"));
       if let Some(first) = previous.replace(body.clone()) {

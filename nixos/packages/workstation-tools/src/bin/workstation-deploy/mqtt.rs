@@ -106,6 +106,9 @@ fn requires_each_broker_ack() -> Result<()> {
           .write_all(&[0x40, 4, data[end], data[end + 1], reason, 0])
           .unwrap();
       }
+      if !reject {
+        packet(&mut socket, 0xe0);
+      }
     });
     let outcome = publish(options);
     broker.join().unwrap();

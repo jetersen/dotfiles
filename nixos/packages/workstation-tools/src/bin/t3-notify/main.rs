@@ -156,7 +156,7 @@ fn now() -> String {
   Utc::now().to_rfc3339()
 }
 fn digest(value: &Value) -> String {
-  format!("{:x}", Sha256::digest(value.to_string()))
+  hex::encode(Sha256::digest(value.to_string()))
 }
 
 fn atomic(path: &Path, value: &Value) -> Result<()> {
