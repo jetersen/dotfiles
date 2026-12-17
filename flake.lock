@@ -15,7 +15,7 @@
     "antigravity-cli-manifest": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-aSio/gwwu4iGLPG7QKNB8ueQrgmFhISJYskM1kByX9w=",
+        "narHash": "sha256-iiQHQyuE+4LtF5DbRViCk3p11WMF8ag/5SesJzcJw5g=",
         "type": "file",
         "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
       },
