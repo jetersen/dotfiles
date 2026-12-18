@@ -104,7 +104,7 @@
       flake = false;
     };
     pstack = {
-      url = "git+https://github.com/cursor/plugins.git?rev=21fd23b108e61ccfbc99f48a07a3168dbec8e052&shallow=1";
+      url = "git+https://github.com/cursor/plugins.git?rev=8519d086ddfcc39141ee186d63fb30f27e30f4fb&shallow=1";
       flake = false;
     };
     tstack = {
