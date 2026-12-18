@@ -70,8 +70,11 @@
 
   security.polkit.enable = true;
   security.pam.services = {
-    greetd = {
-      # The login password also unlocks the user's login keyring.
+    # greetd substacks `login` (nixpkgs sets useDefaultRules = false on greetd), so
+    # greetd's own PAM options are ignored. A sufficient pam_fprintd ahead of
+    # pam_unix would end auth before pam_gnome_keyring sees the password, leaving
+    # the login keyring locked; require the password here.
+    login = {
       fprintAuth = false;
       enableGnomeKeyring = true;
     };
