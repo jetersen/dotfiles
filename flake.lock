@@ -502,6 +502,18 @@
         "url": "https://github.com/nix-community/lanzaboote.git"
       }
     },
+    "music-assistant-desktop": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-U/+cUIKuBue8jQi71xhWnxApvniFKcBLgj+GFLlAoUg=",
+        "type": "file",
+        "url": "https://github.com/music-assistant/desktop-app/releases/download/0.8.3/Music.Assistant_0.8.3_amd64.deb"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://github.com/music-assistant/desktop-app/releases/download/0.8.3/Music.Assistant_0.8.3_amd64.deb"
+      }
+    },
     "nix-index-database": {
       "inputs": {
         "nixpkgs": [
@@ -794,6 +806,7 @@
         "kennembed-source": "kennembed-source",
         "lambda-tools-source": "lambda-tools-source",
         "lanzaboote": "lanzaboote",
+        "music-assistant-desktop": "music-assistant-desktop",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",

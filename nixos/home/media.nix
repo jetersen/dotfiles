@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  dotfilesPackages,
   ...
 }:
 let
@@ -73,7 +74,7 @@ in
   '';
 
   home.packages = [
-    (pkgs.callPackage ../packages/music-assistant-desktop.nix { })
+    dotfilesPackages.music-assistant-desktop
     pkgs.pear-desktop
     (pkgs.writeShellApplication {
       name = "focus-music-assistant";
@@ -81,7 +82,7 @@ in
         pkgs.niri
         pkgs.jq
         pkgs.systemd
-        (pkgs.callPackage ../packages/music-assistant-desktop.nix { })
+        dotfilesPackages.music-assistant-desktop
       ];
       text = ''
         exec ${pkgs.bash}/bin/bash ${../assets/scripts/focus-music-assistant.sh} "$@"

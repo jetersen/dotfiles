@@ -46,6 +46,18 @@
         "/^flake\\.nix$/"
       ],
       "matchStrings": [
+        "file\\+https://github\\.com/(?<depName>music-assistant/desktop-app)/releases/download/(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/Music\\.Assistant_[0-9.]+_amd64\\.deb"
+      ],
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver",
+      "autoReplaceStringTemplate": "file+https://github.com/{{{depName}}}/releases/download/{{{newValue}}}/Music.Assistant_{{{newValue}}}_amd64.deb"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^flake\\.nix$/"
+      ],
+      "matchStrings": [
         "file\\+https://github\\.com/(?<depName>dmno-dev/varlock)/releases/download/(?<currentValue>varlock@[0-9]+\\.[0-9]+\\.[0-9]+)/varlock-linux-x64\\.tar\\.gz"
       ],
       "datasourceTemplate": "github-releases",

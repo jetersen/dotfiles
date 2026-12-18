@@ -13,6 +13,10 @@
       url = "git+https://github.com/microsoft/aspire.git?ref=main&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    music-assistant-desktop = {
+      url = "file+https://github.com/music-assistant/desktop-app/releases/download/0.8.3/Music.Assistant_0.8.3_amd64.deb";
+      flake = false;
+    };
     codex-cli = {
       url = "file+https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-x86_64-unknown-linux-musl.tar.gz";
       flake = false;
@@ -294,9 +298,14 @@
       packages.x86_64-linux.tstack = pkgs.callPackage ./nixos/packages/tstack.nix {
         src = inputs.tstack;
       };
-      packages.x86_64-linux.music-assistant-frontend =
-        pkgs.callPackage ./nixos/packages/music-assistant-frontend.nix
-          { };
+      packages.x86_64-linux.music-assistant-desktop =
+        pkgs.callPackage ./nixos/packages/music-assistant-desktop.nix
+          {
+            src = inputs.music-assistant-desktop;
+            version = builtins.head (
+              builtins.match ".*/download/([^/]+)/[^/]+[.]deb" locked.nodes.music-assistant-desktop.locked.url
+            );
+          };
       packages.x86_64-linux.pc2mqtt = pkgs.callPackage ./nixos/packages/pc2mqtt.nix {
         craneLib = inputs.crane.mkLib pkgs;
       };

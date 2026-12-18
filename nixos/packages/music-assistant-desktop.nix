@@ -1,7 +1,8 @@
 {
   lib,
   stdenvNoCC,
-  fetchurl,
+  src,
+  version,
   dpkg,
   autoPatchelfHook,
   wrapGAppsHook3,
@@ -14,13 +15,9 @@
   libappindicator-gtk3,
   gst_all_1,
 }:
-stdenvNoCC.mkDerivation (finalAttrs: {
+stdenvNoCC.mkDerivation {
   pname = "music-assistant-desktop";
-  version = "0.7.1";
-  src = fetchurl {
-    url = "https://github.com/music-assistant/desktop-app/releases/download/${finalAttrs.version}/Music.Assistant_${finalAttrs.version}_amd64.deb";
-    hash = "sha256-r6OIQ/2HgYzADOyFQ6i3vGYqYQZpKGlplviAaqRIS0Y=";
-  };
+  inherit src version;
   nativeBuildInputs = [
     dpkg
     autoPatchelfHook
@@ -56,4 +53,4 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     mainProgram = "music-assistant-companion";
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
-})
+}
