@@ -54,6 +54,31 @@ let
       if ! cmp -s "$temporary" "$settings"; then mv "$temporary" "$settings"; fi
     '';
   };
+  # Claude Code rewrites settings.json, so merge the managed keys into it.
+  claudeSettings.attribution = {
+    commit = "";
+    pr = "";
+  };
+  configureClaudeSettings = pkgs.writeShellApplication {
+    name = "configure-claude-settings";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.jq
+    ];
+    text = ''
+      umask 077
+      directory="$HOME/.claude"
+      mkdir -p "$directory"
+      settings="$directory/settings.json"
+      input=/dev/stdin
+      if [[ -s "$settings" ]]; then input="$settings"; fi
+      temporary=$(mktemp "$directory/.settings.XXXXXX")
+      trap 'rm -f "$temporary"' EXIT
+      jq --argjson managed ${lib.escapeShellArg (builtins.toJSON claudeSettings)} \
+        '. * $managed' "$input" <<< '{}' > "$temporary"
+      if ! cmp -s "$temporary" "$settings"; then mv "$temporary" "$settings"; fi
+    '';
+  };
 in
 {
   home.packages = [
@@ -65,6 +90,9 @@ in
 
   home.activation.configureAiMcp = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run ${lib.getExe configureAiMcp}
+  '';
+  home.activation.configureClaudeSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${lib.getExe configureClaudeSettings}
   '';
   home.activation.configureT3Typography = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run ${lib.getExe configureT3Typography}
