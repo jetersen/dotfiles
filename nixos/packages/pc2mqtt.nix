@@ -5,7 +5,7 @@
   source ? null,
 }:
 let
-  revision = "dc5e7b02d1e92182a6d12a168c819582f6932275";
+  revision = "7f37c825aa6e7b6713d5b3c8bfa7fc7f0fe28634";
   shortRevision = builtins.substring 0 7 revision;
   # Keep the revision pinned; source can be overridden for isolated local builds.
   upstreamSource =
@@ -17,7 +17,7 @@ let
         owner = "jetersen";
         repo = "pc2mqtt";
         rev = revision;
-        hash = "sha256-2X1g+sR8bBbr7C/PU880rpan9Fsnjg+kqir+fhRZ1fI=";
+        hash = "sha256-V5idrYaczqlfVDYR2JcjtvVCYq7aK849GzEV7VwDNhE=";
       };
   src = lib.cleanSourceWith {
     src = upstreamSource;

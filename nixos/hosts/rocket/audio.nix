@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -33,14 +34,55 @@ let
         ${lib.getExe audioControl} "$@"
     '';
   };
+  musicLaunch = pkgs.writeShellApplication {
+    name = "pc2mqtt-music-launch";
+    text = ''
+      exec ${pkgs.systemd}/bin/systemctl --no-block start pc2mqtt-music-launch.service
+    '';
+  };
+  startMusic = pkgs.writeShellApplication {
+    name = "start-music-assistant-session";
+    runtimeInputs = [ pkgs.systemd pkgs.gnugrep ];
+    text = ''
+      systemctl --user is-active --quiet graphical-session.target || exit 0
+      if busctl --user --no-pager --no-legend list | grep '^org[.]mpris[.]MediaPlayer2[.]io_music_assistant_companion[.]instance' >/dev/null; then
+        exit 0
+      fi
+      exec systemctl --user start music-assistant-on-demand.service
+    '';
+  };
+  musicAssistant = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.music-assistant-desktop;
+
 in
 {
   systemd.services.pc2mqtt = {
     environment.PC2MQTT_AUDIO_COMMAND = lib.getExe audioAdapter;
+    environment.PC2MQTT_MUSIC_LAUNCH_COMMAND = lib.getExe musicLaunch;
     serviceConfig = {
       # Hide homes and runtime directories while exposing only the audio socket.
       ProtectHome = lib.mkForce "tmpfs";
       BindReadOnlyPaths = [ "-/run/user/${toString user.uid}/pipewire-0" ];
+    };
+  };
+  systemd.services.pc2mqtt-music-launch = {
+    environment.XDG_RUNTIME_DIR = "/run/user/${toString user.uid}";
+    serviceConfig = {
+      Type = "oneshot";
+      User = user.name;
+      ExecStart = lib.getExe startMusic;
+      TimeoutStartSec = "5s";
+    };
+  };
+  home-manager.users.joseph.systemd.user.services.music-assistant-on-demand = {
+    Unit = {
+      Description = "Music Assistant desktop player";
+      Requisite = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "exec";
+      ExecStart = lib.getExe musicAssistant;
     };
   };
   # A socket bind pins its inode; refresh it after login or a PipeWire restart.
