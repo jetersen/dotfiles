@@ -34,6 +34,18 @@
         "/^flake\\.nix$/"
       ],
       "matchStrings": [
+        "file\\+https://github\\.com/(?<depName>openai/codex)/releases/download/rust-v(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/[^\"\\s]+"
+      ],
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver",
+      "extractVersionTemplate": "^rust-v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^flake\\.nix$/"
+      ],
+      "matchStrings": [
         "file\\+https://github\\.com/(?<depName>dmno-dev/varlock)/releases/download/(?<currentValue>varlock@[0-9]+\\.[0-9]+\\.[0-9]+)/varlock-linux-x64\\.tar\\.gz"
       ],
       "datasourceTemplate": "github-releases",

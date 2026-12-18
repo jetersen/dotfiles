@@ -13,6 +13,10 @@
       url = "git+https://github.com/microsoft/aspire.git?ref=main&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    codex-cli = {
+      url = "file+https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-x86_64-unknown-linux-musl.tar.gz";
+      flake = false;
+    };
     aspire-cli-source = {
       url = "file+https://github.com/microsoft/aspire/releases/download/v13.6.2/aspire-cli-linux-x64-13.6.2.tar.gz";
       flake = false;
@@ -355,13 +359,12 @@
         };
       });
       # Use the complete upstream layout while nixpkgs trails the CLI release.
-      packages.x86_64-linux.codex = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
+      packages.x86_64-linux.codex = pkgs.stdenvNoCC.mkDerivation {
         pname = "codex";
-        version = "0.177.3";
-        src = pkgs.fetchurl {
-          url = "https://github.com/openai/codex/releases/download/rust-v${finalAttrs.version}/codex-package-x86_64-unknown-linux-musl.tar.gz";
-          hash = "sha256-OFrSO6blyD/s09uo4B8Dsao/htGD4IKKDnr4aZ8NuFA=";
-        };
+        version = builtins.head (
+          builtins.match ".*/rust-v([^/]+)/[^/]+[.]tar[.]gz" locked.nodes.codex-cli.locked.url
+        );
+        src = inputs.codex-cli;
         nativeBuildInputs = [ pkgs.installShellFiles ];
         unpackPhase = ''
           tar -xzf "$src"
@@ -381,7 +384,7 @@
         doInstallCheck = true;
         nativeInstallCheckInputs = [ pkgs.versionCheckHook ];
         meta = pkgsMaster.codex.meta;
-      });
+      };
       # Upstream's Nix manifest can lag behind its published CLI release.
       packages.x86_64-linux.aspire-cli = inputs.aspire.packages.x86_64-linux.aspire-cli.overrideAttrs {
         src = inputs.aspire-cli-source;
