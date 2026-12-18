@@ -4,8 +4,10 @@
   Unit,
   Service,
   interval,
+  startAtLogin ? true,
 }:
 let
+  inherit (pkgs) lib;
   serviceUnit = Unit // {
     X-SwitchMethod = "keep-old";
   };
@@ -21,6 +23,8 @@ in
     Service = Service // {
       Environment = (Service.Environment or [ ]) ++ [ marker ];
     };
+  }
+  // lib.optionalAttrs startAtLogin {
     Install.WantedBy = [ "default.target" ];
   };
   services."${name}-idle-update" = {

@@ -6,13 +6,16 @@
 let
   home = configurations.rocket.config.home-manager.users.joseph;
   units = home.systemd.user.services;
-  cli = pkgs.lib.getExe (
-    pkgs.lib.findFirst (p: (p.pname or "") == "codex") (throw "Missing Codex CLI") home.home.packages
-  );
+  cli =
+    pkgs.lib.getExe
+      (pkgs.lib.findFirst (p: (p.pname or "") == "codex") (throw "Missing Codex CLI") home.home.packages)
+      .unwrapped;
   server = builtins.head units.codex.Service.ExecStart;
 in
 assert pkgs.lib.hasPrefix "${cli} app-server " server;
 assert units.codex.Unit.X-SwitchMethod == "keep-old";
+# The codex launcher starts the daemon on first use instead of at login.
+assert !(units.codex ? Install);
 pkgs.runCommand "codex-local-daemon" { nativeBuildInputs = [ pkgs.bubblewrap ]; } ''
   export HOME=$TMPDIR CODEX_HOME=$TMPDIR/.codex TMPDIR=$TMPDIR/tmp
   mkdir -p "$TMPDIR"
