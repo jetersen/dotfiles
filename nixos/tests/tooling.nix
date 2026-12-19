@@ -25,7 +25,7 @@ pkgs.runCommand "tooling-unit-checks"
     cat ${scripts}/remote-desktop.sh ${scripts}/remote-sso.sh > sso
     export merge_filter=${scripts}/remote-sso.jq
     bash ${../../tests/remote-desktop.sh}
-    bash ${../../tests/desktop-tools.sh} ${../home/emoji-expansion-control.sh} ${../packages/emoji-shortcodes.jq} ${../modules/pc2mqtt-audio.sh}
+    bash ${../../tests/desktop-tools.sh} ${../packages/emoji-shortcodes.jq} ${../modules/pc2mqtt-audio.sh}
     substitute ${../hosts/rocket/agent-observability/backup.sh} backup \
       --replace-fail /media/games "$TMPDIR"
     bash ${../../tests/agent-history.sh}

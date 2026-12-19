@@ -1,37 +1,16 @@
 set -euo pipefail
 [[ ${NIX_BUILD_TOP:-} == "$PWD" && $HOME == "$TMPDIR/home" ]] || exit 2
-picker() { bash -euo pipefail "$control" "$@"; }
-control=$1
-audio=$3
+audio=$2
 echo '{"ship_it":"🚢🚀","clap":"👏🎉","flight":"✈"}' > custom
 echo '[{"emoji":"👏","aliases":["clap"]},{"emoji":"✈️","aliases":["airplane"]}]' |
-  jq --slurpfile custom custom -f "$2" |
-  jq -e '.byEmoji["✈"] == ["airplane","flight"] and [.matches[].replace] == ["✈️","👏🎉","✈","🚢🚀"]'
+  jq --slurpfile custom custom -f "$1" |
+  jq -e '.byEmoji["✈"] == ["airplane","flight"] and ([.customEntries[].emoji] | sort) == (["👏🎉","✈","🚢🚀"] | sort)'
 for invalid in '{":bad:":"🙂"}' '{"bad":" "}'; do
   echo "$invalid" >custom
-  if echo '[]' | jq --slurpfile custom custom -f "$2"; then exit 1; fi
+  if echo '[]' | jq --slurpfile custom custom -f "$1"; then exit 1; fi
 done
 
 mock() { { echo "#!$BASH"; echo 'set -eu'; cat; } > "bin/$1"; chmod +x "bin/$1"; }
-mock systemctl <<'SH'
-[[ $* == '--user is-active --quiet espanso.service' ]]
-SH
-mock espanso <<'SH'
-echo "$*" >>events
-[[ -z ${FAIL:-} ]]
-SH
-picker pause
-picker pause
-config=$XDG_RUNTIME_DIR/espanso-niri/config
-mkdir -p "$config"
-echo '{"enable":false,"keyboard_layout":{"layout":"dk"}}' > "$config/default.yml"
-if FAIL=yes picker resume; then exit 1; fi
-test -e "$XDG_RUNTIME_DIR/espanso-picker/resume"
-picker resume
-test ! -e "$XDG_RUNTIME_DIR/espanso-picker/resume"
-jq -e '.enable and .keyboard_layout.layout == "dk"' "$config/default.yml"
-printf 'cmd disable\ncmd enable\ncmd enable\n' | cmp - events
-
 mock wpctl <<'SH'
 echo "$*" >>calls
 case $1 in

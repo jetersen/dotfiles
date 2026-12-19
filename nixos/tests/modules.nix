@@ -95,10 +95,6 @@ let
         lib.getExe c.programs.dux-files.package
       )) home.xdg.dataFile."dbus-1/services/org.freedesktop.FileManager1.service".text
       && c.xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" == "dfiles"
-    )
-    ++ checkHost "wait for the keyboard layout before starting Espanso" (
-      elem "espanso-layout.service" c.systemd.user.services.espanso.requires
-      && c.systemd.user.services.espanso-layout.serviceConfig.Type == "notify"
     );
 
   failures =

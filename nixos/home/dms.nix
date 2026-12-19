@@ -10,7 +10,6 @@
 }:
 let
   emojiShortcodes = pkgs.callPackage ../packages/emoji-shortcodes.nix { };
-  expansionControl = pkgs.callPackage ./emoji-expansion-control.nix { };
   emojiPickerSource = pkgs.fetchFromGitHub {
     owner = "hthienloc";
     repo = "dms-plugins";
@@ -36,8 +35,6 @@ let
     ${pkgs.patch}/bin/patch -d "$out" -p1 < ${../patches/dms/emoji-search.patch}
     cp ${emojiShortcodes}/EmojiShortcodes.js "$out/EmojiShortcodes.js"
     cp ${emojiShortcodes}/LICENSE-gemoji "$out/LICENSE-gemoji"
-    substituteInPlace "$out/EmojiPicker.qml" \
-      --replace-fail '@EXPANSION_CONTROL@' '${lib.getExe expansionControl}'
     ${pkgs.nodejs}/bin/node ${../../tests/test_emoji_search.mjs} "$out"
     ${wrapPlugin "EmojiPicker" "EmojiPickerSettings"}
   '';

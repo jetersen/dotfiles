@@ -24,8 +24,5 @@ $custom[0] as $custom
           ($byEmoji[$emoji | gsub("\uFE0F"; "")]) as $names
           | . + [{emoji: $emoji, name: $names[0], keywords: $names, category: "custom"}]
         end)
-    ),
-    shortcodes: $aliases,
-    matches: ($aliases | to_entries | sort_by(.key)
-      | map({trigger: (":" + .key + ":"), replace: .value}))
+    )
   }

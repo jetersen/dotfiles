@@ -3,7 +3,6 @@ mod config;
 mod dictation;
 mod history;
 mod keyring;
-mod layout;
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::Parser;
@@ -34,9 +33,6 @@ enum Action {
     timestamp: i64,
   },
   Unlock,
-  Layout {
-    codes: String,
-  },
   Dictate {
     model: PathBuf,
   },
@@ -86,7 +82,6 @@ fn main() -> Result<()> {
       )]),
     ),
     Action::Unlock => keyring::unlock(),
-    Action::Layout { codes } => layout::watch(&codes),
     Action::Dictate { model } => dictation::run(&model),
     Action::Audit {
       base,

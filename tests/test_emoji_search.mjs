@@ -56,7 +56,4 @@ root.query = ':rocket:';
 assert.equal(search()[0]?.emoji, '🚀', 'shortcodes work in categories too');
 root.selectedCategory = 'smileys-people';
 assert.equal(search()[0]?.emoji, '🚀', 'shortcodes search across categories');
-assert.match(source, /command: \["[^"\n]+", "pause"\]/);
-assert.match(source, /if \(root.pickerRequested && exitCode === 0\) \{\s*pickerModal.open\(\)/);
-assert.match(source, /onDialogClosed: \{[^}]*root.resumeExpansion\(\)/);
 console.log('Emoji search: exact names, prefixes, keywords, direct emoji and empty queries passed.');
