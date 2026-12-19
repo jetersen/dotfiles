@@ -7,7 +7,7 @@
 let
   user = "homelab-ci";
   socket = "/run/ci-podman.sock";
-  image = "forgejo.jetersen.dev/jetersen/homelab/runner-job:1.21.0@sha256:b168c1de3b205b6809b0c5d4e9e10feae24782184cfbef05fb2427ef1ee281c2";
+  image = "forgejo.jetersen.dev/jetersen/homelab/runner-job:1.21.2@sha256:590dfffc790504a1583db7b80ec17b2f21630b33b8cff1b1e53ba3c4ea267a90";
   # Podman expects a digest reference without the Renovate version tag.
   pinned = builtins.concatStringsSep "" (builtins.match "([^:]+):[^@]+(@sha256:.*)" image);
   runnerConfig = (pkgs.formats.yaml { }).generate "homelab-runner.yaml" {
