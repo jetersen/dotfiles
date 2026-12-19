@@ -52,7 +52,7 @@
       flake = false;
     };
     vite-plus-source = {
-      url = "file+https://github.com/voidzero-dev/vite-plus/releases/download/v1.11.0/vp-x86_64-unknown-linux-gnu.tar.gz";
+      url = "file+https://github.com/voidzero-dev/vite-plus/releases/download/v1.11.1/vp-x86_64-unknown-linux-gnu.tar.gz";
       flake = false;
     };
     agentsview-source = {
