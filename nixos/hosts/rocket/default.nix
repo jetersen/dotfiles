@@ -32,7 +32,12 @@
   };
   # This desktop stays on the homelab LAN; use its local service VIPs directly.
   services.tailscale.extraSetFlags = [ "--accept-routes=false" ];
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  nix.settings = {
+    substituters = [ "https://cache.xinux.uz" ];
+    trusted-public-keys = [ "cache.xinux.uz:BXCrtqejFjWzWEB9YuGB7X2MV4ttBur1N8BkwQRdH+0=" ];
+  };
+  boot.kernelPackages =
+    inputs.nix-cachyos-kernel.legacyPackages.${pkgs.stdenv.hostPlatform.system}.linuxPackages-cachyos-latest-lto-zen4;
   boot.loader.systemd-boot = {
     enable = true;
     configurationLimit = 5;
