@@ -45,7 +45,6 @@
   ];
   services.gvfs.enable = true;
   xdg.portal = {
-    extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
     config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce [ "dfiles" ];
     config.niri."org.freedesktop.impl.portal.ScreenCast" = "gnome";
   };
@@ -117,11 +116,7 @@
     ]))
     alacritty
     xwayland-satellite
-    kdePackages.kio-extras
-    kdePackages.gwenview
-    kdePackages.ffmpegthumbs
-    kdePackages.kdegraphics-thumbnailers
-    kdePackages.plasma-integration
+    imv
     (papirus-icon-theme.override { color = "violet"; })
     satty
     udiskie

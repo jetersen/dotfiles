@@ -53,6 +53,7 @@
   };
   xdg.mimeApps = {
     enable = true;
+    associations.added."image/heic" = [ "imv.desktop" ];
     defaultApplications =
       lib.genAttrs [
         "image/png"
@@ -65,7 +66,7 @@
         "image/svg+xml"
         "image/heic"
         "image/heif"
-      ] (_: [ "org.kde.gwenview.desktop" ])
+      ] (_: [ "imv.desktop" ])
       // lib.genAttrs [
         "video/mp4"
         "video/x-matroska"
