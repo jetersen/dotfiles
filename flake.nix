@@ -174,7 +174,7 @@
       flake = false;
     };
     dms = {
-      url = "git+https://github.com/duxlabs-dev/dux-shell.git?ref=refs/tags/v2.2.0&shallow=1";
+      url = "git+https://github.com/duxlabs-dev/dux-shell.git?ref=refs/tags/v2.2.1&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-compat = {
         url = "git+https://github.com/NixOS/flake-compat.git?rev=5edf11c44bc78a0d334f6334cdaf7d60d732daab&shallow=1";
@@ -182,11 +182,11 @@
       };
     };
     dank-greeter = {
-      url = "git+https://github.com/duxlabs-dev/dux-greeter.git?ref=refs/tags/v2.2.0&shallow=1";
+      url = "git+https://github.com/duxlabs-dev/dux-greeter.git?ref=refs/tags/v2.2.1&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dux-files = {
-      url = "git+https://github.com/duxlabs-dev/dux-files.git?ref=refs/tags/v2.2.0&shallow=1";
+      url = "git+https://github.com/duxlabs-dev/dux-files.git?ref=refs/tags/v2.2.1&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     zen-browser = {
