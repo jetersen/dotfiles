@@ -28,11 +28,11 @@
       flake = false;
     };
     t3code-cli = {
-      url = "file+https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-linux-x64.tar.gz";
+      url = "file+https://github.com/pingdotgg/t3code/releases/download/v0.1.17/t3-0.1.17-linux-x64.tar.gz";
       flake = false;
     };
     t3code-desktop = {
-      url = "file+https://github.com/pingdotgg/t3code/releases/download/v0.1.16/T3-Code-x86_64.AppImage";
+      url = "file+https://github.com/pingdotgg/t3code/releases/download/v0.1.17/T3-Code-x86_64.AppImage";
       flake = false;
     };
     freelens-source = {
