@@ -20,7 +20,7 @@
       flake = false;
     };
     codex-cli = {
-      url = "file+https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-x86_64-unknown-linux-musl.tar.gz";
+      url = "file+https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-x86_64-unknown-linux-musl.tar.gz";
       flake = false;
     };
     aspire-cli-source = {
