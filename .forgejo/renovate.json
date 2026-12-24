@@ -124,6 +124,89 @@
   ],
   "packageRules": [
     {
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchFileNames": [
+        "nixos/packages/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "Rust crates",
+      "groupSlug": "rust-crates"
+    },
+    {
+      "matchManagers": [
+        "nix"
+      ],
+      "matchDepNames": [
+        "pstack",
+        "tstack",
+        "skill-finder"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "groupName": "Agent skills",
+      "groupSlug": "agent-skills"
+    },
+    {
+      "matchPackageNames": [
+        "postfinance/topf",
+        "voidzero-dev/vite-plus",
+        "dmno-dev/varlock"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "Developer CLIs",
+      "groupSlug": "developer-clis"
+    },
+    {
+      "matchDatasources": [
+        "nuget"
+      ],
+      "matchFileNames": [
+        "flake.nix"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": ".NET tools",
+      "groupSlug": "dotnet-tools"
+    },
+    {
+      "matchPackageNames": [
+        "dahlbyk/posh-git",
+        "nickcox/cd-extras",
+        "joonro/Get-ChildItemColor"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "PowerShell modules",
+      "groupSlug": "powershell-modules"
+    },
+    {
+      "matchDepNames": [
+        "pulumi-packages",
+        "pulumi-upgrade-provider-source",
+        "pulumi/schema-tools"
+      ],
+      "matchUpdateTypes": [
+        "digest",
+        "minor",
+        "patch"
+      ],
+      "groupName": "Pulumi tooling",
+      "groupSlug": "pulumi-tooling"
+    },
+    {
       "description": "Update the Dux desktop applications together; each release supplies its tested QML dependency",
       "matchPackageNames": [
         "duxlabs-dev/dux-shell",
