@@ -2,27 +2,26 @@
 { pkgs, ... }:
 {
   # The LG can miss the initial DisplayPort hotplug event during boot.
-  systemd.timers.rocket-displayport = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnBootSec = "10s";
-      OnUnitInactiveSec = "15s";
-      AccuracySec = "1s";
-    };
-  };
-
   systemd.services.rocket-displayport = {
     description = "Retry detection of Rocket's LG DisplayPort monitor";
+    wantedBy = [ "multi-user.target" ];
     serviceConfig.Type = "oneshot";
     script = ''
-      for connector in /sys/class/drm/card*-DP-1; do
-        [[ -e "$connector/status" ]] || continue
-        [[ $(< "$connector/status") == disconnected ]] || continue
-        echo detect > "$connector/status"
-        if [[ $(< "$connector/status") == connected ]]; then
-          # Notify the compositor when the manual probe finds the monitor.
-          echo change > "''${connector%-DP-1}/uevent"
-        fi
+      while (( SECONDS < 60 )); do
+        for connector in /sys/class/drm/card*-DP-1; do
+          [[ -e "$connector/status" ]] || continue
+          case $(< "$connector/status") in
+            connected) exit 0 ;;
+            disconnected) echo detect > "$connector/status" ;;
+            *) continue ;;
+          esac
+          if [[ $(< "$connector/status") == connected ]]; then
+            # Notify the compositor when the manual probe finds the monitor.
+            echo change > "''${connector%-DP-1}/uevent"
+            exit 0
+          fi
+        done
+        sleep 1
       done
     '';
   };
