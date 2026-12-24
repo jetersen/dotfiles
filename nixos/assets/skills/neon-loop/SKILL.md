@@ -44,5 +44,9 @@ persistent dispute or exhausted budget gives no approval. Report unresolved
 risks for a decision.
 
 Push only after agreement on the current behavior and when authorized.
-For PR updates, include the round count, verified model and verdict above
-the model credit. Summarize resulting changes and remaining concerns.
+For approved PR updates, add this line above the model credit using the
+actual round count and verified model display name.
+
+`Reviewed with neon-loop: <N> rounds with <model display name>. Verdict: approved.`
+
+Summarize resulting changes and remaining concerns.
