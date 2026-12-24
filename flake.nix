@@ -44,7 +44,7 @@
       flake = false;
     };
     topf-source = {
-      url = "file+https://github.com/postfinance/topf/releases/download/v0.6.2/topf_linux_amd64.tar.gz";
+      url = "file+https://github.com/postfinance/topf/releases/download/v0.7.0/topf_linux_amd64.tar.gz";
       flake = false;
     };
     varlock-source = {
@@ -52,7 +52,7 @@
       flake = false;
     };
     vite-plus-source = {
-      url = "file+https://github.com/voidzero-dev/vite-plus/releases/download/v1.11.1/vp-x86_64-unknown-linux-gnu.tar.gz";
+      url = "file+https://github.com/voidzero-dev/vite-plus/releases/download/v1.12.0/vp-x86_64-unknown-linux-gnu.tar.gz";
       flake = false;
     };
     agentsview-source = {
