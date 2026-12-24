@@ -454,13 +454,13 @@
     "freelens-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-Bii+WvPRygMGoQm+GTJ+/E+Do92y6AD5+putyJe/DOo=",
+        "narHash": "sha256-4ITohyoLw6c/xcpZWuT7Dr+32rEb2KlbsKbxk9aueKs=",
         "type": "file",
-        "url": "https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-linux-amd64.AppImage"
+        "url": "https://github.com/freelensapp/freelens/releases/download/v2.2.0/Freelens-2.2.0-linux-amd64.AppImage"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-linux-amd64.AppImage"
+        "url": "https://github.com/freelensapp/freelens/releases/download/v2.2.0/Freelens-2.2.0-linux-amd64.AppImage"
       }
     },
     "home-manager": {

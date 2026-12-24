@@ -36,7 +36,7 @@
       flake = false;
     };
     freelens-source = {
-      url = "file+https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-linux-amd64.AppImage";
+      url = "file+https://github.com/freelensapp/freelens/releases/download/v2.2.0/Freelens-2.2.0-linux-amd64.AppImage";
       flake = false;
     };
     proton-ge-source = {
