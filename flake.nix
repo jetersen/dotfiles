@@ -102,7 +102,7 @@
       };
     };
     pulumi-packages = {
-      url = "git+https://github.com/unmango/pulumipkgs.git?rev=d4427e0ecfa6c9462c327f28f8e5f17b406d8370&shallow=1";
+      url = "git+https://github.com/unmango/pulumipkgs.git?rev=dbd197806425e216da63a69ce43569e3c92ddeff&shallow=1";
       flake = false;
     };
     dms-storage-monitor = {
