@@ -446,11 +446,13 @@
           inputs.self.packages.x86_64-linux.workstation-tools
           pkgs.attic-client
           pkgsMaster.nixVersions.latest
-        ];
-        # IFD sources must be cached alongside runtime closures for cache-only hosts.
-        passthru.evaluationSources = [
-          inputs.self.packages.x86_64-linux.pc2mqtt.evaluationSource
-          lanzabooteSystemProfiles.evaluationSource
+          # Keep the evaluation inputs rooted with the exact tools that publish them.
+          (pkgs.writeTextDir "share/deployment/evaluation-sources.json" (
+            builtins.toJSON [
+              (toString inputs.self.packages.x86_64-linux.pc2mqtt.evaluationSource)
+              (toString lanzabooteSystemProfiles.evaluationSource)
+            ]
+          ))
         ];
       };
       # Retain compiled dependencies in the runner store without uploading the

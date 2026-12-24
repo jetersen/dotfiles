@@ -310,14 +310,8 @@ fn upload_needed(
 impl Options {
   pub fn publish(&self) -> Result<()> {
     let dir = PathBuf::from(env::var("RUNNER_TEMP")?);
-    let mut roots: Vec<String> = serde_json::from_slice(&output(Command::new("nix").args([
-      "eval",
-      "--json",
-      "--no-update-lock-file",
-      ".#ci-tools.evaluationSources",
-      "--apply",
-      "map toString",
-    ]))?)?;
+    let mut roots: Vec<String> =
+      serde_json::from_slice(&fs::read(dir.join("evaluation-sources.json"))?)?;
     ensure!(!roots.is_empty(), "Missing evaluation sources");
     for name in SYSTEMS {
       roots.push(fs::read_to_string(dir.join(name))?.trim().to_owned());
