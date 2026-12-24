@@ -1,6 +1,6 @@
 ---
 name: neon-loop
-description: Run independent Gemini Neon review rounds when the user requests "neon loop".
+description: Run independent Gemini Neon review rounds when requested or required by the landing workflow.
 ---
 
 # Neon review

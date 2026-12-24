@@ -1,6 +1,6 @@
 ---
 name: sol-loop
-description: Run independent GPT Sol review rounds when requested or required by the landing workflow.
+description: Run independent GPT Sol review rounds when the user requests "sol loop".
 ---
 
 # Sol review

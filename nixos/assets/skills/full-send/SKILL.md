@@ -19,8 +19,9 @@ even where the project normally asks first. Use `temporary-resources` before
 provisioning disposable infrastructure. Production changes, deleting user data
 and unrelated external actions need separate authorization.
 
-Use `sol-loop` when requested or warranted by risk. Preserve the agreed design
-through review. Fix substantiated findings and recheck changed behavior.
+When review is requested or warranted by risk, default to `neon-loop`.
+Use `sol-loop` if the user requests Sol. Preserve the agreed design through
+review. Fix substantiated findings and recheck changed behavior.
 
 For PRs, use `file-pr` and `babysit-pr`. On the latest head, verify checks
 and reviews applicable to the merging account, resolve findings and confirm mergeability
