@@ -1,5 +1,5 @@
 use super::{cache, output, store_name};
-use anyhow::{Context, Result, ensure};
+use anyhow::{Result, ensure};
 use serde::Deserialize;
 use std::{
   collections::BTreeSet,
@@ -11,7 +11,6 @@ use std::{
 };
 
 pub const SYSTEMS: [&str; 2] = ["framework-system", "rocket-system"];
-pub const EXTRAS: &str = "ci-extras";
 
 #[derive(Deserialize)]
 struct Row {
@@ -26,50 +25,51 @@ struct Output {
   out: String,
 }
 
-fn plan(host: &str, extras: &[&str]) -> Result<Vec<Row>> {
+fn plan(host: &str) -> Result<Row> {
+  let start = Instant::now();
+  let (installable, expected) = if host == "checks" {
+    (
+      ".#ci-checks".to_owned(),
+      "-workstation-checks.drv".to_owned(),
+    )
+  } else {
+    (
+      format!(".#nixosConfigurations.{host}.config.system.build.toplevel"),
+      format!("-nixos-system-{host}-"),
+    )
+  };
   let cache = env::var_os("XDG_CACHE_HOME")
     .map(PathBuf::from)
     .unwrap_or_else(|| std::env::home_dir().unwrap_or_default().join(".cache"));
   let bytes = output(
     Command::new("nix")
       .arg("build")
-      .arg(format!(
-        ".#nixosConfigurations.{host}.config.system.build.toplevel"
-      ))
-      .args(extras)
+      .arg(installable)
       .args(["--no-update-lock-file", "--no-link", "--dry-run", "--json"])
       .env("XDG_CACHE_HOME", cache.join(format!("eval-{host}"))),
   )?;
-  let rows: Vec<Row> = serde_json::from_slice(&bytes)?;
+  let [row]: [Row; 1] = serde_json::from_slice(&bytes)?;
+  let name = store_name(&row.drv)?;
   ensure!(
-    rows.len() == extras.len() + 1 && rows[0].drv.contains(&format!("-nixos-system-{host}-")),
+    name.ends_with(".drv") && name.contains(&expected),
     "Unexpected {host} plan"
   );
-  for row in &rows {
-    ensure!(
-      store_name(&row.drv)?.ends_with(".drv"),
-      "Expected derivation"
-    );
-    store_name(&row.outputs.out)?;
-  }
-  Ok(rows)
+  store_name(&row.outputs.out)?;
+  eprintln!("Planning {host} took {:.2?}", start.elapsed());
+  Ok(row)
 }
 
-fn realize(roots: &Path) -> Result<[Row; 4]> {
+fn realize(roots: &Path) -> Result<[Row; 3]> {
   let start = Instant::now();
-  let (framework, rocket) = std::thread::scope(|s| {
-    let peer = s.spawn(|| plan("rocket", &[]));
-    (
-      plan("framework", &[".#ci-checks", ".#ci-extras"]),
-      peer.join().expect("Rocket planner panicked"),
-    )
-  });
-  let [framework, checks, extras] = framework?
-    .try_into()
-    .ok()
-    .context("Incomplete framework plan")?;
-  let [rocket] = rocket?.try_into().ok().context("Incomplete rocket plan")?;
-  let rows = [framework, rocket, checks, extras];
+  let rows = std::thread::scope(|s| -> Result<_> {
+    let rocket = s.spawn(|| plan("rocket"));
+    let checks = s.spawn(|| plan("checks"));
+    Ok([
+      plan("framework")?,
+      rocket.join().expect("Rocket planner panicked")?,
+      checks.join().expect("Checks planner panicked")?,
+    ])
+  })?;
   let mut expected: BTreeSet<_> = rows
     .iter()
     .map(|row| (&row.drv, &row.outputs.out))
@@ -110,7 +110,7 @@ pub fn build(netrc: Option<&Path>) -> Result<()> {
   let roots =
     PathBuf::from(env::var_os("CI_GCROOTS").unwrap_or_else(|| "/nix/var/nix/gcroots".into()));
   fs::create_dir_all(&roots)?;
-  for name in [SYSTEMS[0], SYSTEMS[1], EXTRAS, cache::EVIDENCE] {
+  for name in [SYSTEMS[0], SYSTEMS[1], cache::EVIDENCE] {
     match fs::remove_file(dir.join(name)) {
       Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
       other => other?,
@@ -124,7 +124,7 @@ pub fn build(netrc: Option<&Path>) -> Result<()> {
     }
     Ok::<_, anyhow::Error>(rows)
   })?;
-  for (row, name) in rows.iter().zip(["framework", "rocket", "checks", "extras"]) {
+  for (row, name) in rows.iter().zip(["framework", "rocket", "checks"]) {
     let temp = roots.join(format!("ci-{name}.tmp"));
     if temp.is_symlink() {
       fs::remove_file(&temp)?;
@@ -132,11 +132,7 @@ pub fn build(netrc: Option<&Path>) -> Result<()> {
     symlink(&row.outputs.out, &temp)?;
     fs::rename(temp, roots.join(format!("ci-{name}")))?;
   }
-  for (name, row) in [
-    (SYSTEMS[0], &rows[0]),
-    (SYSTEMS[1], &rows[1]),
-    (EXTRAS, &rows[3]),
-  ] {
+  for (name, row) in [(SYSTEMS[0], &rows[0]), (SYSTEMS[1], &rows[1])] {
     fs::write(dir.join(name), format!("{}\n", row.outputs.out))?;
   }
   Ok(())

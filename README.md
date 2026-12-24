@@ -59,7 +59,9 @@ and builds the Nix checks for the exact commit. Documentation-only pushes
 skip the local Nix step. Run `nix build --no-link --no-update-lock-file .#preflight`
 to check the current tree before committing.
 
-Forgejo builds both systems, the checks and development tools. While building,
+Forgejo plans each system and the checks in parallel, then builds them together.
+After notifying the hosts, it warms development caches for dependency changes.
+While building the systems,
 it probes the previous systems’ cache paths. Only fresh results from the same
 run with matching references count toward the new closure. CI verifies the
 remaining binaries before notifying the hosts if the commit still heads `main`.

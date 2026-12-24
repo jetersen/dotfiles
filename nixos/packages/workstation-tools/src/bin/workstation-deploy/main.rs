@@ -28,6 +28,7 @@ enum Action {
   },
   Upgrade(upgrade::Options),
   Publish(cache::Options),
+  Extras(cache::Options),
   Refresh(cache::Options),
   Verify {
     #[arg(long)]
@@ -76,6 +77,7 @@ fn main() -> Result<()> {
     Action::Notify => mqtt::notify(),
     Action::Prune { nix_env, dry_run } => generations::prune(nix_env, dry_run),
     Action::Upgrade(options) => options.run(),
+    Action::Extras(options) => options.extras(),
     Action::Publish(options) => options.publish(),
     Action::Refresh(options) => options.refresh(),
     Action::Verify { netrc, paths } => cache::verify(&netrc, paths),

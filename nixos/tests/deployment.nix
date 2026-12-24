@@ -10,9 +10,12 @@ let
         sleep 0.1
         touch rocket-done
         echo "$hash-nixos-system-rocket-fixture"
+      elif [[ $1 == .#ci-checks ]]; then
+        [[ $MODE != planner-failure ]]
+        echo "$hash-workstation-checks"
       else
-        [[ $MODE != planner-failure && $2 == .#ci-checks && $3 == .#ci-extras ]]
-        printf '%s\n' "$hash-nixos-system-framework-fixture" "$hash-checks" "$hash-extras"
+        [[ $1 == *framework* && $2 == --no-update-lock-file ]]
+        echo "$hash-nixos-system-framework-fixture"
       fi | jq -Rs 'split("\n")[:-1] | map({drvPath: (. + ".drv"),outputs:
         (if env.MODE == "missing-output" then {} else {out: .} end)})'
     else
@@ -45,7 +48,7 @@ pkgs.runCommand "deployment-graph"
       test "$(readlink "roots/ci-$host")" = "$expected"
     done
     test -L roots/ci-checks
-    grep -q -- '-extras$' ci-extras
+    test ! -e ci-extras
     for MODE in missing-output planner-failure wrong-output duplicate; do
       rm -f realized rocket-done
       touch rocket-system cache-probes.json

@@ -64,7 +64,7 @@ jobs:
           "$tools/bin/nix" --version
           printf 'PATH=%s/bin:%s\n' "$tools" "$PATH" >> "$GITHUB_ENV"
           printf 'NIX_CONFIG<<NIX_CONFIG_END\n%s\nNIX_CONFIG_END\n' "$NIX_CONFIG" >> "$GITHUB_ENV"
-      - name: Build systems, checks and development tools in one graph
+      - name: Plan both systems and checks concurrently, then build one graph
         shell: bash
         run: |
           set -euo pipefail
@@ -103,6 +103,23 @@ jobs:
         env:
           MQTT_NOTIFY_PASSWORD: ${{ secrets.NIXOS_DEPLOY_MQTT_PASSWORD }}
         run: workstation-deploy notify
+      - name: Warm development caches after deployment notification
+        if: steps.current.outputs.notify == 'true'
+        shell: bash
+        env:
+          BEFORE: ${{ forgejo.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ $BEFORE =~ ^[0-9a-f]{40}$ ]] &&
+             git fetch --quiet --depth=1 origin "$BEFORE" &&
+             git diff --quiet "$BEFORE" HEAD -- flake.nix flake.lock nixos/dev-shells.nix nixos/packages/pc2mqtt.nix nixos/packages/proton* nixos/packages/pulumi* nixos/packages/dotnet*; then
+            exit 0
+          fi
+          roots=${CI_GCROOTS:-/nix/var/nix/gcroots}
+          time nix build .#ci-extras --no-update-lock-file --out-link "$roots/ci-extras"
+          ln -s "$roots/ci-extras" "$RUNNER_TEMP/ci-extras"
+          export HOME="$RUNNER_TEMP"
+          time timeout 1800 workstation-deploy extras --netrc "$RUNNER_TEMP/nix-netrc" --max-mib 512
       - name: Report job resource use
         if: always()
         shell: bash

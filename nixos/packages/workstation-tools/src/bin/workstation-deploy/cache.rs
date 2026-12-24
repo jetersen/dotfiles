@@ -1,8 +1,4 @@
-use super::{
-  generations,
-  graph::{EXTRAS, SYSTEMS},
-  output, store_name,
-};
+use super::{generations, graph::SYSTEMS, output, store_name};
 use anyhow::{Context, Result, ensure};
 use rayon::prelude::*;
 use reqwest::{Method, StatusCode, Url, blocking::Client};
@@ -16,7 +12,7 @@ use std::{
   time::Duration,
 };
 
-const PRIVATE: &str = "https://nix-cache.jetersen.dev/workstations/";
+pub const PRIVATE: &str = "https://nix-cache.jetersen.dev/workstations/";
 const PUBLIC: &str = "https://cache.nixos.org/";
 type Paths = BTreeSet<String>;
 type Inventory = BTreeMap<String, Metadata>;
@@ -313,7 +309,6 @@ fn upload_needed(
 
 impl Options {
   pub fn publish(&self) -> Result<()> {
-    let caches = Caches::open(&self.netrc)?;
     let dir = PathBuf::from(env::var("RUNNER_TEMP")?);
     let mut roots: Vec<String> = serde_json::from_slice(&output(Command::new("nix").args([
       "eval",
@@ -329,12 +324,30 @@ impl Options {
     }
     let required = inventory(&roots)?;
     check_closure(&required)?;
-    let extras = fs::read_to_string(dir.join(EXTRAS))?;
-    let mut all = inventory(&[extras.trim().to_owned()])?;
-    all.extend(required.clone());
+    self.upload(&required, &required, &dir)?;
+    for (host, file) in super::HOSTS.iter().zip(SYSTEMS) {
+      let target = fs::read_to_string(dir.join(file))?;
+      println!(
+        "deployment-v1 {} {host} {}",
+        env::var("GITHUB_SHA")?,
+        target.trim()
+      );
+    }
+    Ok(())
+  }
+
+  pub fn extras(&self) -> Result<()> {
+    let dir = PathBuf::from(env::var("RUNNER_TEMP")?);
+    let root = fs::canonicalize(dir.join("ci-extras"))?;
+    let all = inventory(&[root.to_string_lossy().into_owned()])?;
+    self.upload(&all, &Inventory::new(), &dir)
+  }
+
+  fn upload(&self, all: &Inventory, required: &Inventory, dir: &Path) -> Result<()> {
+    let caches = Caches::open(&self.netrc)?;
     let limit = u64::from(self.max_mib) << 20;
     let prior = fresh(
-      &dir,
+      dir,
       &env::var("GITHUB_RUN_ID").unwrap_or_default(),
       &env::var("GITHUB_SHA").unwrap_or_default(),
     )?;
@@ -353,7 +366,11 @@ impl Options {
         Ok(upload_needed(info, required.contains_key(path), limit, cached)?.then_some(path))
       })
       .collect::<Result<Vec<_>>>()?;
-    let selected = selected.into_iter().flatten().collect::<Vec<_>>();
+    let mut selected = selected.into_iter().flatten().collect::<Vec<_>>();
+    // Start the biggest archives first to avoid a single large upload at the end.
+    selected.sort_unstable_by_key(|path| std::cmp::Reverse(all[*path].size));
+    let bytes: u64 = selected.iter().map(|path| all[*path].size).sum();
+    println!("Candidate NAR size: {} MiB", bytes >> 20);
     let reused = all.keys().filter(|p| prior.contains_key(*p)).count();
     println!(
       "Checked {} paths in {:.2?}, reused {reused} probes, {} Attic candidates",
@@ -366,6 +383,8 @@ impl Options {
       let mut child = Command::new("attic")
         .args([
           "push",
+          "--jobs",
+          "8",
           "--no-closure",
           "--stdin",
           "--ignore-upstream-cache-filter",
