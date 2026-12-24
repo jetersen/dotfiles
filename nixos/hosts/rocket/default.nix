@@ -33,8 +33,14 @@
   # This desktop stays on the homelab LAN; use its local service VIPs directly.
   services.tailscale.extraSetFlags = [ "--accept-routes=false" ];
   nix.settings = {
-    substituters = [ "https://cache.xinux.uz" ];
-    trusted-public-keys = [ "cache.xinux.uz:BXCrtqejFjWzWEB9YuGB7X2MV4ttBur1N8BkwQRdH+0=" ];
+    substituters = [
+      "https://cache.lantian.pub/lantian"
+      "https://cache.xinux.uz"
+    ];
+    trusted-public-keys = [
+      "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
+      "cache.xinux.uz:BXCrtqejFjWzWEB9YuGB7X2MV4ttBur1N8BkwQRdH+0="
+    ];
   };
   boot.kernelPackages =
     inputs.nix-cachyos-kernel.legacyPackages.${pkgs.stdenv.hostPlatform.system}.linuxPackages-cachyos-latest-lto-zen4;

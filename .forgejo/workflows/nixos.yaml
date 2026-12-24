@@ -55,8 +55,8 @@ jobs:
           min-free = 10737418240
           max-free = 32212254720
           narinfo-cache-negative-ttl = 0
-          substituters = https://cache.nixos.org https://nix-cache.jetersen.dev/workstations
-          extra-trusted-public-keys = workstations:DVP/4iu54FicWbjvEU44a+Y7izu351Ty7+fbvaiNFas=
+          substituters = https://cache.nixos.org https://nix-cache.jetersen.dev/workstations https://cache.lantian.pub/lantian
+          extra-trusted-public-keys = workstations:DVP/4iu54FicWbjvEU44a+Y7izu351Ty7+fbvaiNFas= lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=
           netrc-file = $RUNNER_TEMP/nix-netrc"
           fi
           tools=$(time nix build .#ci-tools --no-update-lock-file --keep-going \
