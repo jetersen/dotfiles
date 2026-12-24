@@ -48,7 +48,8 @@ fn pin(flake: &str, rev: &str) -> Result<Url> {
 impl Options {
   pub fn run(self) -> Result<()> {
     // Limit preparation only. Interrupting switch can leave a partially activated system.
-    let deadline = Instant::now() + Duration::from_secs(900);
+    let start = Instant::now();
+    let deadline = start + Duration::from_secs(900);
     let nix = |args: &[&str]| -> Result<String> {
       let seconds = deadline.saturating_duration_since(Instant::now()).as_secs();
       ensure!(seconds > 0, "Cache readiness deadline exceeded");
@@ -71,25 +72,29 @@ impl Options {
       "--no-write-lock-file",
       &self.flake,
     ])?)?;
-    let flake = pin(
-      &self.flake,
-      metadata["locked"]["rev"]
-        .as_str()
-        .context("Missing locked revision")?,
-    )?;
+    let rev = metadata["locked"]["rev"]
+      .as_str()
+      .context("Missing locked revision")?;
+    let flake = pin(&self.flake, rev)?;
+    let current = Path::new("/run/current-system").canonicalize()?;
+    if super::selection::matches(&current, rev, &self.host) {
+      return self.already_running(Path::new("systemctl"));
+    }
+    let staging = tempfile::tempdir()?;
+    match super::selection::stage(rev, &self.host, &staging.path().join("system"), nix) {
+      Ok(target) => {
+        println!("Verified CI system for {rev} in {:.2?}", start.elapsed());
+        return self.switch(&target);
+      }
+      Err(error) => eprintln!("Using pinned flake evaluation: {error:#}"),
+    }
     let installable = format!(
       "{flake}#nixosConfigurations.{}.config.system.build.toplevel",
       self.host
     );
     let target = nix(&["eval", "--raw", "--no-write-lock-file", &installable])?;
     store_name(&target)?;
-    self.activate(
-      &Path::new("/run/current-system").canonicalize()?,
-      &target,
-      &installable,
-      nix,
-      Path::new("systemctl"),
-    )
+    self.activate(&current, &target, &installable, nix, Path::new("systemctl"))
   }
 
   fn activate(
@@ -101,20 +106,7 @@ impl Options {
     ctl: &Path,
   ) -> Result<()> {
     if current == Path::new(target) {
-      // Home Manager can fail after switch has selected the target.
-      for unit in self.retry_failed_unit {
-        if output(Command::new(ctl).args(["show", &unit, "--property=ActiveState", "--value"]))?
-          .trim_ascii()
-          == b"failed"
-        {
-          ensure!(
-            Command::new(ctl).args(["start", &unit]).status()?.success(),
-            "Failed to recover {unit}"
-          );
-        }
-      }
-      println!("Selected system is already running.");
-      return Ok(());
+      return self.already_running(ctl);
     }
     let staging = tempfile::tempdir()?;
     let root = staging.path().join("system");
@@ -129,6 +121,27 @@ impl Options {
       root.canonicalize()? == Path::new(target),
       "Downloaded system differs from selection"
     );
+    self.switch(target)
+  }
+
+  fn already_running(self, ctl: &Path) -> Result<()> {
+    // Home Manager can fail after switch has selected the target.
+    for unit in self.retry_failed_unit {
+      if output(Command::new(ctl).args(["show", &unit, "--property=ActiveState", "--value"]))?
+        .trim_ascii()
+        == b"failed"
+      {
+        ensure!(
+          Command::new(ctl).args(["start", &unit]).status()?.success(),
+          "Failed to recover {unit}"
+        );
+      }
+    }
+    println!("Selected system is already running.");
+    Ok(())
+  }
+
+  fn switch(self, target: &str) -> Result<()> {
     ensure!(
       Command::new(self.rebuild)
         .args(["switch", "--no-reexec", "--store-path", target])

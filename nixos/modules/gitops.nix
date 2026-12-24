@@ -27,6 +27,11 @@ in
     narinfo-cache-negative-ttl = 0;
   };
 
+  # Bind the deployment identity to the signed system output.
+  system.systemBuilderCommands = ''
+    printf '%s %s\n' ${lib.escapeShellArg (inputs.self.rev or "dirty")} ${lib.escapeShellArg config.networking.hostName} > "$out/deployment-id"
+  '';
+
   system.autoUpgrade = {
     enable = true;
     flake = "git+https://forgejo.jetersen.dev/jetersen/dotfiles.git?ref=main#${config.networking.hostName}";

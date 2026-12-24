@@ -2,6 +2,7 @@ mod cache;
 mod generations;
 mod graph;
 mod mqtt;
+mod selection;
 mod upgrade;
 
 use anyhow::{Context, Result, ensure};

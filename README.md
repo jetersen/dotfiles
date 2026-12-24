@@ -66,9 +66,11 @@ it probes the previous systems’ cache paths. Only fresh results from the same
 run with matching references count toward the new closure. CI verifies the
 remaining binaries before notifying the hosts if the commit still heads `main`.
 
-Each host resolves and pins a revision before upgrading. If it selects a
-different system, Nix downloads the missing paths from the configured binary
-caches and activates the resulting system. A failed download leaves the
+Each host pins the current revision and looks up the published store path in
+that revision’s Forgejo build log. The path is a hint. Before switching, Nix
+verifies the system signature and contents, and the updater checks the host
+and revision embedded in that system. Missing or invalid hints fall back to
+evaluating the pinned flake with local builds disabled. A failed download leaves the
 current system running for a later retry. Upgrades leave rebooting to the
 operator and retain local generations for rollback.
 
