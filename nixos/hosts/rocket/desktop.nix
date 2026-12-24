@@ -1,6 +1,32 @@
 # Import into Rocket's host once its hardware and installation layout are ready.
 { pkgs, ... }:
 {
+  # The LG can miss the initial DisplayPort hotplug event during boot.
+  systemd.timers.rocket-displayport = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "10s";
+      OnUnitInactiveSec = "15s";
+      AccuracySec = "1s";
+    };
+  };
+
+  systemd.services.rocket-displayport = {
+    description = "Retry detection of Rocket's LG DisplayPort monitor";
+    serviceConfig.Type = "oneshot";
+    script = ''
+      for connector in /sys/class/drm/card*-DP-1; do
+        [[ -e "$connector/status" ]] || continue
+        [[ $(< "$connector/status") == disconnected ]] || continue
+        echo detect > "$connector/status"
+        if [[ $(< "$connector/status") == connected ]]; then
+          # Notify the compositor when the manual probe finds the monitor.
+          echo change > "''${connector%-DP-1}/uevent"
+        fi
+      done
+    '';
+  };
+
   services.input-remapper = {
     enable = true;
     # Keep remapping opt-in, matching the current disabled service and empty autoload list.
