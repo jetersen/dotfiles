@@ -116,6 +116,7 @@ in
         // lib.genAttrs dotfilesPackages.tstack.skillNames (name: "${dotfilesPackages.tstack}/${name}")
         // {
           gh-stack = pkgsUnstable.gh-stack.src + "/skills/gh-stack";
+          neon-loop = ../assets/skills/neon-loop;
           t3-completion-notifier = ../assets/skills/t3-completion-notifier;
           temporary-resources = ../assets/skills/temporary-resources;
           work-tailnet = ../assets/skills/work-tailnet;
