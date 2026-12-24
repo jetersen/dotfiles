@@ -8,19 +8,21 @@ use std::{fs, io::Read, path::Path, time::Duration};
 
 const API: &str = "https://forgejo.jetersen.dev/api/v1/repos/jetersen/dotfiles/actions";
 
-fn from_log(log: &str, rev: &str, host: &str) -> Result<String> {
+fn from_log(log: &str, rev: &str, host: &str) -> Result<Option<String>> {
   let prefix = format!("deployment-v1 {rev} {host} ");
   let mut matches = log
     .lines()
     .filter_map(|line| line.split_once(' ')?.1.strip_prefix(&prefix));
-  let path = matches.next().context("No published system")?;
+  let Some(path) = matches.next() else {
+    return Ok(None);
+  };
   ensure!(matches.next().is_none(), "Ambiguous system selection");
   ensure!(
     !path.ends_with(".drv")
       && store_name(path)?[32..].starts_with(&format!("-nixos-system-{host}-")),
     "Wrong system name"
   );
-  Ok(path.to_owned())
+  Ok(Some(path.to_owned()))
 }
 
 fn lookup(rev: &str, host: &str) -> Result<String> {
@@ -53,11 +55,39 @@ fn lookup(rev: &str, host: &str) -> Result<String> {
     .find(|j| j["name"] == "build" && j["run_id"] == id)
     .and_then(|j| j["id"].as_u64())
     .context("Missing deployment job")?;
-  let mut log = String::new();
-  get(&format!("jobs/{job}/logs"))?
-    .take(8 << 20)
-    .read_to_string(&mut log)?;
-  from_log(&log, rev, host)
+  // The runner can publish MQTT before Forgejo flushes the latest log chunk.
+  published_system(
+    rev,
+    host,
+    || {
+      let mut log = String::new();
+      get(&format!("jobs/{job}/logs"))?
+        .take(8 << 20)
+        .read_to_string(&mut log)?;
+      Ok(log)
+    },
+    std::thread::sleep,
+  )
+}
+
+fn published_system(
+  rev: &str,
+  host: &str,
+  mut fetch: impl FnMut() -> Result<String>,
+  mut sleep: impl FnMut(Duration),
+) -> Result<String> {
+  for delay in [0, 250, 500, 1000, 2000] {
+    if delay > 0 {
+      sleep(Duration::from_millis(delay));
+    }
+    if let Some(path) = from_log(&fetch()?, rev, host)? {
+      if delay > 0 {
+        println!("Found published system after retrying Forgejo logs");
+      }
+      return Ok(path);
+    }
+  }
+  anyhow::bail!("No published system after five log reads")
 }
 
 pub fn matches(system: &Path, rev: &str, host: &str) -> bool {
@@ -99,14 +129,48 @@ pub fn stage(
 fn only_exact_unambiguous_systems() -> Result<()> {
   let path = "/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-nixos-system-rocket-26.11";
   let line = format!("time deployment-v1 abc rocket {path}\n");
-  assert_eq!(from_log(&line, "abc", "rocket")?, path);
+  assert_eq!(from_log(&line, "abc", "rocket")?.as_deref(), Some(path));
+  let stale = line.replace("abc", "xyz");
+  let mut logs = [stale.clone(), line.clone()].into_iter();
+  let mut waited = Duration::ZERO;
+  assert_eq!(
+    published_system(
+      "abc",
+      "rocket",
+      || Ok(logs.next().unwrap()),
+      |d| waited += d
+    )?,
+    path
+  );
+  assert_eq!(waited, Duration::from_millis(250));
+  let mut reads = 0;
+  assert!(
+    published_system(
+      "abc",
+      "rocket",
+      || {
+        reads += 1;
+        Ok(stale.clone())
+      },
+      |_| {}
+    )
+    .is_err()
+  );
+  assert_eq!(reads, 5);
   for invalid in [
     line.repeat(2),
-    line.replace("abc", "xyz"),
     line.replace("rocket-", "framework-"),
     line.replace("26.11", "../bad"),
   ] {
-    assert!(from_log(&invalid, "abc", "rocket").is_err());
+    assert!(
+      published_system(
+        "abc",
+        "rocket",
+        || Ok(invalid.clone()),
+        |_| panic!("invalid hint retried")
+      )
+      .is_err()
+    );
   }
   let dir = tempfile::tempdir()?;
   assert!(!matches(dir.path(), "abc", "rocket"));
