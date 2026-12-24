@@ -110,7 +110,7 @@
       flake = false;
     };
     skill-finder = {
-      url = "git+https://github.com/vercel-labs/skills.git?rev=fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75&shallow=1";
+      url = "git+https://github.com/vercel-labs/skills.git?rev=cf40f6eb937e8ec9212250622e95d59b276f6802&shallow=1";
       flake = false;
     };
     pstack = {
