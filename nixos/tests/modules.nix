@@ -72,6 +72,11 @@ let
         lib.toList upgrade.serviceConfig.ExecStopPost
       )
       && mqtt.serviceConfig.LoadCredential == "config.json:${c.sops.secrets.pc2mqtt-config.path}"
+      && lib.hasSuffix "queue-nixos-upgrade" mqtt.environment.PC2MQTT_UPDATE_COMMAND
+      && c.systemd.paths.nixos-upgrade.pathConfig.PathExists == "/var/lib/pc2mqtt/upgrade-pending"
+      && lib.any (lib.hasSuffix "/rm -f /var/lib/pc2mqtt/upgrade-pending") (
+        lib.toList upgrade.serviceConfig.ExecStartPre
+      )
       && mqtt.environment.PC2MQTT_CONFIG == "%d/config.json"
     )
     ++ checkHost "prune only system history and refresh retained binaries after GC and upgrades" (
