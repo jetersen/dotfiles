@@ -3,7 +3,6 @@ use std::{
   fs,
   path::{Path, PathBuf},
   process::Command,
-  time::{Duration, SystemTime},
 };
 
 const PROFILES: &str = "/nix/var/nix/profiles";
@@ -47,17 +46,16 @@ pub fn installed() -> Result<Vec<String>> {
   Ok(roots)
 }
 
-fn expired(dir: &Path, current: &Path, booted: &Path, now: SystemTime) -> Result<Vec<u64>> {
+fn expired(dir: &Path, current: &Path, booted: &Path) -> Result<Vec<u64>> {
   let protected = [
     dir.join("system").canonicalize()?,
     current.canonicalize()?,
     booted.canonicalize()?,
   ];
-  let cutoff = now - Duration::from_secs(7 * 86400);
   let mut expired = Vec::new();
   for (index, (n, link)) in generations(dir)?.into_iter().enumerate() {
     let target = link.canonicalize()?;
-    if index >= 5 && link.symlink_metadata()?.modified()? < cutoff && !protected.contains(&target) {
+    if index >= 5 && !protected.contains(&target) {
       expired.push(n);
     }
   }
@@ -66,12 +64,7 @@ fn expired(dir: &Path, current: &Path, booted: &Path, now: SystemTime) -> Result
 
 pub fn prune(nix_env: Option<PathBuf>, dry_run: bool) -> Result<()> {
   let dir = Path::new(PROFILES);
-  let ids = expired(
-    dir,
-    Path::new(CURRENT),
-    Path::new(BOOTED),
-    SystemTime::now(),
-  )?;
+  let ids = expired(dir, Path::new(CURRENT), Path::new(BOOTED))?;
   println!("Expired system generations: {ids:?}");
   apply(dir, nix_env, dry_run, &ids)
 }
@@ -91,7 +84,7 @@ fn apply(dir: &Path, nix_env: Option<PathBuf>, dry_run: bool, ids: &[u64]) -> Re
 }
 
 #[test]
-fn protects_recent_selected_rolled_back_and_booted() -> Result<()> {
+fn keeps_newest_five_and_protects_selected_running_and_booted() -> Result<()> {
   use std::os::unix::fs::symlink;
   let temp = tempfile::tempdir()?;
   let dir = temp.path();
@@ -105,17 +98,14 @@ fn protects_recent_selected_rolled_back_and_booted() -> Result<()> {
   symlink("2", &current)?;
   symlink("3", &booted)?;
   symlink("missing", dir.join("home-manager-1-link"))?;
-  let now = SystemTime::now();
-  assert!(expired(dir, &current, &booted, now)?.is_empty());
-  let later = now + Duration::from_secs(8 * 86400);
-  let ids = expired(dir, &current, &booted, later)?;
+  let ids = expired(dir, &current, &booted)?;
   assert_eq!(ids, [7, 6, 5, 4]);
   apply(dir, Some(dir.join("missing-nix-env")), true, &ids)?;
   assert!(apply(dir, None, false, &ids).is_err());
   fs::remove_dir(dir.join("6"))?;
-  assert!(expired(dir, &current, &booted, later).is_err());
+  assert!(expired(dir, &current, &booted).is_err());
   fs::create_dir(dir.join("6"))?;
   fs::remove_file(&booted)?;
-  assert!(expired(dir, &current, &booted, later).is_err());
+  assert!(expired(dir, &current, &booted).is_err());
   Ok(())
 }

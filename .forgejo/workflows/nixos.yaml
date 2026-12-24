@@ -124,6 +124,15 @@ jobs:
           ln -s "$roots/ci-extras" "$RUNNER_TEMP/ci-extras"
           export HOME="$RUNNER_TEMP"
           time timeout 1800 workstation-deploy extras --netrc "$RUNNER_TEMP/nix-netrc" --max-mib 512
+      - name: Collect unused paths in the standalone CI store
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Rocket shares its store with the host and runs its own scheduled GC.
+          if [[ "${NIX_REMOTE:-}" != daemon ]]; then
+            nix-store --gc
+          fi
       - name: Report job resource use
         if: always()
         shell: bash
