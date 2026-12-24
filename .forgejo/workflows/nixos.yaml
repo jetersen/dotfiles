@@ -53,8 +53,8 @@ jobs:
             export NIX_CONFIG="$NIX_CONFIG
           sandbox = true
           sandbox-fallback = false
-          min-free = 10737418240
-          max-free = 32212254720
+          min-free = 42949672960
+          max-free = 64424509440
           narinfo-cache-negative-ttl = 0
           substituters = https://cache.nixos.org https://nix-cache.jetersen.dev/workstations https://cache.lantian.pub/lantian
           extra-trusted-public-keys = workstations:DVP/4iu54FicWbjvEU44a+Y7izu351Ty7+fbvaiNFas= lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=
