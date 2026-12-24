@@ -21,8 +21,6 @@ jobs:
       TIMEFORMAT: "CI timing: wall=%3Rs user=%3Us sys=%3Ss"
       NIX_CONFIG: |
         experimental-features = nix-command flakes
-        max-jobs = 2
-        cores = 4
     steps:
       - name: Check out the exact revision
         shell: bash
@@ -51,6 +49,8 @@ jobs:
             export XDG_CACHE_HOME=/nix/var/nix/ci-cache
             echo "XDG_CACHE_HOME=$XDG_CACHE_HOME" >> "$GITHUB_ENV"
             export NIX_CONFIG="$NIX_CONFIG
+          max-jobs = 1
+          cores = 2
           sandbox = true
           sandbox-fallback = false
           min-free = 42949672960
@@ -59,6 +59,10 @@ jobs:
           substituters = https://cache.nixos.org https://nix-cache.jetersen.dev/workstations https://cache.lantian.pub/lantian
           extra-trusted-public-keys = workstations:DVP/4iu54FicWbjvEU44a+Y7izu351Ty7+fbvaiNFas= lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=
           netrc-file = $RUNNER_TEMP/nix-netrc"
+          else
+            export NIX_CONFIG="$NIX_CONFIG
+          max-jobs = 2
+          cores = 4"
           fi
           tools=$(time nix build .#ci-tools --no-update-lock-file --keep-going \
             --out-link "${CI_GCROOTS:-/nix/var/nix/gcroots}/ci-tools" --print-out-paths)

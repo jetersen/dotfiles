@@ -27,7 +27,7 @@ let
         (if env.MODE == "missing-output" then {} else {out: .} end)})'
     else
       touch realized
-      [[ $* == *"--max-jobs 2 --cores 4"* ]]
+      [[ $* != *--max-jobs* && $* != *--cores* ]]
       for item in "$@"; do
         [[ $item != --* ]] || break
         echo "$item"

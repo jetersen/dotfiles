@@ -81,15 +81,8 @@ fn realize(roots: &Path) -> Result<[Row; 3]> {
     Command::new("nix")
       .arg("build")
       .args(rows.iter().map(|row| format!("{}^out", row.drv)))
-      .args([
-        "--no-update-lock-file",
-        "--keep-going",
-        "--max-jobs",
-        "2",
-        "--cores",
-        "4",
-        "--out-link",
-      ])
+      // Inherit the runner's NIX_CONFIG for both bootstrap and graph builds.
+      .args(["--no-update-lock-file", "--keep-going", "--out-link"])
       .arg(roots.join("ci-build-graph"))
       .arg("--json"),
   )?;
