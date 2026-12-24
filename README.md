@@ -60,18 +60,18 @@ skip the local Nix step. Run `nix build --no-link --no-update-lock-file .#prefli
 to check the current tree before committing.
 
 Forgejo plans each system and the checks in parallel, then builds them together.
-After notifying the hosts, it warms development caches for dependency changes.
-While building the systems,
-it probes the previous systems’ cache paths. Only fresh results from the same
+During the build it probes the previous systems’ cache paths. Only fresh results from the same
 run with matching references count toward the new closure. CI verifies the
 remaining binaries before notifying the hosts if the commit still heads `main`.
+After notification, changes to development inputs trigger a separate cache
+warm-up for development shells, Proton and compiled pc2mqtt dependencies.
 
 Each host pins the current revision and looks up the published store path in
 that revision’s Forgejo build log. The path is a hint. Before switching, Nix
 verifies the system signature and contents, and the updater checks the host
 and revision embedded in that system. Missing or invalid hints fall back to
-evaluating the pinned flake with local builds disabled. A failed download leaves the
-current system running for a later retry. Upgrades leave rebooting to the
+evaluating the pinned flake with local builds disabled. A failed download
+leaves the current system running for a later retry. Upgrades leave rebooting to the
 operator and retain local generations for rollback.
 
 To check for an update manually, run `sudo systemctl start nixos-upgrade.service`.

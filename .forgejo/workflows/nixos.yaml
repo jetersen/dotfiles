@@ -115,6 +115,7 @@ jobs:
              git fetch --quiet --depth=1 origin "$BEFORE" &&
              git diff --quiet "$BEFORE" HEAD -- flake.nix flake.lock nixos/dev-shells.nix \
                nixos/packages/pc2mqtt.nix 'nixos/packages/proton*' 'nixos/packages/pulumi*' 'nixos/packages/dotnet*'; then
+            echo "Development inputs unchanged. Skipping cache warm-up."
             exit 0
           fi
           roots=${CI_GCROOTS:-/nix/var/nix/gcroots}

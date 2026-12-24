@@ -6,8 +6,15 @@ let
     shift
     hash=/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
     if [[ $* == *--dry-run* ]]; then
+      # Each planner must start before any of the three can finish.
+      case "$1" in
+        *rocket*) touch started-rocket ;;
+        *framework*) touch started-framework ;;
+        .#ci-checks) touch started-checks ;;
+        *) exit 1 ;;
+      esac
+      timeout 10 bash -c 'until [[ -f started-rocket && -f started-framework && -f started-checks ]]; do sleep 0.01; done'
       if [[ $1 == *rocket* ]]; then
-        sleep 0.1
         touch rocket-done
         echo "$hash-nixos-system-rocket-fixture"
       elif [[ $1 == .#ci-checks ]]; then
@@ -49,8 +56,9 @@ pkgs.runCommand "deployment-graph"
     done
     test -L roots/ci-checks
     test ! -e ci-extras
+    test ! -L roots/ci-extras
     for MODE in missing-output planner-failure wrong-output duplicate; do
-      rm -f realized rocket-done
+      rm -f realized rocket-done started-*
       touch rocket-system cache-probes.json
       if workstation-deploy graph; then exit 1; fi
       test -f rocket-done
