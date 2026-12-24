@@ -5,9 +5,10 @@ on:
   pull_request:
   workflow_dispatch:
 concurrency:
-  # Serialize full Nix runs across both pools, including pull requests and main.
-  group: nixos-build
-  cancel-in-progress: false
+  # Each pool runs one job per store. Supersede only revisions of the same PR.
+  # Pushes and manual deployments share a separate, serialized queue.
+  group: nixos-${{ forgejo.event.pull_request.number || 'deploy' }}
+  cancel-in-progress: ${{ forgejo.event_name == 'pull_request' && forgejo.event.pull_request.number != null }}
 jobs:
   build:
     if: forgejo.event_name != 'pull_request' || forgejo.event.pull_request.head.repo.full_name == forgejo.repository
