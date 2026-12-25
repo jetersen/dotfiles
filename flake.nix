@@ -142,7 +142,7 @@
       flake = false;
     };
     dotnet-stack-source = {
-      url = "file+https://api.nuget.org/v3-flatcontainer/dotnet-stack/10.0.750501/dotnet-stack.10.0.750501.nupkg";
+      url = "file+https://api.nuget.org/v3-flatcontainer/dotnet-stack/11.0.756701/dotnet-stack.11.0.756701.nupkg";
       flake = false;
     };
     apicompat-source = {

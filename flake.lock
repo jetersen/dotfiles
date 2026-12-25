@@ -275,13 +275,13 @@
     "dotnet-stack-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-5A06JtlJ9Zd1QEXkvcHZd/8O3NACqY2tgbE61dOsHAs=",
+        "narHash": "sha256-O7cM6ygJQ86MSxhtp1VIkPmYrUmsOogYQhqjNfHWi10=",
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-stack/10.0.750501/dotnet-stack.10.0.750501.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-stack/11.0.756701/dotnet-stack.11.0.756701.nupkg"
       },
       "original": {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-stack/10.0.750501/dotnet-stack.10.0.750501.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-stack/11.0.756701/dotnet-stack.11.0.756701.nupkg"
       }
     },
     "dotnet-trace-source": {
