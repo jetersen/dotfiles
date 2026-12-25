@@ -27,13 +27,13 @@
     "apicompat-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-vZUcvAy+ReQevA/J6nAl4EtGboMMVp+YRdiAoRkBfLE=",
+        "narHash": "sha256-BbxtRdJvJy8pyLrz2SXEm9COES7YTiI+1pJ7RxhHXGc=",
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/10.0.405/microsoft.dotnet.apicompat.tool.10.0.405.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/11.0.101/microsoft.dotnet.apicompat.tool.11.0.101.nupkg"
       },
       "original": {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/10.0.405/microsoft.dotnet.apicompat.tool.10.0.405.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/11.0.101/microsoft.dotnet.apicompat.tool.11.0.101.nupkg"
       }
     },
     "aspire": {

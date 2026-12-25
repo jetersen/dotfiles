@@ -146,7 +146,7 @@
       flake = false;
     };
     apicompat-source = {
-      url = "file+https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/10.0.405/microsoft.dotnet.apicompat.tool.10.0.405.nupkg";
+      url = "file+https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/11.0.101/microsoft.dotnet.apicompat.tool.11.0.101.nupkg";
       flake = false;
     };
     pulumi-schema-tools-source = {
