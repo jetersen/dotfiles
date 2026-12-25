@@ -134,7 +134,7 @@
       flake = false;
     };
     dotnet-counters-source = {
-      url = "file+https://api.nuget.org/v3-flatcontainer/dotnet-counters/10.0.750501/dotnet-counters.10.0.750501.nupkg";
+      url = "file+https://api.nuget.org/v3-flatcontainer/dotnet-counters/11.0.756701/dotnet-counters.11.0.756701.nupkg";
       flake = false;
     };
     dotnet-trace-source = {

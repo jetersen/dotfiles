@@ -251,13 +251,13 @@
     "dotnet-counters-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-Do3XeBx5eC++UvgzfZcWO0ch59MoVZgZCcCLiDbTvh0=",
+        "narHash": "sha256-f4RFiDdExj3B5Gz8ptycW+VqC/s17gLDN4rWxfFdNbc=",
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-counters/10.0.750501/dotnet-counters.10.0.750501.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-counters/11.0.756701/dotnet-counters.11.0.756701.nupkg"
       },
       "original": {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-counters/10.0.750501/dotnet-counters.10.0.750501.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-counters/11.0.756701/dotnet-counters.11.0.756701.nupkg"
       }
     },
     "dotnet-script-source": {
