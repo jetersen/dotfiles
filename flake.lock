@@ -27,13 +27,13 @@
     "apicompat-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-48gJ6gLsUWgdWUeeBQa3SNRmod9oDmo0DPDHftFyZRk=",
+        "narHash": "sha256-vZUcvAy+ReQevA/J6nAl4EtGboMMVp+YRdiAoRkBfLE=",
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/10.0.402/microsoft.dotnet.apicompat.tool.10.0.402.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/10.0.405/microsoft.dotnet.apicompat.tool.10.0.405.nupkg"
       },
       "original": {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/10.0.402/microsoft.dotnet.apicompat.tool.10.0.402.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/10.0.405/microsoft.dotnet.apicompat.tool.10.0.405.nupkg"
       }
     },
     "aspire": {
@@ -73,13 +73,13 @@
     "central-pkg-converter-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-kID9S17OhgIjcmIC51WLk5KCcovob/0hsRmtqnn8JHY=",
+        "narHash": "sha256-4wh04vw4jtmxalyXrg/rnw1go7I5Dv0RNup2Ddi0c18=",
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/centralisedpackageconverter/1.0.74/centralisedpackageconverter.1.0.74.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/centralisedpackageconverter/1.0.77/centralisedpackageconverter.1.0.77.nupkg"
       },
       "original": {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/centralisedpackageconverter/1.0.74/centralisedpackageconverter.1.0.74.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/centralisedpackageconverter/1.0.77/centralisedpackageconverter.1.0.77.nupkg"
       }
     },
     "codex-cli": {
@@ -500,13 +500,13 @@
     "lambda-tools-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-fKtItkzfEVBCGqBTBcNnivjL7qZPqOHRsx4jUx2Qj0A=",
+        "narHash": "sha256-2YOA0dn2mcJZHkGRF6x84PpyF76V/6GpL8rxJnJPAo4=",
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.0.0/amazon.lambda.tools.7.0.0.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.1.1/amazon.lambda.tools.7.1.1.nupkg"
       },
       "original": {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.0.0/amazon.lambda.tools.7.0.0.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.1.1/amazon.lambda.tools.7.1.1.nupkg"
       }
     },
     "lanzaboote": {

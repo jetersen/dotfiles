@@ -122,7 +122,7 @@
       flake = false;
     };
     lambda-tools-source = {
-      url = "file+https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.0.0/amazon.lambda.tools.7.0.0.nupkg";
+      url = "file+https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.1.1/amazon.lambda.tools.7.1.1.nupkg";
       flake = false;
     };
     dotnet-script-source = {
@@ -130,7 +130,7 @@
       flake = false;
     };
     central-pkg-converter-source = {
-      url = "file+https://api.nuget.org/v3-flatcontainer/centralisedpackageconverter/1.0.74/centralisedpackageconverter.1.0.74.nupkg";
+      url = "file+https://api.nuget.org/v3-flatcontainer/centralisedpackageconverter/1.0.77/centralisedpackageconverter.1.0.77.nupkg";
       flake = false;
     };
     dotnet-counters-source = {
@@ -146,7 +146,7 @@
       flake = false;
     };
     apicompat-source = {
-      url = "file+https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/10.0.402/microsoft.dotnet.apicompat.tool.10.0.402.nupkg";
+      url = "file+https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/10.0.405/microsoft.dotnet.apicompat.tool.10.0.405.nupkg";
       flake = false;
     };
     pulumi-schema-tools-source = {
