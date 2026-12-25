@@ -138,7 +138,7 @@
       flake = false;
     };
     dotnet-trace-source = {
-      url = "file+https://api.nuget.org/v3-flatcontainer/dotnet-trace/10.0.750501/dotnet-trace.10.0.750501.nupkg";
+      url = "file+https://api.nuget.org/v3-flatcontainer/dotnet-trace/11.0.756701/dotnet-trace.11.0.756701.nupkg";
       flake = false;
     };
     dotnet-stack-source = {

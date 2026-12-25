@@ -287,13 +287,13 @@
     "dotnet-trace-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-2TrzWUtCa+ihXXvexH2yFDEHpLGE966zQC66VVOwU0s=",
+        "narHash": "sha256-Q0QqefpVo86TLSmfeVMdUyLvQw3iwLD1DhfVX+wBRps=",
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-trace/10.0.750501/dotnet-trace.10.0.750501.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-trace/11.0.756701/dotnet-trace.11.0.756701.nupkg"
       },
       "original": {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-trace/10.0.750501/dotnet-trace.10.0.750501.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-trace/11.0.756701/dotnet-trace.11.0.756701.nupkg"
       }
     },
     "dux-files": {
