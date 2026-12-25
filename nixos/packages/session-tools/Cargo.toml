@@ -9,7 +9,7 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 clap = { version = "4", features = ["derive"] }
 dbus = "0.9"
 hound = "3"
-rpassword = "7"
+rpassword = "8"
 rusqlite = { version = "0.44", features = ["backup"] }
 rustix = { version = "1", features = ["process", "fs"] }
 serde = { version = "1", features = ["derive"] }
