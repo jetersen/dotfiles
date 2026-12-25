@@ -1,11 +1,11 @@
 { runCommand }:
 # Private, content-addressed static build. Seed this exact output in the private
 # workstation cache before changing the pin; no unpublished source is mirrored.
-runCommand "tailscale-multinet-3093ee382"
+runCommand "tailscale-multinet-82650d7b7"
   {
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-COhJIIa7fA+pePkt2/MVk0NwEJmU1Sd9cNZ2/qoEuag=";
+    outputHash = "sha256-/4O5svq+JaPfdK83JR8xSPAw0PdLTiPl50+DMhh0MOo=";
     preferLocalBuild = false;
     allowSubstitutes = true;
     meta.mainProgram = "tailscale";
