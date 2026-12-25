@@ -43,10 +43,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798090325,
-        "narHash": "sha256-bie8VgZrsafCMWkobZBIjpaqmsLhQRScLDOm5agGHiM=",
+        "lastModified": 1798130459,
+        "narHash": "sha256-aEo+fV7qoNIFkWT/FMA0rtzZ48RmEF+CzjnubrNAvU8=",
         "ref": "main",
-        "rev": "cf7392241a5b8621b42b7810fbf44c64e262c122",
+        "rev": "47a0c00c387b4aa7bcc3db427512b9f0288e767a",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/microsoft/aspire.git"
@@ -644,11 +644,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1798120924,
-        "narHash": "sha256-nn4b+jBm7hiPhFXrtxgDoI0C+Jyhk1CCnUQDGw9Svew=",
+        "lastModified": 1798181178,
+        "narHash": "sha256-WIkPbLOA+n2aa0AgTeR+yGx553zNZyv1ypIhJZjviN8=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "63d91ae8ef4fa9296da4ade9790ba23badbb9929",
+        "rev": "52e9b487f71890a88e3e634acf4a8467ecbebef4",
         "type": "github"
       },
       "original": {
@@ -1089,10 +1089,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798091420,
-        "narHash": "sha256-MH728Bgecfa14uO8Yx29T/C2mbCBAB8uaiDUQ5PBTMM=",
+        "lastModified": 1798123618,
+        "narHash": "sha256-98XLyk/pMRWQTxp8QLXclya7BVyh93wDihsD/ldkYVE=",
         "ref": "main",
-        "rev": "d7fd4a6a95de1dace171ea732fd7a32f6d51f1fe",
+        "rev": "69251743bd1dba9b347f2017d9c5d43ec271854f",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/0xc000022070/zen-browser-flake.git"
