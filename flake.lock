@@ -817,16 +817,16 @@
     "pulumi-packages": {
       "flake": false,
       "locked": {
-        "lastModified": 1797837860,
-        "narHash": "sha256-o42oaV8njQ6QgN0UNfjqtThLE5ryVd6vtZuseBY15Ic=",
+        "lastModified": 1798265930,
+        "narHash": "sha256-lUcy21EGqC0Wk0ITkXF+QHehW0HgpmNmhb0hxautSWM=",
         "ref": "HEAD",
-        "rev": "dbd197806425e216da63a69ce43569e3c92ddeff",
+        "rev": "a50c84b4c26fb4bcd381f17000a7c4b1b80892cf",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/unmango/pulumipkgs.git"
       },
       "original": {
-        "rev": "dbd197806425e216da63a69ce43569e3c92ddeff",
+        "rev": "a50c84b4c26fb4bcd381f17000a7c4b1b80892cf",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/unmango/pulumipkgs.git"
