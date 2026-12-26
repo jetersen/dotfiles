@@ -24,7 +24,8 @@ runCommand "worktree-audit"
   }
   ''
     mkdir -p "$out/scripts"
-    cp ${../assets/skills/worktree-audit/SKILL.md} "$out/"
+    cp ${../assets/skills/worktree-audit/SKILL.md} "$out/SKILL.md"
+    test -s "$out/SKILL.md"
     ln -s ${audit} "$out/scripts/audit"
     ${bash}/bin/bash ${../tests/worktree-audit.sh} "$out/scripts/audit"
   ''

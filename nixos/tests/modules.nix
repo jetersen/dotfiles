@@ -100,6 +100,30 @@ let
         lib.getExe c.programs.dux-files.package
       )) home.xdg.dataFile."dbus-1/services/org.freedesktop.FileManager1.service".text
       && c.xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" == "dfiles"
+    )
+    ++ checkHost "share managed agent skills across Codex, Claude and Antigravity" (
+      let
+        skillFiles = lib.filterAttrs (name: _: lib.hasPrefix ".agents/skills/" name) home.home.file;
+        skillNames = map (lib.removePrefix ".agents/skills/") (builtins.attrNames skillFiles);
+        matchesAll =
+          name:
+          let
+            agents = home.home.file.".agents/skills/${name}";
+            claude = home.home.file.".claude/skills/${name}";
+            antigravity = home.home.file.".gemini/config/skills/${name}";
+          in
+          agents.enable
+          && claude.enable
+          && antigravity.enable
+          && antigravity.recursive
+          && agents.source == claude.source
+          && agents.source == antigravity.source;
+      in
+      elem "full-stop" skillNames
+      && elem "neon-loop" skillNames
+      && elem "worktree-audit" skillNames
+      && lib.all matchesAll skillNames
+      && !lib.any (lib.hasPrefix ".gemini/skills/") (builtins.attrNames home.home.file)
     );
 
   failures =

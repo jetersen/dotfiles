@@ -98,7 +98,7 @@ in
     run ${lib.getExe configureT3Typography}
   '';
 
-  # Both clients discover the same immutable, pinned skill directories.
+  # Share the same immutable, pinned skill directories across Codex, Claude and Antigravity.
   home.file =
     lib.foldlAttrs
       (
@@ -107,6 +107,11 @@ in
         // {
           ".agents/skills/${name}".source = source;
           ".claude/skills/${name}".source = source;
+          # Materialize real skill directories so Antigravity's directory scan sees them.
+          ".gemini/config/skills/${name}" = {
+            inherit source;
+            recursive = true;
+          };
         }
       )
       { }

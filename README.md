@@ -38,7 +38,7 @@ terminal leaves the server running. During upgrades, active turns and queued
 work keep the previous server running until the next idle check. Compare
 versions with `codex app-server daemon version`.
 
-Home Manager shares [agent skills](nixos/assets/skills) between Codex and Claude.
+Home Manager shares [agent skills](nixos/assets/skills) across Codex, Claude and Antigravity.
 Renovate tracks [tstack](https://github.com/t3dotgg/tstack) and
 [pstack](https://github.com/cursor/plugins/tree/main/pstack) as pinned flake inputs.
 The [tstack](nixos/packages/tstack.nix) and [pstack](nixos/packages/pstack.nix)
