@@ -500,13 +500,13 @@
     "lambda-tools-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-2YOA0dn2mcJZHkGRF6x84PpyF76V/6GpL8rxJnJPAo4=",
+        "narHash": "sha256-xxkcp4SJwd6RlL0PaXgW/s9gdJmAXb2QOH4LTrSx25k=",
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.1.1/amazon.lambda.tools.7.1.1.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.1.2/amazon.lambda.tools.7.1.2.nupkg"
       },
       "original": {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.1.1/amazon.lambda.tools.7.1.1.nupkg"
+        "url": "https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.1.2/amazon.lambda.tools.7.1.2.nupkg"
       }
     },
     "lanzaboote": {

@@ -122,7 +122,7 @@
       flake = false;
     };
     lambda-tools-source = {
-      url = "file+https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.1.1/amazon.lambda.tools.7.1.1.nupkg";
+      url = "file+https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.1.2/amazon.lambda.tools.7.1.2.nupkg";
       flake = false;
     };
     dotnet-script-source = {
