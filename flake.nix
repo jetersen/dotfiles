@@ -7,8 +7,8 @@
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     nixpkgs-master.url = "github:NixOS/nixpkgs/master";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
-    antigravity-cli-manifest = {
-      url = "file+https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json";
+    antigravity-cli-source = {
+      url = "file+https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.5-6320729260687360/linux-x64/cli_linux_x64.tar.gz";
       flake = false;
     };
     aspire = {
@@ -351,22 +351,17 @@
       };
       packages.x86_64-linux.claude-code = pkgsMaster.claude-code;
       packages.x86_64-linux.antigravity-cli = pkgsMaster.antigravity-cli.overrideAttrs (previous: {
-        passthru = builtins.removeAttrs previous.passthru [ "updateScript" ] // {
-          sources =
-            let
-              manifest = builtins.fromJSON (builtins.readFile inputs.antigravity-cli-manifest.outPath);
-            in
-            {
-              inherit (manifest) version;
-              platforms.x86_64-linux.glibc = {
-                inherit (manifest) url;
-                hash = builtins.convertHash {
-                  hash = manifest.sha512;
-                  hashAlgo = "sha512";
-                  toHashFormat = "sri";
-                };
-              };
-            };
+        version = builtins.head (
+          builtins.match ".*/antigravity-cli/([0-9]+\\.[0-9]+\\.[0-9]+)-[^/]+/.*" locked.nodes.antigravity-cli-source.locked.url
+        );
+        src = inputs.antigravity-cli-source;
+        unpackCmd = ''tar -xzf "$curSrc"'';
+        passthru = builtins.removeAttrs previous.passthru [
+          "sources"
+          "updateScript"
+        ];
+        meta = previous.meta // {
+          platforms = [ "x86_64-linux" ];
         };
       });
       # Use the complete upstream layout while nixpkgs trails the CLI release.

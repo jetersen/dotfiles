@@ -15,7 +15,29 @@
     ],
     "automerge": true
   },
+  "customDatasources": {
+    "antigravity-cli": {
+      "defaultRegistryUrlTemplate": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/{{packageName}}.json",
+      "format": "json",
+      "transformTemplates": [
+        "{\"releases\": [{\"version\": $match(url, /\\/antigravity-cli\\/([^\\/]+)\\//).groups[0]}]}"
+      ]
+    }
+  },
   "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^flake\\.nix$/"
+      ],
+      "matchStrings": [
+        "file\\+https://storage\\.googleapis\\.com/antigravity-public/antigravity-cli/(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+-[0-9]+)/linux-x64/cli_linux_x64\\.tar\\.gz"
+      ],
+      "depNameTemplate": "antigravity-cli",
+      "packageNameTemplate": "linux_amd64",
+      "datasourceTemplate": "custom.antigravity-cli",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>\\d+)$"
+    },
     {
       "customType": "regex",
       "managerFilePatterns": [
@@ -233,7 +255,8 @@
       "matchDatasources": [
         "github-releases",
         "github-tags",
-        "nuget"
+        "nuget",
+        "custom.antigravity-cli"
       ],
       "postUpgradeTasks": {
         "commands": [

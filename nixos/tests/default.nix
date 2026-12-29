@@ -18,6 +18,27 @@ let
     '';
 in
 {
+  immutable-file-inputs =
+    let
+      lock = builtins.fromJSON (builtins.readFile ../../flake.lock);
+      isImmutableFileUrl =
+        url:
+        builtins.any (pattern: builtins.match pattern url != null) [
+          "https://github\\.com/[^/]+/[^/]+/releases/download/[^/]+/.*"
+          "https://api\\.nuget\\.org/v3-flatcontainer/[^/]+/[0-9]+\\.[0-9]+\\.[0-9]+/.*"
+          "https://huggingface\\.co/[^/]+/[^/]+/resolve/[0-9a-f]{40}/.*"
+          "https://storage\\.googleapis\\.com/antigravity-public/antigravity-cli/[0-9]+\\.[0-9]+\\.[0-9]+-[0-9]+/.*"
+        ];
+      mutable = pkgs.lib.filterAttrs (
+        _: node: (node.locked.type or null) == "file" && !isImmutableFileUrl (node.locked.url or "")
+      ) lock.nodes;
+      bad = pkgs.lib.mapAttrsToList (name: node: "${name}: ${node.locked.url or ""}") mutable;
+    in
+    assert pkgs.lib.assertMsg (bad == [ ]) (
+      "Mutable file flake inputs break evaluation whenever upstream changes in place:\n"
+      + pkgs.lib.concatStringsSep "\n" bad
+    );
+    pkgs.runCommand "immutable-file-inputs" { } "touch $out";
   dms-ui-dependency = sharedUiDependency "dms" inputs.dms;
   greeter-ui-dependency = sharedUiDependency "greeter" inputs.dank-greeter;
   files-ui-dependency = sharedUiDependency "files" inputs.dux-files;

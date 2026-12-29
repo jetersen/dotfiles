@@ -12,16 +12,16 @@
         "url": "https://github.com/kenn-io/agentsview/releases/download/v0.47.0/agentsview_0.47.0_linux_amd64.tar.gz"
       }
     },
-    "antigravity-cli-manifest": {
+    "antigravity-cli-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-xRLghnvyPMiSQ2nxwvTwKdE33Qw+zvIKqLVXQ2rCSW0=",
+        "narHash": "sha256-m3OhTzXM1fhQOQAA06if1c5glUVPGbv1I6H+DovaCW0=",
         "type": "file",
-        "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.5-6320729260687360/linux-x64/cli_linux_x64.tar.gz"
       },
       "original": {
         "type": "file",
-        "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.5-6320729260687360/linux-x64/cli_linux_x64.tar.gz"
       }
     },
     "apicompat-source": {
@@ -871,7 +871,7 @@
     "root": {
       "inputs": {
         "agentsview-source": "agentsview-source",
-        "antigravity-cli-manifest": "antigravity-cli-manifest",
+        "antigravity-cli-source": "antigravity-cli-source",
         "apicompat-source": "apicompat-source",
         "aspire": "aspire",
         "aspire-cli-source": "aspire-cli-source",
