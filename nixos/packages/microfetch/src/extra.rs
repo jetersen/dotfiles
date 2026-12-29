@@ -1,6 +1,6 @@
 //! Workstation fields. Read live kernel state directly; cache expensive commands
 //! by immutable store target, never by a timeout or a Nix hash query.
-use microfetch_lib::{Error, UtsName, colors, cpu, desktop, release, system, uptime};
+use crate::sys;
 use std::{
   collections::{BTreeMap, BTreeSet},
   env, fs,
@@ -489,8 +489,9 @@ fn local_ips() -> Vec<String> {
   .collect()
 }
 
-pub fn render() -> Result<(), Error> {
-  let uts = UtsName::uname()?;
+pub fn render() -> io::Result<()> {
+  let c = sys::Colors::new(env::var_os("NO_COLOR").is_some());
+  let uts = sys::uname();
   let graphics = graphics();
   let mut rows: Vec<(String, String)> = Vec::new();
   let mut add = |k: &str, v: String| {
@@ -498,8 +499,8 @@ pub fn render() -> Result<(), Error> {
       rows.push((k.to_string(), v));
     }
   };
-  add("", system::get_username_and_hostname(&uts));
-  add("System", release::get_os_pretty_name()?);
+  add("", sys::username_and_hostname(&uts, &c));
+  add("System", sys::os_pretty_name());
   let host = ["product_name", "product_version"]
     .map(|f| read(Path::new("/sys/class/dmi/id").join(f)))
     .into_iter()
@@ -507,10 +508,10 @@ pub fn render() -> Result<(), Error> {
     .collect::<Vec<_>>()
     .join(" ");
   add("Host", host);
-  add("Kernel", release::get_system_info(&uts));
-  add("Uptime", uptime::get_current()?);
+  add("Kernel", sys::kernel_info(&uts));
+  add("Uptime", sys::uptime());
   add("Packages", packages());
-  add("Shell", shell_version(&system::get_shell()));
+  add("Shell", shell_version(&sys::shell_name()));
   if env::var_os("NIRI_SOCKET").is_some()
     && let Some(json) = command(env!("MICROFETCH_NIRI"), &["msg", "--json", "outputs"])
   {
@@ -518,20 +519,20 @@ pub fn render() -> Result<(), Error> {
       add("Display", display);
     }
   }
-  add("Desktop", desktop::get_desktop_info());
+  add("Desktop", sys::desktop_info());
   for (key, value) in appearance() {
     add(&key, value);
   }
-  add("CPU", cpu::get_cpu_name());
-  add("Topology", cpu::get_cpu_cores()?);
+  add("CPU", sys::cpu_name());
+  add("Topology", sys::cpu_cores());
   for gpu in graphics.gpus {
     add("GPU", gpu);
   }
-  add("Memory", system::get_memory_usage()?);
+  add("Memory", sys::memory_usage(&c)?);
   add("Swap", swap());
   add(
     "Storage (/)",
-    format!("{} [{}]", system::get_root_disk_usage()?, filesystem()),
+    format!("{} [{}]", sys::root_disk_usage(&c)?, filesystem()),
   );
   for ip in local_ips() {
     add("Local IP", ip);
@@ -547,8 +548,7 @@ pub fn render() -> Result<(), Error> {
       .unwrap_or_default(),
   );
   add("Days on Linux", days_on_linux(std::time::SystemTime::now()));
-  add("Colors", colors::print_dots());
-  let c = colors::Colors::new(env::var_os("NO_COLOR").is_some());
+  add("Colors", sys::color_dots(&c));
   let logo = [
     "⠀⠀⠀⠀⠀⠀⢼⣿⣄⠀⠀⠀⠹⣿⣷⡀⠀⣠⣿⡧⠀⠀⠀⠀⠀⠀",
     "⠀⠀⠀⠀⠀⠀⠈⢿⣿⣆⠀⠀⠀⠘⣿⣿⣴⣿⡿⠁⠀⠀⠀⠀⠀⠀",
@@ -581,10 +581,7 @@ pub fn render() -> Result<(), Error> {
     out.push('\n');
   }
   out.push('\n');
-  io::stdout()
-    .lock()
-    .write_all(out.as_bytes())
-    .map_err(|_| Error::WriteError)
+  io::stdout().lock().write_all(out.as_bytes())
 }
 
 #[cfg(test)]

@@ -1,6 +1,7 @@
 {
+  lib,
   callPackage,
-  microfetch,
+  rustPlatform,
   nix,
   niri,
   iproute2,
@@ -10,31 +11,29 @@ let
   checks = callPackage ./rust-checks.nix { };
   font = (builtins.fromTOML (builtins.readFile ../assets/config/alacritty/alacritty.toml)).font;
 in
-microfetch.overrideAttrs (old: {
-  # Use upstream's public library with our own standard-runtime binary.
-  patches = (old.patches or [ ]) ++ [ ./microfetch/libc.patch ];
-  postPatch = (old.postPatch or "") + ''
-    rm .cargo/config.toml
-    cp ${./microfetch}/*.rs microfetch/src/
-    cp ${./microfetch/Cargo.toml} microfetch/Cargo.toml
-  '';
-  cargoBuildFlags = [
-    "-p"
-    "microfetch"
-  ];
+rustPlatform.buildRustPackage {
+  inherit (checks) nativeCheckInputs preCheck;
+  pname = "microfetch";
+  version = "0.1.0";
+  src = lib.fileset.toSource {
+    root = ./microfetch;
+    fileset = lib.fileset.unions [
+      ./microfetch/Cargo.toml
+      ./microfetch/Cargo.lock
+      ./microfetch/src
+    ];
+  };
+  cargoLock.lockFile = ./microfetch/Cargo.lock;
+
   MICROFETCH_ALACRITTY_FONT = "${font.normal.family} (${builtins.toJSON font.size}pt)";
   MICROFETCH_NIX_STORE = "${nix}/bin/nix-store";
   MICROFETCH_NIRI = "${niri}/bin/niri";
   MICROFETCH_IP = "${iproute2}/bin/ip";
   MICROFETCH_PCI_IDS = "${hwdata}/share/hwdata/pci.ids";
-  doCheck = true;
-  inherit (checks) nativeCheckInputs;
-  checkPhase = ''
-    runHook preCheck
-    (cd microfetch
-      ${checks.preCheck}
-    )
-    cargo test --frozen --release -p microfetch -p microfetch-lib
-    runHook postCheck
-  '';
-})
+
+  meta = {
+    description = "Personal system information card for NixOS workstations";
+    mainProgram = "microfetch";
+    platforms = lib.platforms.linux;
+  };
+}
