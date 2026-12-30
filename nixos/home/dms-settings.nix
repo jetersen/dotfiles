@@ -40,6 +40,8 @@ in
       enabled = true;
       island = true;
       islandSatellitesEnabled = true;
+      islandOuterGap = 0;
+      islandCompactThickness = 32;
       position = 0;
       screenPreferences = [ "all" ];
       showOnLastDisplay = true;
@@ -72,7 +74,6 @@ in
             [
               "systemTray"
               "clipboard"
-              "notificationButton"
               "privacyIndicator"
             ]
             ++ (if showBatteryWidget then [ "battery" ] else [ ])
