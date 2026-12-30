@@ -114,7 +114,10 @@
     "dank-greeter": {
       "inputs": {
         "dank-qml-common": "dank-qml-common",
-        "dux-qt-runtime": "dux-qt-runtime",
+        "dux-qt-runtime": [
+          "dms",
+          "dux-qt-runtime"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -208,7 +211,7 @@
     "dms": {
       "inputs": {
         "dank-qml-common": "dank-qml-common_2",
-        "dux-qt-runtime": "dux-qt-runtime_2",
+        "dux-qt-runtime": "dux-qt-runtime",
         "flake-compat": "flake-compat",
         "nixpkgs": [
           "nixpkgs"
@@ -299,7 +302,10 @@
     "dux-files": {
       "inputs": {
         "dank-qml-common": "dank-qml-common_3",
-        "dux-qt-runtime": "dux-qt-runtime_3",
+        "dux-qt-runtime": [
+          "dms",
+          "dux-qt-runtime"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -323,27 +329,6 @@
     "dux-qt-runtime": {
       "inputs": {
         "nixpkgs": [
-          "dank-greeter",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797619750,
-        "narHash": "sha256-w+eztNcsSCuPS1Zor888fNmAzJFiDrggnbywvWqXKis=",
-        "owner": "duxlabs-dev",
-        "repo": "dux-qt-runtime",
-        "rev": "9883f70c5fd83c87b28cca1fe8d2cac20cf876e6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "duxlabs-dev",
-        "repo": "dux-qt-runtime",
-        "type": "github"
-      }
-    },
-    "dux-qt-runtime_2": {
-      "inputs": {
-        "nixpkgs": [
           "dms",
           "nixpkgs"
         ]
@@ -354,27 +339,6 @@
         "owner": "duxlabs-dev",
         "repo": "dux-qt-runtime",
         "rev": "f87837a7af6e4307d8e806c6887276d23563dd79",
-        "type": "github"
-      },
-      "original": {
-        "owner": "duxlabs-dev",
-        "repo": "dux-qt-runtime",
-        "type": "github"
-      }
-    },
-    "dux-qt-runtime_3": {
-      "inputs": {
-        "nixpkgs": [
-          "dux-files",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797619750,
-        "narHash": "sha256-w+eztNcsSCuPS1Zor888fNmAzJFiDrggnbywvWqXKis=",
-        "owner": "duxlabs-dev",
-        "repo": "dux-qt-runtime",
-        "rev": "9883f70c5fd83c87b28cca1fe8d2cac20cf876e6",
         "type": "github"
       },
       "original": {
@@ -536,18 +500,6 @@
         "url": "https://github.com/nix-community/lanzaboote.git"
       }
     },
-    "music-assistant-desktop": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-U/+cUIKuBue8jQi71xhWnxApvniFKcBLgj+GFLlAoUg=",
-        "type": "file",
-        "url": "https://github.com/music-assistant/desktop-app/releases/download/0.8.3/Music.Assistant_0.8.3_amd64.deb"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://github.com/music-assistant/desktop-app/releases/download/0.8.3/Music.Assistant_0.8.3_amd64.deb"
-      }
-    },
     "nix-cachyos-kernel": {
       "inputs": {
         "flake-compat": "flake-compat_3",
@@ -639,22 +591,6 @@
       "original": {
         "owner": "nix-community",
         "repo": "nixpkgs.lib",
-        "type": "github"
-      }
-    },
-    "nixpkgs-master": {
-      "locked": {
-        "lastModified": 1798554739,
-        "narHash": "sha256-yw8O+X2M2+qUfo5Yy/31S/KVDTLwc68p760Hj7YgY/o=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "31b8000bf598754cc6933a4637efa34e720e7bd6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "master",
-        "repo": "nixpkgs",
         "type": "github"
       }
     },
@@ -784,18 +720,6 @@
         "type": "github"
       }
     },
-    "proton-ge-source": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-Tzd+zrBzwUGJWUxWQ12WVqdQ9K+K0HGaXLMBmSjPksU=",
-        "type": "file",
-        "url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-20/GE-Proton11-20-x86_64.tar.gz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-20/GE-Proton11-20-x86_64.tar.gz"
-      }
-    },
     "pstack": {
       "flake": false,
       "locked": {
@@ -892,19 +816,16 @@
         "kennembed-source": "kennembed-source",
         "lambda-tools-source": "lambda-tools-source",
         "lanzaboote": "lanzaboote",
-        "music-assistant-desktop": "music-assistant-desktop",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",
-        "nixpkgs-master": "nixpkgs-master",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nomic-model-source": "nomic-model-source",
         "nomic-tokenizer-source": "nomic-tokenizer-source",
         "powershell-cd-extras": "powershell-cd-extras",
         "powershell-childitemcolor": "powershell-childitemcolor",
         "powershell-posh-git": "powershell-posh-git",
-        "proton-ge-source": "proton-ge-source",
         "pstack": "pstack",
         "pulumi-packages": "pulumi-packages",
         "pulumi-schema-tools-source": "pulumi-schema-tools-source",
@@ -914,7 +835,6 @@
         "sops-nix": "sops-nix",
         "t3code-cli": "t3code-cli",
         "t3code-desktop": "t3code-desktop",
-        "topf-source": "topf-source",
         "tstack": "tstack",
         "varlock-source": "varlock-source",
         "vite-plus-source": "vite-plus-source",
@@ -1023,18 +943,6 @@
       "original": {
         "type": "file",
         "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.18/T3-Code-x86_64.AppImage"
-      }
-    },
-    "topf-source": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-E2aL+uHXX6L9H19hYBENYteeKK/XsqP77SKFaQf2IrM=",
-        "type": "file",
-        "url": "https://github.com/postfinance/topf/releases/download/v0.7.0/topf_linux_amd64.tar.gz"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://github.com/postfinance/topf/releases/download/v0.7.0/topf_linux_amd64.tar.gz"
       }
     },
     "tstack": {

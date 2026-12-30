@@ -66,6 +66,14 @@ let
       && lib.hasSuffix "ref=main#${host}" c.system.autoUpgrade.flake
       && lib.hasInfix "--host ${host}" upgrade.script
       && lib.hasInfix "max-jobs = 0" upgrade.environment.NIX_CONFIG
+      && lib.hasInfix "narinfo-cache-negative-ttl = 0" upgrade.environment.NIX_CONFIG
+      && c.nix.settings.narinfo-cache-negative-ttl > 0
+      && elem "https://nix-cache.jetersen.dev/workstations?priority=41" c.nix.settings.substituters
+      && c.nix.settings.download-buffer-size >= 64 * 1024 * 1024
+      && c.nix.settings.min-free > 0
+      && c.nix.settings.max-free > c.nix.settings.min-free
+      && c.nix.optimise.automatic
+      && c.nix.optimise.dates == [ "weekly" ]
       && !upgrade.restartIfChanged
       && !upgrade.unitConfig.X-StopOnRemoval
       && lib.any (lib.hasSuffix "pc2mqtt --report-update-result") (
@@ -186,6 +194,10 @@ let
       rocket.systemd.services.pc2mqtt.serviceConfig.ProtectHome == "tmpfs"
       && rocket.systemd.services.pc2mqtt.serviceConfig.BindReadOnlyPaths == [ "-${socket}" ]
       && rocket.systemd.paths.pc2mqtt-audio-session.pathConfig.PathChanged == socket
+    )
+    ++ check "Rocket: keep CachyOS caches behind Attic in substituter priority" (
+      elem "https://cache.lantian.pub/lantian?priority=45" rocket.nix.settings.substituters
+      && elem "https://cache.xinux.uz?priority=50" rocket.nix.settings.substituters
     )
     ++ check "Rocket: keep exporters off the public firewall and tolerate late network startup" (
       !rocket.services.prometheus.exporters.node.openFirewall

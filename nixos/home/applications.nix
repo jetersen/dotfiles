@@ -2,7 +2,6 @@
   dotfilesPackages,
   lib,
   pkgs,
-  pkgsMaster,
   pkgsUnstable,
   ...
 }:
@@ -27,7 +26,7 @@ in
   home.packages = with pkgs; [
     tiny-rdm
     rustdesk-flutter
-    pkgsMaster.discord
+    pkgsUnstable.discord
     dotfilesPackages.dotnet-sdk
     (symlinkJoin {
       name = "${pkgsUnstable.proton-pass-cli.name}-desktop";
@@ -53,7 +52,7 @@ in
   programs.zed-editor = {
     enable = true;
     # Keep the editor compatible with the preserved workstation profile.
-    package = pkgsMaster.zed-editor.fhs;
+    package = pkgsUnstable.zed-editor.fhs;
     extraPackages = with pkgs; [
       nixd
       nixfmt

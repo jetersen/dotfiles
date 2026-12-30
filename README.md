@@ -64,7 +64,7 @@ During the build it probes the previous systems’ cache paths. Only fresh resul
 run with matching references count toward the new closure. CI verifies the
 remaining binaries before notifying the hosts if the commit still heads `main`.
 After notification, changes to development inputs trigger a separate cache
-warm-up for development shells, Proton and compiled pc2mqtt dependencies.
+warm-up for development shells and compiled pc2mqtt dependencies.
 
 Each host pins the current revision and looks up the published store path in
 that revision’s Forgejo build log. The path is a hint. Before switching, Nix

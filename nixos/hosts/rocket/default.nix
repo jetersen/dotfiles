@@ -34,8 +34,8 @@
   services.tailscale.extraSetFlags = [ "--accept-routes=false" ];
   nix.settings = {
     substituters = [
-      "https://cache.lantian.pub/lantian"
-      "https://cache.xinux.uz"
+      "https://cache.lantian.pub/lantian?priority=45"
+      "https://cache.xinux.uz?priority=50"
     ];
     trusted-public-keys = [
       "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="

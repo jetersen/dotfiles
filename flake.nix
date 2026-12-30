@@ -5,7 +5,6 @@
     nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
     # Keep the upstream nixpkgs pin so the CachyOS kernel matches the binary cache.
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
-    nixpkgs-master.url = "github:NixOS/nixpkgs/master";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
     antigravity-cli-source = {
       url = "file+https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.5-6320729260687360/linux-x64/cli_linux_x64.tar.gz";
@@ -14,10 +13,6 @@
     aspire = {
       url = "git+https://github.com/microsoft/aspire.git?ref=main&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-    music-assistant-desktop = {
-      url = "file+https://github.com/music-assistant/desktop-app/releases/download/0.8.3/Music.Assistant_0.8.3_amd64.deb";
-      flake = false;
     };
     codex-cli = {
       url = "file+https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-x86_64-unknown-linux-musl.tar.gz";
@@ -37,14 +32,6 @@
     };
     freelens-source = {
       url = "file+https://github.com/freelensapp/freelens/releases/download/v2.2.0/Freelens-2.2.0-linux-amd64.AppImage";
-      flake = false;
-    };
-    proton-ge-source = {
-      url = "file+https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-20/GE-Proton11-20-x86_64.tar.gz";
-      flake = false;
-    };
-    topf-source = {
-      url = "file+https://github.com/postfinance/topf/releases/download/v0.7.0/topf_linux_amd64.tar.gz";
       flake = false;
     };
     varlock-source = {
@@ -184,10 +171,12 @@
     dank-greeter = {
       url = "git+https://github.com/duxlabs-dev/dux-greeter.git?ref=refs/tags/v2.2.1&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.dux-qt-runtime.follows = "dms/dux-qt-runtime";
     };
     dux-files = {
       url = "git+https://github.com/duxlabs-dev/dux-files.git?ref=refs/tags/v2.2.1&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.dux-qt-runtime.follows = "dms/dux-qt-runtime";
     };
     zen-browser = {
       url = "git+https://github.com/0xc000022070/zen-browser-flake.git?ref=main&shallow=1";
@@ -212,7 +201,7 @@
       lanzabooteSystemProfiles = import ./nixos/lib/lanzaboote-system-profiles.nix {
         inherit inputs pkgs;
       };
-      pkgsMaster = import inputs.nixpkgs-master {
+      pkgsUnstable = import inputs.nixpkgs-unstable {
         inherit (pkgs.stdenv.hostPlatform) system;
         config.allowUnfree = true;
       };
@@ -272,10 +261,7 @@
         src = inputs.vite-plus-source;
         version = pkgs.lib.removePrefix "v" (githubReleaseTag "vite-plus-source");
       };
-      packages.x86_64-linux.proton-ge = pkgs.callPackage ./nixos/packages/proton-ge.nix {
-        src = inputs.proton-ge-source;
-        version = githubReleaseTag "proton-ge-source";
-      };
+      packages.x86_64-linux.proton-ge = pkgsUnstable.proton-ge-bin;
       packages.x86_64-linux.microfetch = pkgs.callPackage ./nixos/packages/microfetch.nix { };
       packages.x86_64-linux.pstack = pkgs.callPackage ./nixos/packages/pstack.nix {
         src = inputs.pstack + "/pstack";
@@ -300,24 +286,14 @@
       packages.x86_64-linux.tstack = pkgs.callPackage ./nixos/packages/tstack.nix {
         src = inputs.tstack;
       };
-      packages.x86_64-linux.music-assistant-desktop =
-        pkgs.callPackage ./nixos/packages/music-assistant-desktop.nix
-          {
-            src = inputs.music-assistant-desktop;
-            version = builtins.head (
-              builtins.match ".*/download/([^/]+)/[^/]+[.]deb" locked.nodes.music-assistant-desktop.locked.url
-            );
-          };
+      packages.x86_64-linux.music-assistant-desktop = pkgsUnstable.music-assistant-desktop;
       packages.x86_64-linux.pc2mqtt = pkgs.callPackage ./nixos/packages/pc2mqtt.nix {
         craneLib = inputs.crane.mkLib pkgs;
       };
       packages.x86_64-linux.agentsview = agentSearchPackages.agentsview;
       packages.x86_64-linux.kennembed = agentSearchPackages.kennembed;
       packages.x86_64-linux.nomic-embed-text = agentSearchPackages.nomic-embed-text;
-      packages.x86_64-linux.topf = pkgs.callPackage ./nixos/packages/topf.nix {
-        src = inputs.topf-source;
-        version = pkgs.lib.removePrefix "v" (githubReleaseTag "topf-source");
-      };
+      packages.x86_64-linux.topf = pkgs.topf;
       packages.x86_64-linux.unlock-keyring = pkgs.callPackage ./nixos/packages/unlock-keyring.nix {
         sessionTools = inputs.self.packages.x86_64-linux.session-tools;
       };
@@ -349,8 +325,8 @@
         src = inputs.varlock-source;
         version = pkgs.lib.removePrefix "varlock@" (githubReleaseTag "varlock-source");
       };
-      packages.x86_64-linux.claude-code = pkgsMaster.claude-code;
-      packages.x86_64-linux.antigravity-cli = pkgsMaster.antigravity-cli.overrideAttrs (previous: {
+      packages.x86_64-linux.claude-code = pkgsUnstable.claude-code;
+      packages.x86_64-linux.antigravity-cli = pkgsUnstable.antigravity-cli.overrideAttrs (previous: {
         version = builtins.head (
           builtins.match ".*/antigravity-cli/([0-9]+\\.[0-9]+\\.[0-9]+)-[^/]+/.*" locked.nodes.antigravity-cli-source.locked.url
         );
@@ -389,7 +365,7 @@
         dontFixup = true;
         doInstallCheck = true;
         nativeInstallCheckInputs = [ pkgs.versionCheckHook ];
-        meta = pkgsMaster.codex.meta;
+        meta = pkgsUnstable.codex.meta;
       };
       # Upstream's Nix manifest can lag behind its published CLI release.
       packages.x86_64-linux.aspire-cli = inputs.aspire.packages.x86_64-linux.aspire-cli.overrideAttrs {
@@ -440,7 +416,7 @@
         paths = [
           inputs.self.packages.x86_64-linux.workstation-tools
           pkgs.attic-client
-          pkgsMaster.nixVersions.latest
+          pkgsUnstable.nixVersions.latest
           # Keep the evaluation inputs rooted with the exact tools that publish them.
           (pkgs.writeTextDir "share/deployment/evaluation-sources.json" (
             builtins.toJSON [
@@ -475,8 +451,6 @@
         pkgs.linkFarm "workstation-extras" (
           inputs.self.devShells.x86_64-linux
           // {
-            proton = packages.proton-ge.out;
-            proton-compat = packages.proton-ge.steamcompattool;
             pc2mqtt-deps = packages.pc2mqtt.cargoArtifacts;
           }
         );
@@ -542,11 +516,7 @@
               sharedModules = [ inputs.nix-index-database.homeModules.default ];
               extraSpecialArgs = {
                 nixIndexPackages = inputs.nix-index-database.packages.${pkgs.stdenv.hostPlatform.system};
-                inherit pkgsMaster;
-                pkgsUnstable = import inputs.nixpkgs-unstable {
-                  inherit (pkgs.stdenv.hostPlatform) system;
-                  config.allowUnfree = true;
-                };
+                inherit pkgsUnstable;
                 dotfilesPackages = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
                 dmsSource = inputs.dms;
                 dmsCommonSource = inputs.dms.inputs.dank-qml-common;

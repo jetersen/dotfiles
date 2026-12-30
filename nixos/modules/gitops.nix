@@ -21,15 +21,18 @@ in
   };
 
   nix.settings = {
-    substituters = [ "https://nix-cache.jetersen.dev/workstations" ];
+    substituters = [ "https://nix-cache.jetersen.dev/workstations?priority=41" ];
     trusted-public-keys = [ "workstations:DVP/4iu54FicWbjvEU44a+Y7izu351Ty7+fbvaiNFas=" ];
     netrc-file = config.sops.secrets.nix-cache-netrc.path;
-    narinfo-cache-negative-ttl = 0;
+    # Cache negative lookups briefly for interactive builds; nixos-upgrade sets 0.
+    narinfo-cache-negative-ttl = 60;
   };
 
   # Bind the deployment identity to the signed system output.
   system.systemBuilderCommands = ''
-    printf '%s %s\n' ${lib.escapeShellArg (inputs.self.rev or "dirty")} ${lib.escapeShellArg config.networking.hostName} > "$out/deployment-id"
+    printf '%s %s\n' ${
+      lib.escapeShellArg (inputs.self.rev or "dirty")
+    } ${lib.escapeShellArg config.networking.hostName} > "$out/deployment-id"
   '';
 
   system.autoUpgrade = {
@@ -70,6 +73,7 @@ in
     '';
     environment.NIX_CONFIG = ''
       always-allow-substitutes = true
+      narinfo-cache-negative-ttl = 0
       # A missing cached package must fail the upgrade instead of compiling here.
       max-jobs = 0
       builders =

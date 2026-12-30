@@ -6,11 +6,20 @@
 }:
 {
   nixpkgs.config.allowUnfree = true;
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
-  nix.optimise.automatic = true;
+  nix.settings = {
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+    # Buffer larger NAR downloads (e.g. Proton, AppImages) and guard host disks.
+    download-buffer-size = 64 * 1024 * 1024;
+    min-free = 20 * 1024 * 1024 * 1024;
+    max-free = 40 * 1024 * 1024 * 1024;
+  };
+  nix.optimise = {
+    automatic = true;
+    dates = [ "weekly" ];
+  };
   # Bound system history while retaining recent rollbacks and the booted system.
   nix.gc = {
     automatic = true;
