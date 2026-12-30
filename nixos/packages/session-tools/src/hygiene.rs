@@ -1,6 +1,8 @@
 use super::*;
 use serde::Serialize;
 use std::{
+  collections::BTreeSet,
+  ffi::OsStr,
   net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpStream},
   time::Instant,
 };
@@ -251,21 +253,53 @@ fn format_bytes(bytes: u64) -> String {
   }
 }
 
-fn check_caches(home: &Path, go_limit: u64, trash_limit: u64, findings: &mut Vec<Finding>) {
-  let go_cache = home.join(".cache/go-build");
-  if go_cache.is_dir() {
-    let size = dir_size_bytes(&go_cache);
-    if size > go_limit {
-      findings.push(Finding {
-        category: "cache",
-        severity: "warn",
-        target: go_cache.display().to_string(),
-        detail: format!(
-          "{} exceeds {} threshold",
-          format_bytes(size),
-          format_bytes(go_limit)
-        ),
-      });
+fn go_cache_dirs(home: &Path, env_val: Option<&OsStr>) -> Vec<PathBuf> {
+  let default_dir = home.join(".cache/go-build");
+  let mut dirs = Vec::new();
+  let mut seen = BTreeSet::new();
+
+  let mut push_unique = |path: PathBuf| {
+    let key = fs::canonicalize(&path).unwrap_or_else(|_| path.clone());
+    if seen.insert(key) {
+      dirs.push(path);
+    }
+  };
+
+  if let Some(raw) = env_val
+    && !raw.is_empty()
+    && raw != OsStr::new("off")
+  {
+    let candidate = PathBuf::from(raw);
+    if candidate.is_absolute() {
+      push_unique(candidate);
+    }
+  }
+  push_unique(default_dir);
+  dirs
+}
+
+fn check_caches(
+  home: &Path,
+  go_cache_env: Option<&OsStr>,
+  go_limit: u64,
+  trash_limit: u64,
+  findings: &mut Vec<Finding>,
+) {
+  for go_cache in go_cache_dirs(home, go_cache_env) {
+    if go_cache.is_dir() {
+      let size = dir_size_bytes(&go_cache);
+      if size > go_limit {
+        findings.push(Finding {
+          category: "cache",
+          severity: "warn",
+          target: go_cache.display().to_string(),
+          detail: format!(
+            "{} exceeds {} threshold",
+            format_bytes(size),
+            format_bytes(go_limit)
+          ),
+        });
+      }
     }
   }
 
@@ -372,8 +406,10 @@ pub fn run(json_output: bool, check: bool) -> Result<()> {
   check_systemd_units(user.as_deref(), &mut findings);
   scan_systemd_user_dir(&home_dir.join(".config/systemd/user"), &mut findings);
   check_tailscale_serve(&mut findings);
+  let go_cache_env = env::var_os("GOCACHE");
   check_caches(
     &home_dir,
+    go_cache_env.as_deref(),
     GO_CACHE_THRESHOLD_BYTES,
     TRASH_THRESHOLD_BYTES,
     &mut findings,
@@ -557,7 +593,7 @@ mod tests {
     symlink(&scratch, auto.join("stale-scratch"))?;
 
     let mut findings = Vec::new();
-    check_caches(&home, 1024, 512, &mut findings);
+    check_caches(&home, None, 1024, 512, &mut findings);
     check_gcroots(&home, &auto, Some(&per_user), &mut findings);
 
     assert_eq!(findings.len(), 5);
@@ -565,6 +601,60 @@ mod tests {
     assert_eq!(
       findings.iter().filter(|f| f.category == "gcroot").count(),
       2
+    );
+    Ok(())
+  }
+
+  #[test]
+  fn resolves_gocache_env_and_still_monitors_default_cache() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let home = dir.path().join("home");
+    let default_go = home.join(".cache/go-build");
+    let relocated_go = dir.path().join("data-go-build");
+    fs::create_dir_all(&default_go)?;
+    fs::create_dir_all(&relocated_go)?;
+    fs::write(default_go.join("stray"), vec![0u8; 2048])?;
+    fs::write(relocated_go.join("active"), vec![0u8; 2048])?;
+
+    // "off" and relative values fall back to default only.
+    assert_eq!(
+      go_cache_dirs(&home, Some(OsStr::new("off"))),
+      vec![default_go.clone()]
+    );
+    assert_eq!(
+      go_cache_dirs(&home, Some(OsStr::new("relative/go"))),
+      vec![default_go.clone()]
+    );
+    assert_eq!(
+      go_cache_dirs(&home, Some(OsStr::new(""))),
+      vec![default_go.clone()]
+    );
+
+    // Identical path deduplicates to a single entry.
+    assert_eq!(
+      go_cache_dirs(&home, Some(default_go.as_os_str())),
+      vec![default_go.clone()]
+    );
+
+    // Distinct relocated GOCACHE flags both relocated and stray default caches.
+    let mut findings = Vec::new();
+    check_caches(
+      &home,
+      Some(relocated_go.as_os_str()),
+      1024,
+      1024,
+      &mut findings,
+    );
+    assert_eq!(findings.len(), 2);
+    assert!(
+      findings
+        .iter()
+        .any(|f| f.target == relocated_go.display().to_string())
+    );
+    assert!(
+      findings
+        .iter()
+        .any(|f| f.target == default_go.display().to_string())
     );
     Ok(())
   }

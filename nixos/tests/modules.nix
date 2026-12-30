@@ -72,6 +72,11 @@ let
       && c.systemd.user.sockets.pipewire.unitConfig.ConditionUser == "!@system"
       && !elem pkgs.tiny-rdm home.home.packages
       && c.systemd.user.timers ? docker-build-cache
+      && c.systemd.user.timers.docker-build-cache.timerConfig.OnCalendar == "weekly"
+      && c.systemd.timers.nixos-cache-retention.timerConfig.OnCalendar == "weekly"
+      && !(home.systemd.user.services ? codex)
+      && !(home.systemd.user.services ? codex-idle-update)
+      && !(home.systemd.user.timers ? codex-idle-update)
     )
     ++ checkHost "share private Git rules while reserving cloud access for Framework" (
       lib.all (key: private c.sops.templates.${key}) [
@@ -211,8 +216,14 @@ let
     )
     ++ check "Rocket: keep state on the data SSD" (
       rocketUnits.agent-backup.Unit.ConditionPathIsMountPoint == "/media/games"
-      && elem "/media/games" rocket.fileSystems."/home/joseph/.cache/go-build".depends
-      && elem "/media/games" rocket.systemd.services.go-build-cache-directory.unitConfig.RequiresMountsFor
+      && rocket.home-manager.users.joseph.systemd.user.timers.agent-backup.Timer.OnCalendar == "daily"
+      && rocket.home-manager.users.joseph.home.sessionVariables.GOCACHE == "/media/games/cache/go-build"
+      && rocket.home-manager.users.joseph.xdg.configFile ? "environment.d/60-go-cache.conf"
+      && elem "GOCACHE=/media/games/cache/go-build" rocketUnits.t3code.Service.Environment
+      && !(rocket.environment.variables ? GOCACHE)
+      && !(rocket.environment.etc ? "environment.d/60-go-cache.conf")
+      && !(rocket.fileSystems ? "/home/joseph/.cache/go-build")
+      && !(rocket.systemd.services ? go-build-cache-directory)
     )
     ++ check "Rocket: limit MQTT audio access to the watched PipeWire socket" (
       rocket.systemd.services.pc2mqtt.serviceConfig.ProtectHome == "tmpfs"

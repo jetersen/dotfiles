@@ -92,10 +92,6 @@ in
     touch "$out"
   '';
   boot-profile = import ./boot-profile.nix { inherit pkgs configurations; };
-  codex-daemon = import ./codex.nix {
-    inherit pkgs configurations;
-    checker = inputs.self.packages.x86_64-linux.agent-idle-update;
-  };
   t3-browser-libraries = import ./browser.nix { inherit pkgs configurations; };
   closure-guard-system = import ./closure.nix {
     inherit pkgs configurations;

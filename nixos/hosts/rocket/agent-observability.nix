@@ -46,9 +46,9 @@
       systemd.user.timers.agent-backup = {
         Unit.Description = "Back up agent session history";
         Timer = {
-          OnBootSec = "10min";
-          OnUnitInactiveSec = "6h";
-          RandomizedDelaySec = "5min";
+          OnCalendar = "daily";
+          Persistent = true;
+          RandomizedDelaySec = "30min";
         };
         Install.WantedBy = [ "timers.target" ];
       };

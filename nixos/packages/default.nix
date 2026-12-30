@@ -174,7 +174,7 @@ lib.fix (self: {
   agent-idle-update = rustTool {
     src = ./agent-idle-update;
     buildInputs = [ pkgs.sqlite ];
-    description = "Check for idle T3 Code and Codex servers";
+    description = "Check for idle T3 Code server";
     mainProgram = "agent-idle-update";
   };
 

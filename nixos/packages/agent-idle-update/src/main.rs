@@ -1,4 +1,3 @@
-mod codex;
 mod t3code;
 
 use anyhow::{Context, Result, bail, ensure};
@@ -7,29 +6,11 @@ use std::{
   process::{Command, ExitCode},
 };
 
-enum Server {
-  Codex,
-  T3Code,
-}
+const UNIT: &str = "t3code.service";
 
-impl Server {
-  fn unit(&self) -> &'static str {
-    match self {
-      Self::Codex => "codex.service",
-      Self::T3Code => "t3code.service",
-    }
-  }
-
-  fn idle(&self, pid: i32) -> Result<bool> {
-    match self {
-      Self::Codex => codex::check(pid),
-      Self::T3Code => {
-        let home = env::home_dir().context("missing home directory")?;
-        t3code::check(&home.join(".t3/userdata/statev2.sqlite"))
-          .context("reading T3 Code run status")
-      }
-    }
-  }
+fn is_idle() -> Result<bool> {
+  let home = env::home_dir().context("missing home directory")?;
+  t3code::check(&home.join(".t3/userdata/statev2.sqlite")).context("reading T3 Code run status")
 }
 
 fn candidate(state: &str, marker: &str) -> Result<Option<i32>> {
@@ -61,14 +42,14 @@ fn candidate(state: &str, marker: &str) -> Result<Option<i32>> {
   Ok(Some(pid))
 }
 
-fn apply(server: Server, marker: &str) -> Result<()> {
+fn apply(marker: &str) -> Result<()> {
   let current = || -> Result<Option<i32>> {
     let output = Command::new("systemctl")
       .args([
         "--user",
         "show",
         "--all",
-        server.unit(),
+        UNIT,
         "--property=MainPID,SubState,Job,NeedDaemonReload,Environment,DropInPaths",
       ])
       .output()
@@ -90,40 +71,28 @@ fn apply(server: Server, marker: &str) -> Result<()> {
   {
     return Ok(());
   }
-  if server.idle(pid)? && current()? == Some(pid) {
+  if is_idle()? && current()? == Some(pid) {
     let status = Command::new("systemctl")
-      .args(["--user", "try-restart", server.unit()])
+      .args(["--user", "try-restart", UNIT])
       .status()?;
-    ensure!(
-      status.success(),
-      "restarting {} failed: {status}",
-      server.unit()
-    );
+    ensure!(status.success(), "restarting {UNIT} failed: {status}");
   }
   Ok(())
 }
 
 fn run() -> Result<ExitCode> {
   let args: Vec<_> = env::args().skip(1).collect();
-  let server = match args.first().map(String::as_str) {
-    Some("codex") => Server::Codex,
-    Some("t3code") => Server::T3Code,
-    _ => bail!("expected codex or t3code"),
-  };
   match args.as_slice() {
-    [_, flag, pid] if flag == "--check" => {
-      let idle = server.idle(pid.parse().context("invalid PID")?)?;
-      Ok(if idle {
-        ExitCode::SUCCESS
-      } else {
-        ExitCode::FAILURE
-      })
-    }
-    [_, marker] if marker.contains("_NIX_UNIT_REVISION=") => {
-      apply(server, marker)?;
+    [server, flag] if server == "t3code" && flag == "--check" => Ok(if is_idle()? {
+      ExitCode::SUCCESS
+    } else {
+      ExitCode::FAILURE
+    }),
+    [server, marker] if server == "t3code" && marker.contains("_NIX_UNIT_REVISION=") => {
+      apply(marker)?;
       Ok(ExitCode::SUCCESS)
     }
-    _ => bail!("expected a unit revision or --check <pid>"),
+    _ => bail!("expected `t3code <revision>` or `t3code --check`"),
   }
 }
 

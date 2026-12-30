@@ -115,7 +115,7 @@ in
   systemd.timers.nixos-cache-retention = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      OnCalendar = "daily";
+      OnCalendar = "weekly";
       Persistent = true;
       RandomizedDelaySec = "1h";
     };
@@ -125,7 +125,7 @@ in
     {
       source = pkgs.writeShellScript "nixos-network-upgrade" ''
         case "$2" in
-          up|vpn-up|vpn-down|dhcp4-change|dhcp6-change|connectivity-change)
+          up)
             ${startUpgrade}
             ;;
         esac

@@ -60,11 +60,11 @@
     };
   };
   systemd.user.timers.docker-build-cache = lib.mkIf config.virtualisation.docker.rootless.enable {
-    description = "Daily rootless Docker build cache prune";
+    description = "Weekly rootless Docker build cache prune";
     wantedBy = [ "timers.target" ];
     unitConfig.ConditionUser = "!@system";
     timerConfig = {
-      OnCalendar = "daily";
+      OnCalendar = "weekly";
       Persistent = true;
       RandomizedDelaySec = "1h";
     };
