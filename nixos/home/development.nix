@@ -21,6 +21,12 @@ in
   ];
 
   home.packages = with pkgs; [
+    dotfilesPackages.dotnet-sdk
+    dotfilesPackages.pulumi-cli
+    dotfilesPackages.pulumi-language-dotnet
+    awscli2
+    kubectl
+    (google-cloud-sdk.withExtraComponents [ google-cloud-sdk.components.gke-gcloud-auth-plugin ])
     nodejs_24 # Includes npm.
     pnpm
     uv
@@ -103,6 +109,8 @@ in
       '';
     })
   ];
+
+  home.sessionVariables.DOTNET_ROOT = "${dotfilesPackages.dotnet-sdk}/share/dotnet";
 
   programs.java = {
     enable = true;

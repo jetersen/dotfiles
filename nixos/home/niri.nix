@@ -46,11 +46,6 @@ in
         include "cfg/input.kdl"
         include "cfg/misc.kdl"
 
-        environment {
-          QT_QPA_PLATFORMTHEME "xdgdesktopportal"
-          QT_QPA_PLATFORMTHEME_QT6 "xdgdesktopportal"
-        }
-
         ${lib.concatMapStringsSep "\n" workspaceDeclaration [
           "browser"
           "chat"

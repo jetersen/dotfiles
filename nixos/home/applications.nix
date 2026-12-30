@@ -1,5 +1,4 @@
 {
-  dotfilesPackages,
   lib,
   pkgs,
   pkgsUnstable,
@@ -36,7 +35,6 @@ in
     tiny-rdm
     rustdesk-flutter
     pkgsUnstable.discord
-    dotfilesPackages.dotnet-sdk
     (symlinkJoin {
       name = "${pkgsUnstable.proton-pass-cli.name}-desktop";
       paths = [ pkgsUnstable.proton-pass-cli ];
@@ -46,17 +44,9 @@ in
         wrapProgram "$out/bin/pass-cli" --set-default PROTON_PASS_LINUX_KEYRING dbus
       '';
     })
-    dotfilesPackages.pulumi-cli
-    dotfilesPackages.pulumi-language-dotnet
-    awscli2
-    kubectl
-    (google-cloud-sdk.withExtraComponents [ google-cloud-sdk.components.gke-gcloud-auth-plugin ])
   ];
 
-  home.sessionVariables = {
-    NIXOS_OZONE_WL = "1";
-    DOTNET_ROOT = "${dotfilesPackages.dotnet-sdk}/share/dotnet";
-  };
+  home.sessionVariables.NIXOS_OZONE_WL = "1";
 
   programs.zed-editor = {
     enable = true;
