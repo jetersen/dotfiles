@@ -5,13 +5,17 @@
     ":semanticCommits",
     "local>jetersen/homelab//.renovate/forgejo.json"
   ],
+  "timezone": "Europe/Copenhagen",
+  "schedule": [
+    "before 6am"
+  ],
   "nix": {
     "enabled": true
   },
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": [
-      "at any time"
+      "before 6am"
     ],
     "automerge": true
   },
@@ -201,7 +205,10 @@
         "digest"
       ],
       "groupName": "Agent skills",
-      "groupSlug": "agent-skills"
+      "groupSlug": "agent-skills",
+      "schedule": [
+        "at any time"
+      ]
     },
     {
       "matchPackageNames": [
@@ -299,6 +306,19 @@
           "nix": {}
         }
       }
+    },
+    {
+      "description": "Deliver AI CLIs and Tabularis immediately without waiting for the daily batch",
+      "matchPackageNames": [
+        "antigravity-cli",
+        "@anthropic-ai/claude-code",
+        "openai/codex",
+        "pingdotgg/t3code",
+        "TabularisDB/tabularis"
+      ],
+      "schedule": [
+        "at any time"
+      ]
     },
     {
       "description": "Merge Nix dependency updates after the NixOS build passes",

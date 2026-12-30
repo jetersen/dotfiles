@@ -29,6 +29,11 @@
   # This desktop stays on the homelab LAN; use its local service VIPs directly.
   services.tailscale.extraSetFlags = [ "--accept-routes=false" ];
   nix.settings = {
+    # Permit distributed Nix builds from Framework over Tailscale SSH.
+    trusted-users = [
+      "root"
+      "joseph"
+    ];
     substituters = [
       "https://cache.lantian.pub/lantian?priority=45"
       "https://cache.xinux.uz?priority=50"

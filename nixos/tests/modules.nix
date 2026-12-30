@@ -227,6 +227,13 @@ let
       && framework.zramSwap.memoryPercent == 25
       && elem "w /sys/class/power_supply/BAT1/charge_control_end_threshold - - - - 80" framework.systemd.tmpfiles.rules
       && lib.hasInfix ''KERNEL=="BAT1", TEST=="charge_control_end_threshold", ATTR{charge_control_end_threshold}="80"'' framework.services.udev.extraRules
+      && framework.nix.distributedBuilds
+      && framework.nix.settings.builders-use-substitutes
+      && lib.any (
+        m: m.hostName == "rocket.rockhopper-bleak.ts.net" && m.protocol == "ssh-ng"
+      ) framework.nix.buildMachines
+      && framework.programs.ssh.knownHosts ? "rocket.rockhopper-bleak.ts.net"
+      && elem "joseph" rocket.nix.settings.trusted-users
     )
     ++ check "Rocket: keep CachyOS caches behind Attic in substituter priority" (
       elem "https://cache.lantian.pub/lantian?priority=45" rocket.nix.settings.substituters

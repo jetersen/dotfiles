@@ -41,6 +41,36 @@
   services.openssh.openFirewall = false;
   networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [ 22 ];
 
+  # Offload heavy local Nix builds to Rocket over Tailscale SSH when reachable;
+  # fast timeout falls back cleanly to local builds when offline.
+  programs.ssh = {
+    knownHosts."rocket.rockhopper-bleak.ts.net".publicKeyFile = ../../keys/rocket-host.pub;
+    extraConfig = ''
+      Host rocket.rockhopper-bleak.ts.net
+        ConnectTimeout 5
+    '';
+  };
+  nix = {
+    distributedBuilds = true;
+    settings.builders-use-substitutes = true;
+    buildMachines = [
+      {
+        hostName = "rocket.rockhopper-bleak.ts.net";
+        protocol = "ssh-ng";
+        sshUser = "joseph";
+        systems = [ "x86_64-linux" ];
+        maxJobs = 8;
+        speedFactor = 2;
+        supportedFeatures = [
+          "nixos-test"
+          "benchmark"
+          "big-parallel"
+          "kvm"
+        ];
+      }
+    ];
+  };
+
   # Keep handling the closed laptop from waking it through its touch inputs,
   # and cap battery charging at 80% for mostly-docked use.
   services.udev.extraRules = ''
