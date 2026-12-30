@@ -3,13 +3,13 @@
     "antigravity-cli-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-m3OhTzXM1fhQOQAA06if1c5glUVPGbv1I6H+DovaCW0=",
+        "narHash": "sha256-J5fZvgb8u9YC2mPYEnfAJry9UuRxywjakZTBvxcEf90=",
         "type": "file",
-        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.5-6320729260687360/linux-x64/cli_linux_x64.tar.gz"
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.6-5246849309868032/linux-x64/cli_linux_x64.tar.gz"
       },
       "original": {
         "type": "file",
-        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.5-6320729260687360/linux-x64/cli_linux_x64.tar.gz"
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.6-5246849309868032/linux-x64/cli_linux_x64.tar.gz"
       }
     },
     "apicompat-source": {
