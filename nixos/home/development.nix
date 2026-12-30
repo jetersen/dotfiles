@@ -17,6 +17,7 @@
     (google-cloud-sdk.withExtraComponents [ google-cloud-sdk.components.gke-gcloud-auth-plugin ])
     nodejs_24 # Includes npm.
     pnpm
+    python3
     uv
     powershell
     just

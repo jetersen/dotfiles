@@ -50,7 +50,7 @@ let
       && !c.documentation.man.cache.enable
       && !c.services.speechd.enable
       && !(home.xdg.configFile ? "dms/plugins/storageMonitor")
-      && !elem pkgs.python3 home.home.packages
+      && elem pkgs.python3 home.home.packages
       && !elem pkgs.ansible home.home.packages
       && !elem pkgs.python3Packages.ansible-core home.home.packages
       && !elem pkgs.dotnet-outdated home.home.packages
