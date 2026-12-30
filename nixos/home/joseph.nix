@@ -14,6 +14,7 @@
     ./nix-index.nix
     ./shell.nix
     ./ssh.nix
+    ./t3code.nix
     ./prompt.nix
     ./applications.nix
   ];

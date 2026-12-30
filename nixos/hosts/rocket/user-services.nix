@@ -1,13 +1,9 @@
 { pkgs, ... }:
 let
-  t3Port = 3773;
   userMemoryLow = "2G";
   t3MemoryLow = "1536M";
 in
 {
-  # Preserve localhost clients while admitting remote T3 traffic only over Tailscale.
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ t3Port ];
-
   # Reclaim protection is bounded by every ancestor of the T3 service.
   systemd.slices = {
     user = {
@@ -63,46 +59,16 @@ in
     '';
   };
 
-  home-manager.users.joseph =
-    { config, dotfilesPackages, ... }:
-    let
-      inherit (dotfilesPackages) t3code;
-      t3Service = import ../../home/t3code.nix { inherit pkgs dotfilesPackages; };
-      desktop = {
-        name = "T3 Code";
-        exec = "${t3code}/bin/t3code-desktop %U";
-        icon = "t3code";
-        terminal = false;
-        categories = [ "Development" ];
-        mimeType = [ "x-scheme-handler/t3code" ];
-        settings.StartupWMClass = "t3code";
-      };
-    in
-    {
-      systemd.user = t3Service {
-        homeDir = config.home.homeDirectory;
-        execArgs = "--no-browser --tailscale-serve --host 0.0.0.0 --port ${toString t3Port}";
-        extraUnit.After = [ "network.target" ];
-        extraService = {
-          Type = "simple";
-          OOMPolicy = "continue";
-          MemoryLow = t3MemoryLow;
-          OOMScoreAdjust = -1000;
-          ManagedOOMPreference = "omit";
-          CPUWeight = 1000;
-          IOWeight = 1000;
-        };
-      };
-
-      # The desktop uses ~/.t3 with its local server disabled. Retain URL-handler names.
-      xdg.desktopEntries = {
-        t3code = desktop;
-        t3code-url-handler = desktop // {
-          noDisplay = true;
-        };
-        "com.t3tools.T3Code" = desktop // {
-          noDisplay = true;
-        };
-      };
+  home-manager.users.joseph.dotfiles.t3code = {
+    extraUnit.After = [ "network.target" ];
+    extraService = {
+      Type = "simple";
+      OOMPolicy = "continue";
+      MemoryLow = t3MemoryLow;
+      OOMScoreAdjust = -1000;
+      ManagedOOMPreference = "omit";
+      CPUWeight = 1000;
+      IOWeight = 1000;
     };
+  };
 }

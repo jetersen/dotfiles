@@ -5,7 +5,6 @@ let
   framework = configurations.framework.config;
   rocket = configurations.rocket.config;
   rocketUnits = rocket.home-manager.users.joseph.systemd.user.services;
-  laptopUnits = framework.home-manager.users.joseph.systemd.user.services;
   socket = "/run/user/${toString rocket.users.users.joseph.uid}/pipewire-0";
 
   # Test relationships between modules that can each evaluate successfully alone.
@@ -141,6 +140,38 @@ let
       && c.programs.dux-files.enable
       && c.xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" == "dfiles"
     )
+    ++
+      checkHost "start T3 locally, expose it via Tailscale Serve and protect core services under pressure"
+        (
+          let
+            units = home.systemd.user.services;
+          in
+          c.users.users.joseph.linger
+          && c.boot.kernel.sysctl."fs.inotify.max_user_watches" >= 1048576
+          && lib.hasSuffix " serve --no-browser --host 127.0.0.1 --port 3773" (
+            head units.t3code.Service.ExecStart
+          )
+          && units.t3code.Unit.X-SwitchMethod == "keep-old"
+          && units.t3code-idle-update.Service.Type == "oneshot"
+          && home.systemd.user.timers.t3code-idle-update.Install.WantedBy != [ ]
+          && elem "t3code.service" units.t3code-serve.Install.WantedBy
+          && lib.hasInfix "tailscale wait" units.t3code-serve.Service.ExecStartPre
+          && lib.hasSuffix "tailscale serve --https=443 http://127.0.0.1:3773" (
+            head units.t3code-serve.Service.ExecStart
+          )
+          && units.t3code-serve.Service.Restart == "always"
+          && !elem 3773 c.networking.firewall.allowedTCPPorts
+          && !elem 3773 (c.networking.firewall.interfaces.${ts.interfaceName}.allowedTCPPorts or [ ])
+          && !lib.any (
+            range: range.from <= 3773 && range.to >= 3773
+          ) c.networking.firewall.allowedTCPPortRanges
+          && !(home.xdg.desktopEntries ? t3code)
+          && lib.all (name: services.${name}.serviceConfig.OOMScoreAdjust == -1000) [
+            "sshd"
+            "tailscaled"
+            "NetworkManager"
+          ]
+        )
     ++ checkHost "share managed agent skills across Codex, Claude and Antigravity" (
       let
         skillFiles = lib.filterAttrs (name: _: lib.hasPrefix ".agents/skills/" name) home.home.file;
@@ -171,46 +202,12 @@ let
       "framework"
       "rocket"
     ]
-    ++ check "Framework: start T3 locally even when offline and retry HTTPS independently" (
-      framework.users.users.joseph.linger
-      && lib.hasSuffix " serve --no-browser --host 127.0.0.1 --port 3773" (
-        head laptopUnits.t3code.Service.ExecStart
-      )
-      && elem "t3code.service" laptopUnits.t3code-serve.Install.WantedBy
-      && lib.hasInfix "tailscale wait" laptopUnits.t3code-serve.Service.ExecStartPre
-      && lib.hasSuffix "tailscale serve --https=443 http://127.0.0.1:3773" (
-        head laptopUnits.t3code-serve.Service.ExecStart
-      )
-      && laptopUnits.t3code-serve.Service.Restart == "always"
-    )
-    ++ check "Rocket: restrict the direct T3 listener to the tailnet firewall" (
-      lib.hasInfix "--tailscale-serve --host 0.0.0.0 --port 3773" (
-        head rocketUnits.t3code.Service.ExecStart
-      )
-      &&
-        elem 3773
-          rocket.networking.firewall.interfaces.${rocket.services.tailscale.interfaceName}.allowedTCPPorts
-      && !elem 3773 rocket.networking.firewall.allowedTCPPorts
-      && !lib.any (
-        range: range.from <= 3773 && range.to >= 3773
-      ) rocket.networking.firewall.allowedTCPPortRanges
-    )
-    ++ check "Rocket: stage updates without interrupting active agents" (
-      rocketUnits.t3code.Unit.X-SwitchMethod == "keep-old"
-      && rocketUnits.t3code-idle-update.Service.Type == "oneshot"
-      && rocket.home-manager.users.joseph.systemd.user.timers.t3code-idle-update.Install.WantedBy != [ ]
-    )
-    ++ check "Rocket: keep the desktop manager, T3 and remote access protected under pressure" (
+    ++ check "Rocket: keep the desktop manager and T3 protected under pressure" (
       !rocket.systemd.services."user@1000".restartIfChanged
       && rocket.systemd.user.settings.Manager.DefaultOOMScoreAdjust > 0
       && rocketUnits.t3code.Service.OOMScoreAdjust == -1000
       && rocketUnits.t3code.Service.MemoryLow == rocket.systemd.user.slices.app.sliceConfig.MemoryLow
-      && lib.all (name: rocket.systemd.services.${name}.serviceConfig.OOMScoreAdjust == -1000) [
-        "user@1000"
-        "sshd"
-        "tailscaled"
-        "NetworkManager"
-      ]
+      && rocket.systemd.services."user@1000".serviceConfig.OOMScoreAdjust == -1000
     )
     ++ check "Rocket: keep state on the data SSD" (
       rocketUnits.agent-backup.Unit.ConditionPathIsMountPoint == "/media/games"

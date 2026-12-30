@@ -13,8 +13,9 @@
     inputs.self.nixosModules.secure-boot
     inputs.nixos-hardware.nixosModules.framework-intel-core-ultra-series3
     ./hardware-configuration.nix
-    ./disk.nix
   ];
+
+  dotfiles.storage.device = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S6Z2NJ0W701198W";
 
   dotfiles.dms.patchScreenIdle = true;
 
@@ -71,7 +72,6 @@
   home-manager.users.joseph = {
     imports = [
       ./displays.nix
-      ./t3code.nix
     ];
     dotfiles.prompt.showBattery = true;
     # Reuse the work dock's serial-based names, independent of connector numbering.

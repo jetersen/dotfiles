@@ -29,21 +29,38 @@
     timeout = lib.mkDefault 0;
   };
   boot.kernelParams = [ "zswap.enabled=0" ];
+  boot.kernel.sysctl = {
+    "fs.inotify.max_user_watches" = 10485760;
+    "fs.inotify.max_user_instances" = 8192;
+    "fs.inotify.max_queued_events" = 262144;
+  };
   zramSwap = {
     enable = true;
     priority = lib.mkDefault 100;
   };
+  # Keep the remote recovery path resident when desktop workloads exhaust memory.
+  # Protection must also be allocated at the parent slice.
+  systemd.slices.system.sliceConfig.MemoryMin = "1G";
   # Bound system history while retaining recent rollbacks and the booted system.
   nix.gc = {
     automatic = true;
     dates = "weekly";
     randomizedDelaySec = "1h";
   };
-  systemd.services.nix-gc.preStart = ''
-    ${
-      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.workstation-tools
-    }/bin/workstation-deploy prune --nix-env ${config.nix.package}/bin/nix-env
-  '';
+  systemd.services = {
+    nix-gc.preStart = ''
+      ${
+        inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.workstation-tools
+      }/bin/workstation-deploy prune --nix-env ${config.nix.package}/bin/nix-env
+    '';
+  }
+  // lib.genAttrs [ "sshd" "tailscaled" "NetworkManager" ] (name: {
+    serviceConfig = {
+      MemoryMin = if name == "tailscaled" then "512M" else "128M";
+      OOMScoreAdjust = -1000;
+      ManagedOOMPreference = "omit";
+    };
+  });
 
   time.timeZone = "Europe/Copenhagen";
   i18n.defaultLocale = "en_DK.UTF-8";
