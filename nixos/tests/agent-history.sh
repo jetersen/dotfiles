@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 set -euo pipefail
 [[ ${NIX_BUILD_TOP:-} == "$PWD" && $HOME == "$TMPDIR/home" ]] || exit 2
 source_dir=$HOME/.t3/userdata

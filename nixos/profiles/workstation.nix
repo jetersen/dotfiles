@@ -2,6 +2,7 @@
 { lib, pkgs, ... }:
 {
   imports = [
+    ../modules/pc2mqtt.nix
     ../modules/tailscale.nix
     ../modules/virtualisation.nix
     ../modules/gitops.nix

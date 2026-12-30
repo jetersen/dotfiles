@@ -1,5 +1,4 @@
 {
-  extraRightWidgets ? [ ],
   enableFprint ? false,
 }:
 {
@@ -33,18 +32,15 @@
             inherit id;
             enabled = true;
           })
-          (
-            [
-              "systemTray"
-              "clipboard"
-              "cpuUsage"
-              "memUsage"
-              "notificationButton"
-              "privacyIndicator"
-              "controlCenterButton"
-            ]
-            ++ extraRightWidgets
-          );
+          [
+            "systemTray"
+            "clipboard"
+            "cpuUsage"
+            "memUsage"
+            "notificationButton"
+            "privacyIndicator"
+            "controlCenterButton"
+          ];
       spacing = 0;
       innerPadding = 0;
       bottomGap = 0;

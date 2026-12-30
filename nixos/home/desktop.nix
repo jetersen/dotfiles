@@ -6,7 +6,11 @@
   ...
 }:
 {
-  home.packages = [ dotfilesPackages.unlock-keyring ];
+  home.packages = [
+    (pkgs.writeShellScriptBin "unlock-keyring" ''
+      exec ${dotfilesPackages.session-tools}/bin/session-tools unlock "$@"
+    '')
+  ];
 
   home.pointerCursor = {
     enable = true;
@@ -28,7 +32,16 @@
 
   xdg.userDirs.enable = true;
   xdg.userDirs.createDirectories = true;
-  home.file."Pictures/Wallpapers".source = import ./wallpapers.nix { inherit pkgs; };
+  # Keep wallpaper binaries outside dotfiles and verify downloads with Nix.
+  home.file."Pictures/Wallpapers".source = pkgs.linkFarm "wallpapers" [
+    {
+      name = "clearnight.jpg";
+      path = pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/zhichaoh/catppuccin-wallpapers/1023077979591cdeca76aae94e0359da1707a60e/landscapes/Clearnight.jpg";
+        hash = "sha256-scfoYBzVdRH4NytizwI938JFbfayeIdsne0FYCdsnfk=";
+      };
+    }
+  ];
   # Dux hides non-default NoDisplay handlers from its Open With suggestions.
   xdg.desktopEntries."dev.duxlabs.shell.notepad" = {
     name = "DMS Notepad";

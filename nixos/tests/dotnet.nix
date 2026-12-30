@@ -5,7 +5,7 @@
 }:
 let
   sdk = inputs.self.packages.x86_64-linux.dotnet-sdk;
-  sdk11Version = inputs.self.packages.x86_64-linux.dotnet-sdk_11.version;
+  sdk11Version = pkgs.dotnet-sdk_11.version;
 in
 assert builtins.all
   (

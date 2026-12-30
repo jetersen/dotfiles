@@ -1,6 +1,5 @@
 {
   agentSkillSources,
-  config,
   dotfilesPackages,
   lib,
   osConfig,
@@ -8,13 +7,10 @@
   ...
 }:
 let
+  jsonMerge = import ../lib/json-merge.nix { inherit lib pkgs; };
   workEnabled = osConfig.dotfiles.work.enable;
   mcpPolicy = {
-    remove = [
-      "rea"
-      "codegraph"
-    ]
-    ++ lib.optional (!workEnabled) "victorialogs";
+    remove = lib.optional (!workEnabled) "victorialogs";
     servers = lib.optionalAttrs workEnabled {
       victorialogs = {
         type = "http";
@@ -29,54 +25,25 @@ let
     '';
   };
   t3FontFamily = "Inter Variable, Noto Color Emoji";
-  t3Typography = {
-    fontFamilyComposer = t3FontFamily;
-    fontFamilySans = t3FontFamily;
-  };
-  configureT3Typography = pkgs.writeShellApplication {
+  configureT3Typography = jsonMerge.mkApp {
     name = "configure-t3-typography";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.jq
-    ];
-    text = ''
-      umask 077
-      directory="$HOME/.t3/userdata"
-      mkdir -p "$directory"
-      settings="$directory/client-settings.json"
-      input=/dev/stdin
-      if [[ -s "$settings" ]]; then input="$settings"; fi
-      temporary=$(mktemp "$directory/.typography.XXXXXX")
-      trap 'rm -f "$temporary"' EXIT
-      jq --argjson typography ${lib.escapeShellArg (builtins.toJSON t3Typography)} \
-        '. + $typography' "$input" <<< '{}' > "$temporary"
-      if ! cmp -s "$temporary" "$settings"; then mv "$temporary" "$settings"; fi
-    '';
+    target = "$HOME/.t3/userdata/client-settings.json";
+    private = true;
+    filter = ". + $overlay[0]";
+    overlay = {
+      fontFamilyComposer = t3FontFamily;
+      fontFamilySans = t3FontFamily;
+    };
   };
   # Claude Code rewrites settings.json, so merge the managed keys into it.
-  claudeSettings.attribution = {
-    commit = "";
-    pr = "";
-  };
-  configureClaudeSettings = pkgs.writeShellApplication {
+  configureClaudeSettings = jsonMerge.mkApp {
     name = "configure-claude-settings";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.jq
-    ];
-    text = ''
-      umask 077
-      directory="$HOME/.claude"
-      mkdir -p "$directory"
-      settings="$directory/settings.json"
-      input=/dev/stdin
-      if [[ -s "$settings" ]]; then input="$settings"; fi
-      temporary=$(mktemp "$directory/.settings.XXXXXX")
-      trap 'rm -f "$temporary"' EXIT
-      jq --argjson managed ${lib.escapeShellArg (builtins.toJSON claudeSettings)} \
-        '. * $managed' "$input" <<< '{}' > "$temporary"
-      if ! cmp -s "$temporary" "$settings"; then mv "$temporary" "$settings"; fi
-    '';
+    target = "$HOME/.claude/settings.json";
+    private = true;
+    overlay.attribution = {
+      commit = "";
+      pr = "";
+    };
   };
 in
 {
@@ -119,12 +86,12 @@ in
         // lib.genAttrs dotfilesPackages.pstack.skillNames (name: "${dotfilesPackages.pstack}/${name}")
         // lib.genAttrs dotfilesPackages.tstack.skillNames (name: "${dotfilesPackages.tstack}/${name}")
         // {
+          inherit (dotfilesPackages) worktree-audit;
           gh-stack = pkgs.gh-stack.src + "/skills/gh-stack";
           neon-loop = ../assets/skills/neon-loop;
           t3-completion-notifier = ../assets/skills/t3-completion-notifier;
           temporary-resources = ../assets/skills/temporary-resources;
           work-tailnet = ../assets/skills/work-tailnet;
-          worktree-audit = dotfilesPackages.worktree-audit;
         }
       );
 }

@@ -80,10 +80,6 @@
       url = "git+https://github.com/unmango/pulumipkgs.git?rev=7d5f173e8437530bcaadca207184849390a95f1a&shallow=1";
       flake = false;
     };
-    dms-storage-monitor = {
-      url = "git+https://github.com/jetersen/dms-storage-monitor.git?rev=1732a2de807e64e98480d46b75ae76d9bb34b092&shallow=1";
-      flake = false;
-    };
     skill-finder = {
       url = "git+https://github.com/vercel-labs/skills.git?rev=d39719a60cc463f507bec94c362b15b2bdd08a4e&shallow=1";
       flake = false;
@@ -183,9 +179,6 @@
     }:
     let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      rustTool = pkgs.callPackage ./nixos/packages/rust-tool.nix {
-        craneLib = inputs.crane.mkLib pkgs;
-      };
       lanzabooteSystemProfiles = import ./nixos/lib/lanzaboote-system-profiles.nix {
         inherit inputs pkgs;
       };
@@ -193,251 +186,24 @@
         inherit (pkgs.stdenv.hostPlatform) system;
         config.allowUnfree = true;
       };
-      locked = builtins.fromJSON (builtins.readFile ./flake.lock);
-      githubReleaseTag =
-        input:
-        builtins.head (
-          builtins.match ".*/releases/download/([^/]+)/[^/]+" locked.nodes.${input}.locked.url
-        );
-      nugetTool =
-        inputName: pname: nugetName:
-        pkgs.callPackage ./nixos/packages/nuget-tool.nix {
-          inherit pname nugetName;
-          source = inputs.${inputName};
-          # Keep the URL in flake.nix as the single version pin for Renovate.
-          version = builtins.head (
-            builtins.match ".*/([^/]+)/[^/]+[.]nupkg" locked.nodes.${inputName}.locked.url
-          );
-        };
     in
     {
-      formatter.x86_64-linux = pkgs.nixfmt;
+      formatter.x86_64-linux = pkgs.nixfmt-tree;
       checks.x86_64-linux = import ./nixos/tests {
         inherit pkgs inputs;
       };
-      packages.x86_64-linux.installer-iso =
-        inputs.self.nixosConfigurations.installer.config.system.build.isoImage;
-      packages.x86_64-linux.nixos-anywhere = pkgs.nixos-anywhere;
-      packages.x86_64-linux.dotnet-sdk_11 = pkgs.dotnet-sdk_11;
-      packages.x86_64-linux.dotnet-sdk = pkgs.dotnetCorePackages.combinePackages [
-        inputs.self.packages.x86_64-linux.dotnet-sdk_11
-        pkgs.dotnet-sdk_10
-      ];
-      packages.x86_64-linux.lanzaboote-system-profiles = lanzabooteSystemProfiles.packages.lzbt;
-      packages.x86_64-linux.lanzaboote-system-profiles-vm =
-        lanzabooteSystemProfiles.checks.tests.system-profiles;
-      packages.x86_64-linux.lanzaboote-system-profiles-boot-counting-vm =
-        lanzabooteSystemProfiles.checks.tests.system-profiles-boot-counting;
-      packages.x86_64-linux.lanzaboote-protected-system-vm =
-        lanzabooteSystemProfiles.checks.tests.protected-system;
-      packages.x86_64-linux.ssh-to-age = pkgs.ssh-to-age;
-      packages.x86_64-linux.vite-plus = pkgs.callPackage ./nixos/packages/vite-plus.nix {
-        src = inputs.vite-plus-source;
-        version = pkgs.lib.removePrefix "v" (githubReleaseTag "vite-plus-source");
+      packages.x86_64-linux = import ./nixos/packages {
+        inherit
+          inputs
+          pkgs
+          pkgsUnstable
+          lanzabooteSystemProfiles
+          ;
       };
-      packages.x86_64-linux.proton-ge = pkgsUnstable.proton-ge-bin;
-      packages.x86_64-linux.microfetch = pkgs.callPackage ./nixos/packages/microfetch.nix { };
-      packages.x86_64-linux.pstack = pkgs.callPackage ./nixos/packages/pstack.nix {
-        src = inputs.pstack + "/pstack";
-      };
-      packages.x86_64-linux.session-tools = rustTool {
-        src = ./nixos/packages/session-tools;
-        buildInputs = [
-          pkgs.sqlite
-          pkgs.dbus
-        ];
-        checkInputs = [
-          pkgs.dbus
-          pkgs.gnome-keyring
-        ];
-        description = "Desktop and agent session helpers";
-        extra.TEST_KEYRING = "1";
-      };
-      packages.x86_64-linux.worktree-audit = pkgs.callPackage ./nixos/packages/worktree-audit.nix {
-        workstationTools = inputs.self.packages.x86_64-linux.workstation-tools;
-        sessionTools = inputs.self.packages.x86_64-linux.session-tools;
-      };
-      packages.x86_64-linux.tstack = pkgs.callPackage ./nixos/packages/tstack.nix {
-        src = inputs.tstack;
-      };
-      packages.x86_64-linux.music-assistant-desktop = pkgsUnstable.music-assistant-desktop;
-      packages.x86_64-linux.pc2mqtt = pkgs.callPackage ./nixos/packages/pc2mqtt.nix {
-        craneLib = inputs.crane.mkLib pkgs;
-      };
-      packages.x86_64-linux.topf = pkgs.topf;
-      packages.x86_64-linux.unlock-keyring = pkgs.callPackage ./nixos/packages/unlock-keyring.nix {
-        sessionTools = inputs.self.packages.x86_64-linux.session-tools;
-      };
-      packages.x86_64-linux.freelens = pkgs.callPackage ./nixos/packages/freelens.nix {
-        src = inputs.freelens-source;
-        version = pkgs.lib.removePrefix "v" (githubReleaseTag "freelens-source");
-      };
-      packages.x86_64-linux.dotnet-lambda =
-        nugetTool "lambda-tools-source" "dotnet-lambda"
-          "Amazon.Lambda.Tools";
-      packages.x86_64-linux.dotnet-script =
-        nugetTool "dotnet-script-source" "dotnet-script"
-          "dotnet-script";
-      packages.x86_64-linux.central-pkg-converter =
-        nugetTool "central-pkg-converter-source" "central-pkg-converter"
-          "centralisedpackageconverter";
-      packages.x86_64-linux.dotnet-counters =
-        nugetTool "dotnet-counters-source" "dotnet-counters"
-          "dotnet-counters";
-      packages.x86_64-linux.dotnet-trace = nugetTool "dotnet-trace-source" "dotnet-trace" "dotnet-trace";
-      packages.x86_64-linux.dotnet-stack = nugetTool "dotnet-stack-source" "dotnet-stack" "dotnet-stack";
-      packages.x86_64-linux.apicompat =
-        nugetTool "apicompat-source" "apicompat"
-          "microsoft.dotnet.apicompat.tool";
-      packages.x86_64-linux.snitch = pkgs.callPackage ./nixos/packages/snitch.nix {
-        source = inputs.snitch-source;
-      };
-      packages.x86_64-linux.varlock = pkgs.callPackage ./nixos/packages/varlock.nix {
-        src = inputs.varlock-source;
-        version = pkgs.lib.removePrefix "varlock@" (githubReleaseTag "varlock-source");
-      };
-      packages.x86_64-linux.claude-code = pkgsUnstable.claude-code.overrideAttrs (previous: {
-        version = builtins.head (
-          builtins.match ".*/claude-code-releases/([0-9]+\\.[0-9]+\\.[0-9]+)/linux-x64/claude\\.zst" locked.nodes.claude-code-source.locked.url
-        );
-        src = inputs.claude-code-source;
-        passthru = builtins.removeAttrs previous.passthru [ "updateScript" ];
-        meta = previous.meta // {
-          platforms = [ "x86_64-linux" ];
-        };
-      });
-      packages.x86_64-linux.antigravity-cli = pkgsUnstable.antigravity-cli.overrideAttrs (previous: {
-        version = builtins.head (
-          builtins.match ".*/antigravity-cli/([0-9]+\\.[0-9]+\\.[0-9]+)-[^/]+/.*" locked.nodes.antigravity-cli-source.locked.url
-        );
-        src = inputs.antigravity-cli-source;
-        unpackCmd = ''tar -xzf "$curSrc"'';
-        passthru = builtins.removeAttrs previous.passthru [
-          "sources"
-          "updateScript"
-        ];
-        meta = previous.meta // {
-          platforms = [ "x86_64-linux" ];
-        };
-      });
-      # Use the complete upstream layout while nixpkgs trails the CLI release.
-      packages.x86_64-linux.codex = pkgs.stdenvNoCC.mkDerivation {
-        pname = "codex";
-        version = builtins.head (
-          builtins.match ".*/rust-v([^/]+)/[^/]+[.]tar[.]gz" locked.nodes.codex-cli.locked.url
-        );
-        src = inputs.codex-cli;
-        nativeBuildInputs = [ pkgs.installShellFiles ];
-        unpackPhase = ''
-          tar -xzf "$src"
-        '';
-        installPhase = ''
-          runHook preInstall
-          mkdir -p "$out"
-          cp -a bin codex-package.json codex-path codex-resources "$out/"
-          installShellCompletion --cmd codex \
-            --bash <("$out/bin/codex" completion bash) \
-            --fish <("$out/bin/codex" completion fish) \
-            --zsh <("$out/bin/codex" completion zsh)
-          runHook postInstall
-        '';
-        # Preserve the packaged executables for the app-server's identity checks.
-        dontFixup = true;
-        doInstallCheck = true;
-        nativeInstallCheckInputs = [ pkgs.versionCheckHook ];
-        meta = pkgsUnstable.codex.meta;
-      };
-      # Upstream's Nix manifest can lag behind its published CLI release.
-      packages.x86_64-linux.aspire-cli = inputs.aspire.packages.x86_64-linux.aspire-cli.overrideAttrs {
-        src = inputs.aspire-cli-source;
-        # File inputs have no extension. Isolate the archive contents so upstream's
-        # recursive install does not copy Nix's build-directory env-vars file.
-        unpackCmd = ''mkdir source; tar -xzf "$curSrc" -C source'';
-        sourceRoot = "source";
-        version = builtins.head (
-          builtins.match ".*/v([^/]+)/[^/]+[.]tar[.]gz" locked.nodes.aspire-cli-source.locked.url
-        );
-      };
-      packages.x86_64-linux.t3code = pkgs.callPackage ./nixos/packages/t3code.nix {
-        cliArchive = inputs.t3code-cli;
-        desktopImage = inputs.t3code-desktop;
-        cliUrl = locked.nodes.t3code-cli.locked.url;
-        desktopUrl = locked.nodes.t3code-desktop.locked.url;
-        codex = inputs.self.packages.x86_64-linux.codex;
-        claude-code = inputs.self.packages.x86_64-linux.claude-code;
-        antigravity-cli = inputs.self.packages.x86_64-linux.antigravity-cli;
-      };
-      packages.x86_64-linux.workstation-tools = rustTool {
-        src = ./nixos/packages/workstation-tools;
-        extra.SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
-        buildInputs = [ pkgs.sqlite ];
-        description = "Workstation deployment and T3 completion tools";
-      };
-      packages.x86_64-linux.agent-idle-update =
-        pkgs.callPackage ./nixos/packages/agent-idle-update.nix
-          { };
-      packages.x86_64-linux.pulumi-schema-tools =
-        pkgs.callPackage ./nixos/packages/pulumi-schema-tools.nix
-          {
-            source = inputs.pulumi-schema-tools-source;
-            version = nixpkgs.lib.removePrefix "refs/tags/v" locked.nodes.pulumi-schema-tools-source.original.ref;
-          };
-      packages.x86_64-linux.pulumi-upgrade-provider =
-        pkgs.callPackage ./nixos/packages/pulumi-upgrade-provider.nix
-          {
-            source = inputs.pulumi-upgrade-provider-source;
-          };
       devShells.x86_64-linux = import ./nixos/dev-shells.nix {
         inherit pkgs;
         dotfilesPackages = inputs.self.packages.x86_64-linux;
       };
-      packages.x86_64-linux.ci-tools = pkgs.buildEnv {
-        name = "dotfiles-ci-tools";
-        paths = [
-          inputs.self.packages.x86_64-linux.workstation-tools
-          pkgs.attic-client
-          pkgsUnstable.nixVersions.latest
-          # Keep the evaluation inputs rooted with the exact tools that publish them.
-          (pkgs.writeTextDir "share/deployment/evaluation-sources.json" (
-            builtins.toJSON [
-              (toString inputs.self.packages.x86_64-linux.pc2mqtt.evaluationSource)
-              (toString lanzabooteSystemProfiles.evaluationSource)
-            ]
-          ))
-        ];
-      };
-      # Retain compiled dependencies in the runner store without uploading the
-      # transitive Cargo vendor trees with the deployment.
-      packages.x86_64-linux.ci-checks = pkgs.linkFarm "workstation-checks" (
-        inputs.self.checks.x86_64-linux
-        // {
-          workstation-deps = inputs.self.packages.x86_64-linux.workstation-tools.cargoArtifacts;
-          session-deps = inputs.self.packages.x86_64-linux.session-tools.cargoArtifacts;
-        }
-      );
-      # Force both full derivations, including assertions, without realizing or
-      # activating the unpublished systems. The only build here is the test set.
-      packages.x86_64-linux.preflight = builtins.deepSeq (map
-        (host: inputs.self.nixosConfigurations.${host}.config.system.build.toplevel.drvPath)
-        [
-          "framework"
-          "rocket"
-        ]
-      ) inputs.self.packages.x86_64-linux.ci-checks;
-      packages.x86_64-linux.ci-extras =
-        let
-          packages = inputs.self.packages.x86_64-linux;
-        in
-        pkgs.linkFarm "workstation-extras" (
-          inputs.self.devShells.x86_64-linux
-          // {
-            pc2mqtt-deps = packages.pc2mqtt.cargoArtifacts;
-          }
-        );
-      packages.x86_64-linux.pulumi-cli = pkgs.callPackage ./nixos/packages/pulumi-cli.nix { };
-      packages.x86_64-linux.pulumi-language-dotnet =
-        pkgs.callPackage "${inputs.pulumi-packages}/pkgs/languages/pulumi-dotnet/package.nix"
-          { };
 
       nixosModules = {
         common = { ... }: {
@@ -458,9 +224,6 @@
               ./nixos/modules/desktop.nix
               inputs.dank-greeter.nixosModules.default
             ];
-            programs.dux-shell.package =
-              lib.mkDefault
-                inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
             environment.systemPackages = [
               inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.beta
               (pkgs.writeShellScriptBin "zen-browser" ''
@@ -500,7 +263,6 @@
                 dotfilesPackages = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
                 dmsSource = inputs.dms;
                 dmsCommonSource = inputs.dms.inputs.dank-qml-common;
-                storageMonitorSource = inputs.dms-storage-monitor;
                 powershellModules = {
                   posh-git = inputs.powershell-posh-git + "/src";
                   cd-extras = inputs.powershell-cd-extras + "/cd-extras";
@@ -512,11 +274,7 @@
               };
             };
           };
-        work = {
-          imports = [
-            ./nixos/profiles/work.nix
-          ];
-        };
+        work = import ./nixos/profiles/work.nix;
         gaming = import ./nixos/profiles/gaming.nix;
         framework = import ./nixos/hosts/framework;
         rocket = import ./nixos/hosts/rocket;
@@ -525,12 +283,12 @@
       nixosConfigurations = {
         rocket = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
+          specialArgs = { inherit inputs pkgsUnstable; };
           modules = [ inputs.self.nixosModules.rocket ];
         };
         framework = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
+          specialArgs = { inherit inputs pkgsUnstable; };
           modules = [ inputs.self.nixosModules.framework ];
         };
         installer = nixpkgs.lib.nixosSystem {

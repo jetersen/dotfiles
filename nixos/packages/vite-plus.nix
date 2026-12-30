@@ -52,5 +52,5 @@ buildFHSEnv {
     pkgs.pnpm
   ];
   runScript = "${cli}/bin/vp";
-  meta = cli.meta;
+  inherit (cli) meta;
 }

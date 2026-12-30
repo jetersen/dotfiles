@@ -21,9 +21,18 @@ let
     "application/x-shellscript"
     "application/x-zerosize"
   ];
+  darkOverride = {
+    hidden = "#a6adc8";
+    "tab.active_background" = "#45475a";
+  };
+  lightOverride = {
+    hidden = "#5c5f77";
+    "tab.active_background" = "#ccd0da";
+  };
 in
 {
   home.packages = with pkgs; [
+    slack
     tiny-rdm
     rustdesk-flutter
     pkgsUnstable.discord
@@ -62,23 +71,53 @@ in
       "nix"
       "powershell"
     ];
-    userSettings =
-      lib.recursiveUpdate
-        (builtins.fromJSON (builtins.readFile ../assets/config/zed/private_settings.json))
-        {
-          auto_update = false;
-          ui_font_size = 16;
-          buffer_font_size = 15;
-          buffer_font_family = "JetBrainsMono Nerd Font";
-          theme = {
-            mode = "system";
-            dark = "DankShell Dark";
-            light = "DankShell Light";
-          };
-          languages.CSharp.language_servers = [ "roslyn" ];
-          languages.Nix.language_servers = [ "nixd" ];
-          languages.Nix.formatter.external.command = "nixfmt";
+    userSettings = {
+      autosave = "on_focus_change";
+      auto_update = false;
+      cli_default_open_behavior = "existing_window";
+      edit_predictions.provider = "copilot";
+      agent = {
+        commit_message_model = {
+          provider = "copilot_chat";
+          model = "gpt-5-mini";
         };
+        commit_message_instructions = "Write a concise imperative commit subject. Add a body only when it clarifies non-obvious context.";
+      };
+      agent_servers = {
+        github-copilot-cli.type = "registry";
+        claude-acp.type = "registry";
+        pi-acp = {
+          type = "registry";
+          default_config_options.thought_level = "low";
+        };
+      };
+      ui_font_size = 16;
+      buffer_font_size = 15;
+      buffer_font_family = "JetBrainsMono Nerd Font";
+      theme = {
+        mode = "system";
+        dark = "DankShell Dark";
+        light = "DankShell Light";
+      };
+      theme_overrides = {
+        "DankShell Dark" = darkOverride;
+        "DankShell Light" = lightOverride;
+        "DankShell Dark Transparent" = darkOverride;
+        "DankShell Light Transparent" = lightOverride;
+      };
+      languages = {
+        CSharp.language_servers = [ "roslyn" ];
+        Nix = {
+          language_servers = [ "nixd" ];
+          formatter.external.command = "nixfmt";
+        };
+        PowerShell = {
+          formatter = "language_server";
+          format_on_save = "on";
+        };
+      };
+      lsp.powershell-es.settings.powershell.codeFormatting.preset = "OTBS";
+    };
   };
 
   xdg.mimeApps = {

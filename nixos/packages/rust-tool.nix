@@ -6,9 +6,11 @@
 }:
 {
   src,
-  buildInputs,
+  buildInputs ? [ ],
+  nativeBuildInputs ? [ pkg-config ],
   checkInputs ? [ ],
   description,
+  mainProgram ? null,
   extra ? { },
 }:
 let
@@ -16,8 +18,7 @@ let
     pname = builtins.baseNameOf src;
     version = "0.1.0";
     src = craneLib.cleanCargoSource src;
-    nativeBuildInputs = [ pkg-config ];
-    inherit buildInputs;
+    inherit nativeBuildInputs buildInputs;
   };
   checks = callPackage ./rust-checks.nix { };
   cargoArtifacts = craneLib.buildDepsOnly common;
@@ -28,11 +29,12 @@ craneLib.buildPackage (
     inherit cargoArtifacts;
     passthru = { inherit cargoArtifacts; };
     nativeCheckInputs = checks.nativeCheckInputs ++ checkInputs;
-    preCheck = checks.preCheck;
+    inherit (checks) preCheck;
     meta = {
       inherit description;
       platforms = lib.platforms.linux;
-    };
+    }
+    // lib.optionalAttrs (mainProgram != null) { inherit mainProgram; };
   }
   // extra
 )

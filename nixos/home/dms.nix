@@ -5,7 +5,6 @@
   osConfig,
   dmsSource,
   dmsCommonSource,
-  storageMonitorSource,
   ...
 }:
 let
@@ -18,40 +17,22 @@ let
   };
   # Dux may cache sibling QML types via the stable Home Manager symlink.
   # Version both entrypoints and import their siblings from the immutable store.
-  wrapPlugin = component: settings: ''
-    version=$(basename "$out")
-    mkdir "$out/$version"
-    for name in ${component} ${settings}; do
-      printf 'import QtQuick\nimport "file:%s" as Packaged\nPackaged.%s {}\n' "$out" "$name" > "$out/$version/$name.qml"
-    done
-    ${lib.getExe pkgs.jq} --arg root "./$version/" '
-      .component = ($root + "${component}.qml") | .settings = ($root + "${settings}.qml")
-    ' "$out/plugin.json" > "$out/manifest"
-    mv "$out/manifest" "$out/plugin.json"
-  '';
   emojiPicker = pkgs.runCommand "dms-emoji-picker" { } ''
     cp -r ${emojiPickerSource}/emojiPicker "$out"
     chmod -R u+w "$out"
     ${pkgs.patch}/bin/patch -d "$out" -p1 < ${../patches/dms/emoji-search.patch}
     cp ${emojiShortcodes}/EmojiShortcodes.js "$out/EmojiShortcodes.js"
     cp ${emojiShortcodes}/LICENSE-gemoji "$out/LICENSE-gemoji"
-    ${pkgs.nodejs}/bin/node ${../../tests/test_emoji_search.mjs} "$out"
-    ${wrapPlugin "EmojiPicker" "EmojiPickerSettings"}
-  '';
-  storageMonitor = pkgs.runCommand "dms-storage-monitor" { } ''
-    cp -r ${storageMonitorSource} "$out"
-    chmod -R u+w "$out"
-    # Standard Python validates state; udisksctl handles actions and authorization.
-    substituteInPlace "$out/services/StorageService.qml" \
-      --replace-fail '"python3"' '"${pkgs.python3}/bin/python3"'
-    substituteInPlace "$out/services/storage_backend.py" \
-      --replace-fail '"lsblk"' '"${pkgs.util-linux}/bin/lsblk"' \
-      --replace-fail '"findmnt"' '"${pkgs.util-linux}/bin/findmnt"' \
-      --replace-fail '"busctl"' '"${pkgs.systemd}/bin/busctl"' \
-      --replace-fail '"udisksctl"' '"${pkgs.udisks2}/bin/udisksctl"'
-    ${wrapPlugin "StorageMonitorWidget" "StorageMonitorSettings"}
-    PYTHONDONTWRITEBYTECODE=1 ${pkgs.python3}/bin/python3 -m unittest discover -s "$out/tests" -v
-    ${pkgs.nodejs}/bin/node "$out/tests/test_power_off_ui.mjs"
+    ${pkgs.nodejs}/bin/node ${../tests/test_emoji_search.mjs} "$out"
+    version=$(basename "$out")
+    mkdir "$out/$version"
+    for name in EmojiPicker EmojiPickerSettings; do
+      printf 'import QtQuick\nimport "file:%s" as Packaged\nPackaged.%s {}\n' "$out" "$name" > "$out/$version/$name.qml"
+    done
+    ${lib.getExe pkgs.jq} --arg root "./$version/" '
+      .component = ($root + "EmojiPicker.qml") | .settings = ($root + "EmojiPickerSettings.qml")
+    ' "$out/plugin.json" > "$out/manifest"
+    mv "$out/manifest" "$out/plugin.json"
   '';
   kdePaletteTemplate = pkgs.writeText "kdeglobals-template.colors" (
     builtins.readFile "${dmsSource}/quickshell/matugen/templates/kcolorscheme.colors"
@@ -71,7 +52,6 @@ let
       dmsCommonSource
       ;
   };
-
 in
 {
   home.activation.configureDms = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
@@ -83,14 +63,7 @@ in
   '';
 
   xdg.configFile = {
-    "dms/plugins/emojiPicker" = {
-      source = emojiPicker;
-      # These immutable assets may already be present from a local trial.
-      force = true;
-    };
-    "dms/plugins/storageMonitor" = lib.mkIf osConfig.dotfiles.work.enable {
-      source = storageMonitor;
-    };
+    "dms/plugins/emojiPicker".source = emojiPicker;
     "matugen/config.toml".source = (pkgs.formats.toml { }).generate "matugen-config.toml" {
       config = { };
       templates.kdeglobals = {
@@ -100,6 +73,5 @@ in
       };
     };
     "dms/themes/catppuccin/theme.json".source = ../assets/config/dms/themes/catppuccin/theme.json;
-
   };
 }

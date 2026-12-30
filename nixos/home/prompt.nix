@@ -17,7 +17,7 @@ let
     command_timeout = 500;
     format = lib.concatStrings [
       "($username$hostname )$directory$git_branch$git_commit$git_state$git_status"
-      "$dotnet$python$nix_shell"
+      "$dotnet$nix_shell"
       "$battery"
       "$cmd_duration$status$line_break$character"
     ];
@@ -62,8 +62,6 @@ let
       diverged = " \${ahead_count}  \${behind_count}";
     };
     dotnet.format = "[.NET $version](#89b4fa) ";
-    nodejs.disabled = true;
-    python.disabled = true;
     nix_shell.format = "[Nix $state](#89dceb) ";
     battery = {
       disabled = !cfg.showBattery;

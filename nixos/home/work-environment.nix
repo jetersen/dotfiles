@@ -7,7 +7,7 @@
   ...
 }:
 let
-  varlock = dotfilesPackages.varlock;
+  inherit (dotfilesPackages) varlock;
 in
 {
   home.file.".config/varlock/work/.env.schema".source =

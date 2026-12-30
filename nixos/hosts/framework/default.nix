@@ -7,7 +7,6 @@
 }:
 {
   imports = [
-    ../../modules/pc2mqtt.nix
     inputs.self.nixosModules.workstation
     inputs.self.nixosModules.work
     inputs.self.nixosModules.encrypted-laptop
@@ -17,11 +16,7 @@
     ./disk.nix
   ];
 
-  programs.dux-shell.package = pkgs.callPackage ../../packages/dms-screen-idle.nix {
-    dms = pkgs.callPackage ../../packages/dms.nix {
-      dms = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
-    };
-  };
+  dotfiles.dms.patchScreenIdle = true;
 
   networking.hostName = "framework";
   services.tailscale = {
@@ -33,8 +28,6 @@
     TS_EXPERIMENTAL_DNS_FALLBACK_PROBE = "example.org";
     TS_EXPERIMENTAL_DNS_FALLBACK_PRIVATE_DOMAINS = "jetersen.dev";
   };
-  users.users.joseph.uid = 1000;
-  users.users.joseph.linger = true;
   # Ethernet and Wi-Fi can share a subnet while Ethernet remains preferred.
   networking.firewall.checkReversePath = "loose";
   boot.kernel.sysctl = {
@@ -71,7 +64,6 @@
   '';
 
   sops.defaultSopsFile = ../../secrets/framework.yaml;
-  sops.secrets.joseph-password.neededForUsers = true;
   # Keep the laptop panel defaults out of the shared workstation desktop.
   environment.etc."greetd/niri_overrides.kdl".text = lib.mkAfter ''
     output "eDP-1" { scale 1.5; }
@@ -92,8 +84,6 @@
       spawn-at-startup "slack" "--ozone-platform=wayland"
     '';
   };
-  users.users.joseph.hashedPasswordFile = config.sops.secrets.joseph-password.path;
-  users.mutableUsers = false;
 
   system.stateVersion = "26.05";
 }

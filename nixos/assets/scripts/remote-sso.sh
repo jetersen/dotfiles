@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 remote_action() {
   local tool=$1 server=$2 context=$3 port=$4 copy_only=$5 config desktop key value
   config=$HOME/.config/argocd/config
@@ -76,6 +77,7 @@ trap 'rm -rf -- "$temp"' EXIT
 remote_desktop "$host" "$limit" "$tool" "$server" "$context" "$port" "$copy_only" > "$temp/bundle"
 exec 9>"$dir/.remote-sso.lock"
 flock -n 9
+# shellcheck disable=SC2154
 if [[ -s $config ]]; then timeout 10 yq -o=json '.' "$config"; else echo '{}'; fi |
   jq -se --arg tool "$tool" -f "$merge_filter" - "$temp/bundle" |
   timeout 10 yq -p=json -o=yaml -P '.' > "$temp/config"

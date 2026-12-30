@@ -7,6 +7,7 @@
   dmsCommonSource,
 }:
 let
+  jsonMerge = import ../lib/json-merge.nix { inherit lib pkgs; };
   dms = lib.escapeShellArg (lib.getExe osConfig.programs.dux-shell.package);
   factoryBinds = pkgs.runCommand "niri-factory-binds.kdl" { } ''
     substitute ${dmsSource}/core/internal/config/embedded/niri-binds.kdl "$out" \
@@ -21,7 +22,6 @@ let
     builtins.toJSON (
       (import ./dms-settings.nix {
         enableFprint = osConfig.services.fprintd.enable;
-        extraRightWidgets = lib.optional osConfig.dotfiles.work.enable "storageMonitor";
       })
       // {
         customThemeFile = "${config.xdg.configHome}/dms/themes/catppuccin/theme.json";
@@ -50,20 +50,16 @@ let
           pkgs.jq
           pkgs.gnugrep
         ]
-      } ${pkgs.bash}/bin/bash ${../../tests/dms-activation.sh} "$target"
+      } ${pkgs.bash}/bin/bash ${../tests/dms-activation.sh} "$target"
     '';
     text = ''
+      ${jsonMerge.shellFunction}
       config_dir="''${XDG_CONFIG_HOME:-$HOME/.config}"
-      mkdir -p "$config_dir/dms" "$config_dir/niri/dms"
-      settings="$config_dir/dms/settings.json"
-      current=/dev/stdin
-      if [[ -s "$settings" ]]; then current="$settings"; fi
-      temporary=$(mktemp "$config_dir/dms/.settings.XXXXXX")
-      trap 'rm -f "$temporary"' EXIT
-      jq --slurpfile overlay ${dmsSettings} --slurpfile appIdDefaults ${dmsAppIdDefaults} \
-        -f ${./merge-dms-settings.jq} \
-        "$current" <<< '{}' > "$temporary"
-      if ! cmp -s "$temporary" "$settings"; then mv "$temporary" "$settings"; fi
+      mkdir -p "$config_dir/niri/dms"
+      merge_json "$config_dir/dms/settings.json" \
+        --slurpfile overlay ${dmsSettings} \
+        --slurpfile appIdDefaults ${dmsAppIdDefaults} \
+        -f ${./merge-dms-settings.jq}
 
       if [[ -s "$config_dir/gtk-3.0/dank-colors.css" && -s "$config_dir/gtk-4.0/dank-colors.css" ]]; then
         export XDG_DATA_DIRS="${pkgs.adw-gtk3}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
@@ -96,27 +92,14 @@ let
       enabled = true;
       defaultAction = "paste";
     };
-  }
-  // lib.optionalAttrs osConfig.dotfiles.work.enable { storageMonitor.enabled = true; };
-  pluginSettings = pkgs.writeText "dms-plugins.json" (builtins.toJSON plugins);
-  configurePlugins = pkgs.writeShellApplication {
-    name = "configure-dms-plugins";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.diffutils
-      pkgs.jq
-    ];
-    text = ''
-      settings="''${XDG_CONFIG_HOME:-$HOME/.config}/dms/plugin_settings.json"
-      current=/dev/stdin
-      if [[ -s "$settings" ]]; then current="$settings"; fi
-      temporary=$(mktemp "$(dirname "$settings")/.plugins.XXXXXX")
-      trap 'rm -f "$temporary"' EXIT
-      jq --slurpfile overlay ${pluginSettings} 'del(.openvpn3, .workTailnet) * $overlay[0]' "$current" <<< '{}' > "$temporary"
-      if ! cmp -s "$temporary" "$settings"; then mv "$temporary" "$settings"; fi
-    '';
   };
-
+  pluginSettings = pkgs.writeText "dms-plugins.json" (builtins.toJSON plugins);
+  configurePlugins = jsonMerge.mkApp {
+    name = "configure-dms-plugins";
+    target = "\${XDG_CONFIG_HOME:-$HOME/.config}/dms/plugin_settings.json";
+    overlay = pluginSettings;
+    filter = "del(.storageMonitor) * $overlay[0]";
+  };
 in
 {
   inherit

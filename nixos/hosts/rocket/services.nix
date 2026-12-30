@@ -9,17 +9,13 @@
   # Keep the remote recovery path resident when desktop workloads exhaust memory.
   # Protection must also be allocated at the parent slice.
   systemd.slices.system.sliceConfig.MemoryMin = "1G";
-  imports = [
-    {
-      systemd.services = lib.genAttrs [ "sshd" "tailscaled" "NetworkManager" ] (name: {
-        serviceConfig = {
-          MemoryMin = if name == "tailscaled" then "512M" else "128M";
-          OOMScoreAdjust = -1000;
-          ManagedOOMPreference = "omit";
-        };
-      });
-    }
-  ];
+  systemd.services = lib.genAttrs [ "sshd" "tailscaled" "NetworkManager" ] (name: {
+    serviceConfig = {
+      MemoryMin = if name == "tailscaled" then "512M" else "128M";
+      OOMScoreAdjust = -1000;
+      ManagedOOMPreference = "omit";
+    };
+  });
 
   # Retain the current cleanup policy; do not create periodic or boot snapshots.
   # Root snapshots live in the separate @nixos-snapshots subvolume.

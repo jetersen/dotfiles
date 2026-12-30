@@ -26,7 +26,6 @@ in
         builtins.any (pattern: builtins.match pattern url != null) [
           "https://github\\.com/[^/]+/[^/]+/releases/download/[^/]+/.*"
           "https://api\\.nuget\\.org/v3-flatcontainer/[^/]+/[0-9]+\\.[0-9]+\\.[0-9]+/.*"
-          "https://huggingface\\.co/[^/]+/[^/]+/resolve/[0-9a-f]{40}/.*"
           "https://storage\\.googleapis\\.com/antigravity-public/antigravity-cli/[0-9]+\\.[0-9]+\\.[0-9]+-[0-9]+/.*"
           "https://downloads\\.claude\\.ai/claude-code-releases/[0-9]+\\.[0-9]+\\.[0-9]+/linux-x64/claude\\.zst"
         ];
@@ -40,6 +39,41 @@ in
       + pkgs.lib.concatStringsSep "\n" bad
     );
     pkgs.runCommand "immutable-file-inputs" { } "touch $out";
+  repo-lint =
+    let
+      src = pkgs.lib.fileset.toSource {
+        root = ../..;
+        fileset = pkgs.lib.fileset.unions [
+          ../../flake.nix
+          ../../statix.toml
+          ../../nixos
+        ];
+      };
+    in
+    pkgs.runCommand "repo-lint"
+      {
+        nativeBuildInputs = with pkgs; [
+          deadnix
+          fish
+          nixfmt
+          shellcheck
+          statix
+        ];
+      }
+      ''
+        export HOME="$TMPDIR"
+        cd ${src}
+        deadnix --fail --exclude nixos/hosts/framework/hardware-configuration.nix nixos/hosts/rocket/hardware-configuration.nix -- .
+        statix check .
+        mapfile -t nix_files < <(find . -name '*.nix' ! -name 'hardware-configuration.nix' | sort)
+        nixfmt --check "''${nix_files[@]}"
+        mapfile -t shell_files < <(find . \( -name '*.sh' -o -name '*.bash' \) | sort)
+        shellcheck "''${shell_files[@]}"
+        while IFS= read -r fish_file; do
+          fish -n "$fish_file"
+        done < <(find . -name '*.fish' | sort)
+        touch "$out"
+      '';
   dms-ui-dependency = sharedUiDependency "dms" inputs.dms;
   greeter-ui-dependency = sharedUiDependency "greeter" inputs.dank-greeter;
   files-ui-dependency = sharedUiDependency "files" inputs.dux-files;

@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Send only function definitions and quoted arguments, even when the login shell is Fish.
 remote_desktop() {
   local host=$1 limit=$2

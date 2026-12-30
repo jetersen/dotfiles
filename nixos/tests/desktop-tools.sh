@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 set -euo pipefail
 [[ ${NIX_BUILD_TOP:-} == "$PWD" && $HOME == "$TMPDIR/home" ]] || exit 2
 audio=$2

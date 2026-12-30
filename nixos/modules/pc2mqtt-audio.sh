@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Called as the desktop user, with its XDG_RUNTIME_DIR set by the host wrapper.
 operation=${1:?missing operation}
 case "$operation" in

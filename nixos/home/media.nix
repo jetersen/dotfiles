@@ -2,12 +2,15 @@
   config,
   lib,
   pkgs,
-  dotfilesPackages,
+  pkgsUnstable,
   ...
 }:
 let
-  pearSettings = pkgs.writeText "pear-settings.json" (
-    builtins.toJSON {
+  jsonMerge = import ../lib/json-merge.nix { inherit lib pkgs; };
+  configurePear = jsonMerge.mkApp {
+    name = "configure-pear";
+    target = "\${XDG_CONFIG_HOME:-$HOME/.config}/YouTube Music/config.json";
+    overlay = {
       options = {
         tray = true;
         appVisible = false;
@@ -25,44 +28,22 @@ let
         shortcuts.enabled = true;
         api-server.enabled = false;
       };
-    }
-  );
-  configurePear = pkgs.writeShellApplication {
-    name = "configure-pear";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.jq
-    ];
-    text = ''
-      config_dir="''${XDG_CONFIG_HOME:-$HOME/.config}/YouTube Music"
-      mkdir -p "$config_dir"
-      settings="$config_dir/config.json"
-      current=/dev/stdin
-      if [[ -s "$settings" ]]; then current="$settings"; fi
-      temporary=$(mktemp "$config_dir/.config.XXXXXX")
-      trap 'rm -f "$temporary"' EXIT
-      jq --slurpfile overlay ${pearSettings} '. * $overlay[0]' \
-        "$current" <<< '{}' > "$temporary"
-      if ! cmp -s "$temporary" "$settings"; then mv "$temporary" "$settings"; fi
-    '';
+    };
   };
-  configureMusicAssistant = pkgs.writeShellApplication {
+  # Keep application volume independent of system volume. Leave identity, secrets,
+  # software volume, mute, and all other app-owned settings unchanged.
+  configureMusicAssistant = jsonMerge.mkApp {
     name = "configure-music-assistant";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.jq
-    ];
-    text = ''
-      settings=${lib.escapeShellArg "${config.xdg.configHome}/music-assistant-companion/settings.json"}
-      umask 077
-      mkdir -p "$(dirname "$settings")"
-      current=/dev/null
-      if [[ -e "$settings" ]]; then current="$settings"; fi
-      temporary=$(mktemp "$(dirname "$settings")/.settings.XXXXXX")
-      trap 'rm -f "$temporary"' EXIT
-      ${pkgs.bash}/bin/bash ${../assets/scripts/music-assistant-settings.sh} \
-        < "$current" > "$temporary"
-      if ! cmp -s "$temporary" "$settings"; then mv "$temporary" "$settings"; fi
+    target = "${config.xdg.configHome}/music-assistant-companion/settings.json";
+    private = true;
+    slurp = true;
+    filter = ''
+      (if length == 0 then
+        # Required fields without serde defaults in desktop-app 0.7.1.
+        {discord_rpc_enabled: true, start_minimized: false, autostart: false}
+      elif length == 1 and (.[0] | type) == "object" then .[0]
+      else error("expected one settings object") end)
+      | .volume_control_mode = "software"
     '';
   };
 in
@@ -74,7 +55,7 @@ in
   '';
 
   home.packages = [
-    dotfilesPackages.music-assistant-desktop
+    pkgsUnstable.music-assistant-desktop
     pkgs.pear-desktop
     (pkgs.writeShellApplication {
       name = "focus-music-assistant";
@@ -82,7 +63,7 @@ in
         pkgs.niri
         pkgs.jq
         pkgs.systemd
-        dotfilesPackages.music-assistant-desktop
+        pkgsUnstable.music-assistant-desktop
       ];
       text = ''
         exec ${pkgs.bash}/bin/bash ${../assets/scripts/focus-music-assistant.sh} "$@"

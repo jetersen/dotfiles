@@ -1,61 +1,9 @@
-open() {
-  nohup xdg-open "$@" </dev/null >/dev/null 2>&1 &
-  disown
-}
-
-github-auto-merge() {
-  local fields="number,autoMergeRequest,reviewDecision"
-  local prs
-  if [[ $# -gt 0 ]]; then
-    prs=$(command gh pr list --author "$1" --json "$fields" --jq '.[] | [.number, .reviewDecision, (.autoMergeRequest | length)] | @tsv')
-  else
-    prs=$(command gh pr list --json "$fields,author" --jq '[.[] | select(.author.is_bot)] | .[] | [.number, .reviewDecision, (.autoMergeRequest | length)] | @tsv')
-  fi
-  local my_login
-  my_login=$(command gh api user --jq '.login')
-  while IFS=$'\t' read -r pr review_decision has_auto_merge; do
-    [[ -z "$pr" ]] && continue
-    if [[ "$review_decision" != "APPROVED" ]]; then
-      local approved
-      approved=$(command gh api "repos/{owner}/{repo}/pulls/$pr/reviews" --jq "[.[] | select(.user.login == \"$my_login\" and .state == \"APPROVED\")] | length")
-      if [[ "$approved" -eq 0 ]]; then
-        command gh pr review "$pr" --approve
-      fi
-    fi
-    if [[ "$has_auto_merge" -eq 0 ]]; then
-      command gh pr merge "$pr" --rebase --auto
-    fi
-  done <<< "$prs"
-}
-
+# shellcheck shell=bash
+# shellcheck source=/dev/null
 source "$HOME/.config/shell/clone.bash"
 
 cws() {
   cd ~/git || return
-}
-
-dotfile() {
-  xdg-open https://forgejo.jetersen.dev/jetersen/dotfiles
-}
-
-clean-sln() {
-  fd -HI -t d '^(\.vs|bin|obj)$' -x rm -rf
-}
-
-hostfile() {
-  sudoedit /etc/hosts
-}
-
-dcid() {
-  docker ps -l -q
-}
-
-dprune() {
-  docker system prune "$@"
-}
-
-dip() {
-  docker inspect --format '{{range .NetworkSettings.Networks}}{{println .IPAddress}}{{end}}' "$1"
 }
 
 dotenv() {

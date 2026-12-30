@@ -1,8 +1,8 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
+  pkgsUnstable,
   ...
 }:
 let
@@ -54,7 +54,7 @@ let
       exec systemctl --user start music-assistant-on-demand.service
     '';
   };
-  musicAssistant = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.music-assistant-desktop;
+  musicAssistant = pkgsUnstable.music-assistant-desktop;
 
 in
 {

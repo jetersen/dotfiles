@@ -1,13 +1,10 @@
 {
-  config,
   inputs,
-  lib,
   pkgs,
   ...
 }:
 {
   imports = [
-    ../../modules/pc2mqtt.nix
     inputs.self.nixosModules.workstation
     inputs.self.nixosModules.gaming
     ./hardware-configuration.nix
@@ -47,20 +44,11 @@
     enable = true;
     configurationLimit = 5;
   };
-  boot.loader.efi.canTouchEfiVariables = true;
-  # Hide the menu; hold Space at startup to select an older NixOS generation.
-  boot.loader.timeout = 0;
 
   # Match the preserved home/data ownership rather than NixOS's default primary group.
   users.groups.joseph.gid = 1000;
-  users.users.joseph = {
-    uid = 1000;
-    group = "joseph";
-    hashedPasswordFile = config.sops.secrets.joseph-password.path;
-  };
-  users.mutableUsers = false;
+  users.users.joseph.group = "joseph";
   sops.defaultSopsFile = ../../secrets/rocket.yaml;
-  sops.secrets.joseph-password.neededForUsers = true;
 
   system.stateVersion = "26.05";
 }

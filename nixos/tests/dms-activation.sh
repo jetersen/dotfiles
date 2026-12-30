@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 set -euo pipefail
 configure=$1
 export HOME=$TMPDIR/desktop XDG_CONFIG_HOME=$TMPDIR/desktop/config XDG_DATA_HOME=$TMPDIR/desktop/data

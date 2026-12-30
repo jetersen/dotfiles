@@ -36,7 +36,7 @@ let
           inherit name;
           configure = lib.getExe activation.configureDms;
           plugins = lib.getExe activation.configurePlugins;
-          pluginSettings = activation.pluginSettings;
+          inherit (activation) pluginSettings;
           settings = activation.dmsSettings;
           niri = lib.getExe osConfig.programs.niri.package;
           files = lib.mapAttrs (
@@ -64,11 +64,11 @@ let
     plugins="$XDG_CONFIG_HOME/dms/plugin_settings.json"
     for mode in fresh existing; do
       if [[ $mode == existing ]]; then
-        jq 'map_values({enabled:false,localOption:7,defaultAction:"copy"}) + {custom:{option:9}}' ${host.pluginSettings} > "$plugins"
+        jq 'map_values({enabled:false,localOption:7,defaultAction:"copy"}) + {custom:{option:9},storageMonitor:{enabled:true}}' ${host.pluginSettings} > "$plugins"
       fi
       PATH=/no-ambient-tools ${host.plugins}
       jq -e --slurpfile managed ${host.pluginSettings} --arg mode "$mode" '
-        . as $actual | contains($managed[0]) and
+        . as $actual | contains($managed[0]) and (has("storageMonitor") | not) and
         ($mode == "fresh" or (.custom.option == 9 and all($managed[0] | keys[]; $actual[.].localOption == 7)))
       ' "$plugins"
       cp "$plugins" before
@@ -95,6 +95,6 @@ pkgs.runCommand "desktop-activation-settings"
   ''
     ${lib.concatMapStringsSep "\n" checkHost hosts}
     # Source-level state logic only: this does not simulate a Wayland session.
-    node ${../../tests/test_dms_screen_idle.mjs} ${frameworkDms}/share/quickshell/dms/Services/IdleService.qml
+    node ${./test_dms_screen_idle.mjs} ${frameworkDms}/share/quickshell/dms/Services/IdleService.qml
     touch "$out"
   ''

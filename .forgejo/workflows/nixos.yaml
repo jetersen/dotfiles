@@ -119,7 +119,7 @@ jobs:
           if [[ $BEFORE =~ ^[0-9a-f]{40}$ ]] &&
              git fetch --quiet --depth=1 origin "$BEFORE" &&
              git diff --quiet "$BEFORE" HEAD -- flake.nix flake.lock nixos/dev-shells.nix \
-               nixos/packages/pc2mqtt.nix 'nixos/packages/pulumi*' 'nixos/packages/dotnet*'; then
+               nixos/packages/default.nix nixos/packages/pc2mqtt.nix 'nixos/packages/pulumi*'; then
             echo "Development inputs unchanged. Skipping cache warm-up."
             exit 0
           fi

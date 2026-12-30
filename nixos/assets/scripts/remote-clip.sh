@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 remote_action() {
   # Both desktops install wl-paste with the session recovery wrapper.
   local types mime='' candidate preferred

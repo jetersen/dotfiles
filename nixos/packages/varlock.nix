@@ -4,7 +4,6 @@
   src,
   version,
   autoPatchelfHook,
-  makeWrapper,
   openssl,
   zlib,
   libsecret,
@@ -16,7 +15,6 @@ stdenv.mkDerivation {
   unpackCmd = ''tar -xzf "$curSrc"'';
   nativeBuildInputs = [
     autoPatchelfHook
-    makeWrapper
   ];
   buildInputs = [
     stdenv.cc.cc.lib

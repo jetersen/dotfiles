@@ -48,6 +48,11 @@ let
       && elem "zswap.enabled=0" c.boot.kernelParams
       && c.zramSwap.enable
       && !c.documentation.nixos.enable
+      && !c.documentation.man.cache.enable
+      && !c.services.speechd.enable
+      && !(home.xdg.configFile ? "dms/plugins/storageMonitor")
+      && !elem pkgs.python3 home.home.packages
+      && elem pkgs.python3Packages.ansible-core home.home.packages
       && c.systemd.services."btrfs-scrub@".unitConfig.ConditionACPower == true
       && c.systemd.timers ? btrfs-balance
       && c.systemd.timers.btrfs-balance.timerConfig.OnCalendar != c.services.btrfs.autoScrub.interval

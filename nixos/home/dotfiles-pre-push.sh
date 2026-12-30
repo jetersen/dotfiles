@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Git supplies the outgoing objects on stdin. The checkout can be dirty or on another branch.
 [[ $1 == origin ]] || exit 0
 while read -r _ revision destination previous; do

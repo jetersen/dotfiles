@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Exercise the patched upstream CLI through its actual gh boundary.
 set -euo pipefail
 export PATH="$TMPDIR:$PATH"

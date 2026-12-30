@@ -22,6 +22,12 @@
     dates = [ "weekly" ];
   };
   documentation.nixos.enable = false;
+  documentation.man.cache.enable = false;
+  boot.loader = {
+    efi.canTouchEfiVariables = lib.mkDefault true;
+    # Hide the menu; hold Space at startup to select a rollback generation.
+    timeout = lib.mkDefault 0;
+  };
   boot.kernelParams = [ "zswap.enabled=0" ];
   zramSwap = {
     enable = true;
@@ -76,14 +82,18 @@
     enable = true;
     openFirewall = false;
   };
+  users.mutableUsers = false;
   users.users.joseph = {
+    uid = 1000;
     isNormalUser = true;
+    linger = true;
     description = "Joseph Petersen";
     extraGroups = [
       "wheel"
       "networkmanager"
     ];
     shell = pkgs.fish;
+    hashedPasswordFile = config.sops.secrets.joseph-password.path;
     openssh.authorizedKeys.keyFiles = [ ../keys/joseph.pub ];
   };
   users.users.root.openssh.authorizedKeys.keyFiles = [ ../keys/joseph.pub ];
@@ -92,6 +102,7 @@
   # Never put private keys or plaintext secrets in Nix expressions or the store.
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
   sops.gnupg.sshKeyPaths = [ ];
+  sops.secrets.joseph-password.neededForUsers = true;
 
   environment.systemPackages = with pkgs; [
     age

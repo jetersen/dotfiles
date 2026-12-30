@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 set -euo pipefail
 audit=$1
 export HOME=$TMPDIR/fixture T3CODE_HOME=$TMPDIR/t3

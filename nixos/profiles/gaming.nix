@@ -1,25 +1,9 @@
 # Optional system integration for Steam, including 32-bit graphics and controllers.
-{ inputs, pkgs, ... }:
+{ pkgs, pkgsUnstable, ... }:
 {
-  nixpkgs.overlays = [
-    (_final: prev: {
-      steam-unwrapped = prev.steam-unwrapped.overrideAttrs {
-        # Upstream's default install also writes to /etc/apt when it exists.
-        # Install only the Nix package contents, without distribution integration.
-        installTargets = [
-          "install-bin"
-          "install-docs"
-          "install-icons"
-          "install-bootstrap"
-          "install-desktop"
-          "install-appdata"
-        ];
-      };
-    })
-  ];
   programs.steam = {
     enable = true;
-    extraCompatPackages = [ inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.proton-ge ];
+    extraCompatPackages = [ pkgsUnstable.proton-ge-bin ];
     protontricks.enable = true;
   };
   home-manager.users.joseph = {

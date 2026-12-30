@@ -8,9 +8,6 @@ in
   # Preserve localhost clients while admitting remote T3 traffic only over Tailscale.
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ t3Port ];
 
-  # Keep the remote server available before desktop login.
-  users.users.joseph.linger = true;
-
   # Reclaim protection is bounded by every ancestor of the T3 service.
   systemd.slices = {
     user = {
@@ -69,11 +66,11 @@ in
   home-manager.users.joseph =
     { config, dotfilesPackages, ... }:
     let
-      t3code = dotfilesPackages.t3code;
-      idleUpdate = import ../../home/idle-update.nix { inherit pkgs dotfilesPackages; };
+      inherit (dotfilesPackages) t3code;
+      t3Service = import ../../home/t3code.nix { inherit pkgs dotfilesPackages; };
       desktop = {
         name = "T3 Code";
-        exec = "${pkgs.coreutils}/bin/env T3CODE_DISABLE_AUTO_UPDATE=1 ${t3code}/bin/t3code-desktop %U";
+        exec = "${t3code}/bin/t3code-desktop %U";
         icon = "t3code";
         terminal = false;
         categories = [ "Development" ];
@@ -82,31 +79,16 @@ in
       };
     in
     {
-      systemd.user = idleUpdate {
-        name = "t3code";
-        interval = "5min";
-        Unit = {
-          Description = "T3 Code server";
-          After = [ "network.target" ];
-          StartLimitIntervalSec = 300;
-          StartLimitBurst = 5;
-        };
-        Service = {
+      systemd.user = t3Service {
+        homeDir = config.home.homeDirectory;
+        execArgs = "--no-browser --tailscale-serve --host 0.0.0.0 --port ${toString t3Port}";
+        extraUnit.After = [ "network.target" ];
+        extraService = {
           Type = "simple";
-          WorkingDirectory = "%h";
-          Environment = [
-            "T3CODE_HOME=${config.home.homeDirectory}/.t3"
-            "T3CODE_DISABLE_AUTO_UPDATE=1"
-            "DOCKER_HOST=unix://%t/docker.sock"
-          ];
-          ExecStart = "${t3code}/bin/t3 serve --no-browser --tailscale-serve --host 0.0.0.0 --port ${toString t3Port}";
-          KillMode = "mixed";
           OOMPolicy = "continue";
           MemoryLow = t3MemoryLow;
           OOMScoreAdjust = -1000;
           ManagedOOMPreference = "omit";
-          Restart = "always";
-          RestartSec = 5;
           CPUWeight = 1000;
           IOWeight = 1000;
         };

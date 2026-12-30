@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 umask 077
 root=/media/games/agent-observability/backup
 stage=$root/t3

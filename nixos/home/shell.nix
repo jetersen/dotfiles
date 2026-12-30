@@ -16,27 +16,99 @@ let
     ls = "eza --color=always --group-directories-first";
     l = "eza -1 --color=always --group-directories-first --all";
     ll = "eza --binary --group --header --all --long --links --classify --group-directories-first";
-    pip = "pip3";
-    python = "python3";
     rimraf = "rm -rf";
     myip = "curl -sSfL -w '\\n' https://api.ipify.org";
     myip6 = "curl -sSfL -w '\\n' https://api6.ipify.org";
     cc = "claude --dangerously-skip-permissions";
     cx = "codex --dangerously-bypass-approvals-and-sandbox";
   };
+  shellHelpers = [
+    (pkgs.writeShellApplication {
+      name = "open";
+      runtimeInputs = [
+        pkgs.coreutils
+        pkgs.xdg-utils
+      ];
+      text = ''
+        nohup xdg-open "$@" </dev/null >/dev/null 2>&1 &
+      '';
+    })
+    (pkgs.writeShellApplication {
+      name = "dotfile";
+      runtimeInputs = [ pkgs.xdg-utils ];
+      text = ''
+        exec xdg-open https://forgejo.jetersen.dev/jetersen/dotfiles
+      '';
+    })
+    (pkgs.writeShellApplication {
+      name = "clean-sln";
+      runtimeInputs = [
+        pkgs.coreutils
+        pkgs.fd
+      ];
+      text = ''
+        exec fd -HI -t d '^(\.vs|bin|obj)$' -x rm -rf
+      '';
+    })
+    (pkgs.writeShellApplication {
+      name = "hostfile";
+      text = ''
+        exec sudoedit /etc/hosts
+      '';
+    })
+    (pkgs.writeShellApplication {
+      name = "dcid";
+      text = ''
+        exec docker ps -l -q
+      '';
+    })
+    (pkgs.writeShellApplication {
+      name = "dprune";
+      text = ''
+        exec docker system prune "$@"
+      '';
+    })
+    (pkgs.writeShellApplication {
+      name = "dip";
+      text = ''
+        exec docker inspect --format '{{range .NetworkSettings.Networks}}{{println .IPAddress}}{{end}}' "$1"
+      '';
+    })
+    (pkgs.writeShellApplication {
+      name = "github-auto-merge";
+      runtimeInputs = [ pkgs.gh ];
+      text = ''
+        fields="number,autoMergeRequest,reviewDecision"
+        row_filter='[.number, (.reviewDecision | if . == null or . == "" then "NONE" else . end), (.autoMergeRequest | length)] | map(tostring) | join("|")'
+        if [[ $# -gt 0 ]]; then
+          prs=$(gh pr list --author "$1" --json "$fields" --jq ".[] | $row_filter")
+        else
+          prs=$(gh pr list --json "$fields,author" --jq "[.[] | select(.author.is_bot)] | .[] | $row_filter")
+        fi
+        my_login=$(gh api user --jq '.login')
+        while IFS='|' read -r pr review_decision has_auto_merge; do
+          [[ -z "$pr" ]] && continue
+          if [[ "$review_decision" != "APPROVED" ]]; then
+            approved=$(gh api "repos/{owner}/{repo}/pulls/$pr/reviews" --jq "[.[] | select(.user.login == \"$my_login\" and .state == \"APPROVED\")] | length")
+            if [[ "$approved" -eq 0 ]]; then
+              gh pr review "$pr" --approve
+            fi
+          fi
+          if [[ "$has_auto_merge" -eq 0 ]]; then
+            gh pr merge "$pr" --rebase --auto
+          fi
+        done <<< "$prs"
+      '';
+    })
+  ];
 in
 {
   home.packages = [
     pkgs.fd
     pkgs.worktrunk
     dotfilesPackages.microfetch
-  ];
-  home.activation.removeGitSyncHelpers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run ${pkgs.coreutils}/bin/rm -f -- \
-      ${config.home.homeDirectory}/.local/bin/git-bootstrap \
-      ${config.home.homeDirectory}/.local/bin/git-remote-sidecars \
-      ${config.home.homeDirectory}/git/.stignore
-  '';
+  ]
+  ++ shellHelpers;
   home.sessionVariables = {
     SUDO_EDITOR = "nvim";
     PACKAGEOUTPUTPATH = "${config.home.homeDirectory}/.nuget/local";

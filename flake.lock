@@ -233,24 +233,6 @@
         "url": "https://github.com/duxlabs-dev/dux-shell.git"
       }
     },
-    "dms-storage-monitor": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792591154,
-        "narHash": "sha256-Dltc7zCxBBkrYaG3FZ3dk8IURMZ7O6ssTK0+hJ22Zn4=",
-        "ref": "HEAD",
-        "rev": "1732a2de807e64e98480d46b75ae76d9bb34b092",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/jetersen/dms-storage-monitor.git"
-      },
-      "original": {
-        "rev": "1732a2de807e64e98480d46b75ae76d9bb34b092",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/jetersen/dms-storage-monitor.git"
-      }
-    },
     "dotnet-counters-source": {
       "flake": false,
       "locked": {
@@ -769,7 +751,6 @@
         "dank-greeter": "dank-greeter",
         "disko": "disko",
         "dms": "dms",
-        "dms-storage-monitor": "dms-storage-monitor",
         "dotnet-counters-source": "dotnet-counters-source",
         "dotnet-script-source": "dotnet-script-source",
         "dotnet-stack-source": "dotnet-stack-source",

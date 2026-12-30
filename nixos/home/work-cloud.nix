@@ -6,6 +6,7 @@
   ...
 }:
 let
+  jsonMerge = import ../lib/json-merge.nix { inherit lib pkgs; };
   codeartifactProvider = pkgs.callPackage ../packages/aws-codeartifact-nuget.nix { };
   pluginDirectory = ".nuget/plugins/netcore/AWS.CodeArtifact.NuGetCredentialProvider";
   # The shared registry belongs to the default account even from production shells.
@@ -13,24 +14,16 @@ let
     export AWS_PROFILE=default
     exec ${pkgs.amazon-ecr-credential-helper}/bin/docker-credential-ecr-login "$@"
   '';
-  configureDocker = pkgs.writeShellApplication {
+  configureDocker = jsonMerge.mkApp {
     name = "configure-docker";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.jq
+    target = "$HOME/.docker/config.json";
+    private = true;
+    extraArgs = [
+      "--rawfile"
+      "registry"
+      osConfig.sops.secrets.work-ecr-registry.path
     ];
-    text = ''
-      config_dir="$HOME/.docker"
-      install -d -m 700 "$config_dir"
-      settings="$config_dir/config.json"
-      current="$settings"
-      if [[ ! -s "$current" ]]; then current=${pkgs.writeText "docker-empty.json" "{}"}; fi
-      temporary=$(mktemp "$config_dir/.config.XXXXXX")
-      trap 'rm -f "$temporary"' EXIT
-      jq --rawfile registry ${osConfig.sops.secrets.work-ecr-registry.path} '.credHelpers[$registry] = "ecr-work"' "$current" > "$temporary"
-      chmod 600 "$temporary"
-      mv "$temporary" "$settings"
-    '';
+    filter = ''.credHelpers[$registry] = "ecr-work"'';
   };
 in
 {

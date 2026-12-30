@@ -4,51 +4,14 @@ Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
 $developmentWorkspace = @("$HOME/git")
 $cde.CD_PATH = $developmentWorkspace
 
-function dcid { docker ps -l -q }
-
-function dip {
-  param ([string] $id)
-  & docker inspect --format '{{range .NetworkSettings.Networks}}{{println .IPAddress}}{{end}}' $id
-}
 . "$HOME/.config/shell/clone.ps1"
 
 function cws { Set-Location "$($developmentWorkspace.Get(0))" }
-
-function clean-sln {
-  & fd -HI -t d '^(\.vs|bin|obj)$' -x rm -rf
-}
-
-function hostfile { & sudoedit /etc/hosts }
-
-function open {
-  param([string] $item)
-  & xdg-open $item
-}
-
-function dotfile { open 'https://forgejo.jetersen.dev/jetersen/dotfiles' }
 
 function rimraf {
   $paths = [string[]]$args
 
   Remove-Item -Force -Recurse $paths
-}
-
-function Invoke-GitHubAutoMerge {
-  param([string] $Login)
-  $fields = 'number,autoMergeRequest,reviewDecision'
-  if ($Login) {
-    $prs = (gh pr list --author $Login --json $fields) | ConvertFrom-Json
-  } else {
-    $prs = (gh pr list --json "$fields,author" --jq '[.[] | select(.author.is_bot)]') | ConvertFrom-Json
-  }
-  $myLogin = (gh api user --jq '.login')
-  foreach ($pr in $prs | Sort-Object number) {
-    if ($pr.reviewDecision -ne 'APPROVED') {
-      $approved = (gh api "repos/{owner}/{repo}/pulls/$($pr.number)/reviews" --jq "[.[] | select(.user.login == `"$myLogin`" and .state == `"APPROVED`")] | length")
-      if ($approved -eq 0) { gh pr review $pr.number --approve }
-    }
-    if (-not $pr.autoMergeRequest) { gh pr merge $pr.number --rebase --auto }
-  }
 }
 
 function myip { Invoke-RestMethod -Uri 'https://api.ipify.org' }
@@ -120,10 +83,6 @@ Set-Alias d docker
 Set-Alias g git
 Set-Alias vim nvim
 Set-Alias vi nvim
-Set-Alias pip pip3
-Set-Alias python python3
 function dc { docker compose @args }
-function dprune { docker system prune @args }
 function cc { claude --dangerously-skip-permissions @args }
 function cx { codex --dangerously-bypass-approvals-and-sandbox @args }
-function github-auto-merge { Invoke-GitHubAutoMerge @args }
