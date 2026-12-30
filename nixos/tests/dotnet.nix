@@ -5,7 +5,7 @@
 }:
 let
   sdk = inputs.self.packages.x86_64-linux.dotnet-sdk;
-  sdk11Version = pkgs.dotnet-sdk_11.version;
+  sdk11Version = pkgs.dotnetCorePackages.sdk_11_0-bin.version;
 in
 assert builtins.all
   (
@@ -29,7 +29,7 @@ pkgs.runCommand "dotnet-sdk-smoke" { nativeBuildInputs = [ sdk ]; } ''
   test "$(dotnet --version)" = ${sdk11Version}
   dotnet --list-sdks | grep '^10\.'
   dotnet --list-runtimes | grep '^Microsoft.AspNetCore.App 11\.0\.'
-  for version in ${sdk11Version} ${pkgs.dotnet-sdk_10.version}; do
+  for version in ${sdk11Version} ${pkgs.dotnetCorePackages.sdk_10_0-bin.version}; do
     mkdir "$version"
     (
       cd "$version"

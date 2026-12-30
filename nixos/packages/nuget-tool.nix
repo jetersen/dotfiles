@@ -14,8 +14,8 @@ let
 in
 buildTool {
   inherit pname nugetName version;
-  dotnet-sdk = pkgs.dotnet-sdk_10;
-  dotnet-runtime = pkgs.dotnet-sdk_10;
+  dotnet-sdk = pkgs.dotnetCorePackages.sdk_10_0-bin;
+  dotnet-runtime = pkgs.dotnetCorePackages.sdk_10_0-bin;
   nativeInstallCheckInputs = [ pkgs.versionCheckHook ];
   doInstallCheck = true;
   versionCheckProgramArg = if pname == "dotnet-lambda" then "--help" else "--version";

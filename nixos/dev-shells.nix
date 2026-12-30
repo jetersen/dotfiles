@@ -3,7 +3,7 @@
   dotfilesPackages,
 }:
 let
-  previewSdk = pkgs.dotnet-sdk_11;
+  previewSdk = pkgs.dotnetCorePackages.sdk_11_0-bin;
 in
 {
   dotnet-preview = pkgs.mkShell {

@@ -28,8 +28,8 @@ in
 lib.fix (self: {
   installer-iso = inputs.self.nixosConfigurations.installer.config.system.build.isoImage;
   dotnet-sdk = pkgs.dotnetCorePackages.combinePackages [
-    pkgs.dotnet-sdk_11
-    pkgs.dotnet-sdk_10
+    pkgs.dotnetCorePackages.sdk_11_0-bin
+    pkgs.dotnetCorePackages.sdk_10_0-bin
   ];
 
   lanzaboote-system-profiles = lanzabooteSystemProfiles.packages.lzbt;
@@ -87,6 +87,7 @@ lib.fix (self: {
   apicompat = nugetTool "apicompat-source" "apicompat" "microsoft.dotnet.apicompat.tool";
 
   snitch = pkgs.callPackage ./snitch.nix {
+    dotnet-sdk_10 = pkgs.dotnetCorePackages.sdk_10_0-bin;
     source = inputs.snitch-source;
   };
   varlock = pkgs.callPackage ./varlock.nix {
