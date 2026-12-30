@@ -6,7 +6,15 @@
   ...
 }:
 {
-  options.dotfiles.dms.patchScreenIdle = lib.mkEnableOption "ignore screen idle inhibitors in Dux Shell";
+  options.dotfiles.dms = {
+    patchScreenIdle = lib.mkEnableOption "ignore screen idle inhibitors in Dux Shell";
+    sysmonGpuPciId = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "0000:03:00.0";
+      description = "PCI bus address of the GPU to show in the Dux Shell system monitor bar widget.";
+    };
+  };
 
   config = {
     programs.niri = {

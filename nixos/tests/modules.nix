@@ -219,6 +219,7 @@ let
       && rocket.home-manager.users.joseph.systemd.user.timers.agent-backup.Timer.OnCalendar == "daily"
       && rocket.home-manager.users.joseph.home.sessionVariables.GOCACHE == "/media/games/cache/go-build"
       && rocket.home-manager.users.joseph.xdg.configFile ? "environment.d/60-go-cache.conf"
+      && rocket.dotfiles.dms.sysmonGpuPciId == "0000:03:00.0"
       && elem "GOCACHE=/media/games/cache/go-build" rocketUnits.t3code.Service.Environment
       && !(rocket.environment.variables ? GOCACHE)
       && !(rocket.environment.etc ? "environment.d/60-go-cache.conf")
@@ -244,6 +245,7 @@ let
         m: m.hostName == "rocket.rockhopper-bleak.ts.net" && m.protocol == "ssh-ng"
       ) framework.nix.buildMachines
       && framework.programs.ssh.knownHosts ? "rocket.rockhopper-bleak.ts.net"
+      && framework.dotfiles.dms.sysmonGpuPciId == "0000:00:02.0"
       && elem "joseph" rocket.nix.settings.trusted-users
     )
     ++ check "Rocket: keep CachyOS caches behind Attic in substituter priority" (

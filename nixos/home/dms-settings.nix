@@ -1,6 +1,36 @@
 {
   enableFprint ? false,
+  sysmonGpuPciId ? null,
 }:
+let
+  sysmonMetrics = [
+    {
+      device = "cpu";
+      vals = [ "usage" ];
+      graph = false;
+      on = true;
+    }
+    {
+      device = "memory";
+      vals = [ "used" ];
+      graph = false;
+      on = true;
+    }
+  ]
+  ++ (
+    if sysmonGpuPciId != null then
+      [
+        {
+          device = "gpu:${sysmonGpuPciId}";
+          vals = [ "usage" ];
+          graph = false;
+          on = true;
+        }
+      ]
+    else
+      [ ]
+  );
+in
 {
   barConfigs = [
     {
@@ -26,7 +56,14 @@
         "clock"
         "weather"
       ];
-      rightWidgets =
+      rightWidgets = [
+        {
+          id = "sysmon";
+          enabled = true;
+          metrics = sysmonMetrics;
+        }
+      ]
+      ++
         map
           (id: {
             inherit id;
@@ -35,8 +72,6 @@
           [
             "systemTray"
             "clipboard"
-            "cpuUsage"
-            "memUsage"
             "notificationButton"
             "privacyIndicator"
             "controlCenterButton"

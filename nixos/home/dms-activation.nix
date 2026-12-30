@@ -22,6 +22,7 @@ let
     builtins.toJSON (
       (import ./dms-settings.nix {
         enableFprint = osConfig.services.fprintd.enable;
+        inherit (osConfig.dotfiles.dms) sysmonGpuPciId;
       })
       // {
         customThemeFile = "${config.xdg.configHome}/dms/themes/catppuccin/theme.json";

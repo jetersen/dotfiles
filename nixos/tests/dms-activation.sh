@@ -24,7 +24,10 @@ repeat() {
 activate
 jq -e '(.appIdSubstitutions | length > 1) and any(.barConfigs[0].leftWidgets[];
   .id? == "workspaceSwitcher" and .workspaceIndicatorStyle == "dots" and
-  .showWorkspaceApps and .showOccupiedWorkspacesOnly)' "$settings"
+  .showWorkspaceApps and .showOccupiedWorkspacesOnly) and
+  (.barConfigs[0].rightWidgets[0] | .id == "sysmon" and .enabled and
+    (.metrics | map(.device) | (.[0] == "cpu" and .[1] == "memory" and (.[2] | startswith("gpu:"))))) and
+  (all(.barConfigs[0].rightWidgets[]; .id != "cpuUsage" and .id != "memUsage"))' "$settings"
 repeat
 cat > "$settings" <<'JSON'
 {"localSetting":{"keep":true},"animationSpeed":999,
