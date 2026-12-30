@@ -25,7 +25,7 @@ activate
 jq -e '(.appIdSubstitutions | length > 1) and any(.barConfigs[0].leftWidgets[];
   .id? == "workspaceSwitcher" and .workspaceIndicatorStyle == "dots" and
   .showWorkspaceApps and .showOccupiedWorkspacesOnly) and
-  (.barConfigs[0] | .island == true and .islandSatellitesEnabled == true and .islandOuterGap == 0 and .islandCompactThickness == 32 and .centerWidgets == []) and
+  (.barConfigs[0] | .island == true and .islandSatellitesEnabled == true and .islandOuterGap == 0 and .islandCompactThickness == 32 and .islandReserveThickness == 38 and .centerWidgets == []) and
   (.barConfigs[0].rightWidgets[0] | .id == "sysmon" and .enabled and
     all(.metrics[]; .graph == true) and
     (.metrics[0] | .device == "cpu" and .vals == ["usage"]) and

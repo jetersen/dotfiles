@@ -42,6 +42,7 @@ in
       islandSatellitesEnabled = true;
       islandOuterGap = 0;
       islandCompactThickness = 32;
+      islandReserveThickness = 38;
       position = 0;
       screenPreferences = [ "all" ];
       showOnLastDisplay = true;
