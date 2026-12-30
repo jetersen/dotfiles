@@ -10,6 +10,10 @@
       url = "file+https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.5-6320729260687360/linux-x64/cli_linux_x64.tar.gz";
       flake = false;
     };
+    claude-code-source = {
+      url = "file+https://downloads.claude.ai/claude-code-releases/2.1.358/linux-x64/claude.zst";
+      flake = false;
+    };
     aspire = {
       url = "git+https://github.com/microsoft/aspire.git?ref=main&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -325,7 +329,16 @@
         src = inputs.varlock-source;
         version = pkgs.lib.removePrefix "varlock@" (githubReleaseTag "varlock-source");
       };
-      packages.x86_64-linux.claude-code = pkgsUnstable.claude-code;
+      packages.x86_64-linux.claude-code = pkgsUnstable.claude-code.overrideAttrs (previous: {
+        version = builtins.head (
+          builtins.match ".*/claude-code-releases/([0-9]+\\.[0-9]+\\.[0-9]+)/linux-x64/claude\\.zst" locked.nodes.claude-code-source.locked.url
+        );
+        src = inputs.claude-code-source;
+        passthru = builtins.removeAttrs previous.passthru [ "updateScript" ];
+        meta = previous.meta // {
+          platforms = [ "x86_64-linux" ];
+        };
+      });
       packages.x86_64-linux.antigravity-cli = pkgsUnstable.antigravity-cli.overrideAttrs (previous: {
         version = builtins.head (
           builtins.match ".*/antigravity-cli/([0-9]+\\.[0-9]+\\.[0-9]+)-[^/]+/.*" locked.nodes.antigravity-cli-source.locked.url

@@ -82,6 +82,18 @@
         "url": "https://api.nuget.org/v3-flatcontainer/centralisedpackageconverter/1.0.77/centralisedpackageconverter.1.0.77.nupkg"
       }
     },
+    "claude-code-source": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-Y5exa9rnKFRGV03mU9n0IaokD9hWrtlzSZOPi9gN6B0=",
+        "type": "file",
+        "url": "https://downloads.claude.ai/claude-code-releases/2.1.358/linux-x64/claude.zst"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://downloads.claude.ai/claude-code-releases/2.1.358/linux-x64/claude.zst"
+      }
+    },
     "codex-cli": {
       "flake": false,
       "locked": {
@@ -800,6 +812,7 @@
         "aspire": "aspire",
         "aspire-cli-source": "aspire-cli-source",
         "central-pkg-converter-source": "central-pkg-converter-source",
+        "claude-code-source": "claude-code-source",
         "codex-cli": "codex-cli",
         "crane": "crane",
         "dank-greeter": "dank-greeter",

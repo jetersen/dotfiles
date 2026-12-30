@@ -44,6 +44,31 @@
         "/^flake\\.nix$/"
       ],
       "matchStrings": [
+        "file\\+https://downloads\\.claude\\.ai/claude-code-releases/(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/linux-x64/claude\\.zst"
+      ],
+      "depNameTemplate": "@anthropic-ai/claude-code",
+      "datasourceTemplate": "npm",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^flake\\.nix$/"
+      ],
+      "matchStrings": [
+        "file\\+https://github\\.com/(?<depName>kenn-io/agentsview)/releases/download/v(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/agentsview_[0-9.]+_linux_amd64\\.tar\\.gz"
+      ],
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "autoReplaceStringTemplate": "file+https://github.com/{{{depName}}}/releases/download/v{{{newValue}}}/agentsview_{{{newValue}}}_linux_amd64.tar.gz"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^flake\\.nix$/"
+      ],
+      "matchStrings": [
         "file\\+https://github\\.com/(?<depName>freelensapp/freelens|voidzero-dev/vite-plus)/releases/download/v(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/[^\"\\s]+"
       ],
       "datasourceTemplate": "github-releases",
@@ -231,6 +256,7 @@
       "matchDatasources": [
         "github-releases",
         "github-tags",
+        "npm",
         "nuget",
         "custom.antigravity-cli"
       ],

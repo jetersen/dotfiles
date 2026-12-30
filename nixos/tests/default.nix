@@ -28,6 +28,7 @@ in
           "https://api\\.nuget\\.org/v3-flatcontainer/[^/]+/[0-9]+\\.[0-9]+\\.[0-9]+/.*"
           "https://huggingface\\.co/[^/]+/[^/]+/resolve/[0-9a-f]{40}/.*"
           "https://storage\\.googleapis\\.com/antigravity-public/antigravity-cli/[0-9]+\\.[0-9]+\\.[0-9]+-[0-9]+/.*"
+          "https://downloads\\.claude\\.ai/claude-code-releases/[0-9]+\\.[0-9]+\\.[0-9]+/linux-x64/claude\\.zst"
         ];
       mutable = pkgs.lib.filterAttrs (
         _: node: (node.locked.type or null) == "file" && !isImmutableFileUrl (node.locked.url or "")
