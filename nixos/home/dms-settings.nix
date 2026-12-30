@@ -1,5 +1,6 @@
 {
   enableFprint ? false,
+  showBatteryWidget ? false,
   sysmonGpuPciId ? null,
 }:
 let
@@ -69,13 +70,16 @@ in
             inherit id;
             enabled = true;
           })
-          [
-            "systemTray"
-            "clipboard"
-            "notificationButton"
-            "privacyIndicator"
-            "controlCenterButton"
-          ];
+          (
+            [
+              "systemTray"
+              "clipboard"
+              "notificationButton"
+              "privacyIndicator"
+            ]
+            ++ (if showBatteryWidget then [ "battery" ] else [ ])
+            ++ [ "controlCenterButton" ]
+          );
       spacing = 0;
       innerPadding = 0;
       bottomGap = 0;
@@ -106,7 +110,8 @@ in
       value = "home";
     };
   };
-  updaterHideWidget = true;
+  updaterCheckOnStart = false;
+  updaterNotify = false;
   currentThemeCategory = "registry";
   currentThemeName = "custom";
   registryThemeVariants.catppuccin.dark = {
@@ -114,13 +119,12 @@ in
     accent = "mauve";
   };
   matugenScheme = "scheme-fidelity";
-  cornerRadius = 0;
+  radiusStrength = 0;
   monoFontFamily = "JetBrainsMono Nerd Font";
-  animationSpeed = 0;
-  modalAnimationSpeed = 0;
-  popoutAnimationSpeed = 0;
-  syncComponentAnimationSpeeds = false;
+  motionDuration = -1;
   enableRippleEffects = false;
+  windSpeedUnit = "kmh";
+  screenshotAnnotate = true;
   niriLayoutGapsOverride = 0;
   niriLayoutRadiusOverride = 0;
   niriLayoutBorderSize = 0;

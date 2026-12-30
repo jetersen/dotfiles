@@ -8,11 +8,17 @@
 {
   options.dotfiles.dms = {
     patchScreenIdle = lib.mkEnableOption "ignore screen idle inhibitors in Dux Shell";
+    showBatteryWidget = lib.mkEnableOption "show the battery widget in the Dux Shell bar";
     sysmonGpuPciId = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
       example = "0000:03:00.0";
       description = "PCI bus address of the GPU to show in the Dux Shell system monitor bar widget.";
+    };
+    extraSettings = lib.mkOption {
+      type = lib.types.attrs;
+      default = { };
+      description = "Host-specific top-level Dux Shell settings merged into settings.json.";
     };
   };
 

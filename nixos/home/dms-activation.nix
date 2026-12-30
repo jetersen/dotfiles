@@ -22,8 +22,9 @@ let
     builtins.toJSON (
       (import ./dms-settings.nix {
         enableFprint = osConfig.services.fprintd.enable;
-        inherit (osConfig.dotfiles.dms) sysmonGpuPciId;
+        inherit (osConfig.dotfiles.dms) showBatteryWidget sysmonGpuPciId;
       })
+      // osConfig.dotfiles.dms.extraSettings
       // {
         customThemeFile = "${config.xdg.configHome}/dms/themes/catppuccin/theme.json";
         cursorSettings = {

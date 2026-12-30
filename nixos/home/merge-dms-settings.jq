@@ -1,5 +1,6 @@
 . as $current
 | $overlay[0] as $managed
+| del(.animationSpeed, .modalAnimationSpeed, .popoutAnimationSpeed, .syncComponentAnimationSpeeds, .cornerRadius, .updaterHideWidget)
 | . * $managed
 | .barConfigs = (
     [$managed.barConfigs[] | . as $bar

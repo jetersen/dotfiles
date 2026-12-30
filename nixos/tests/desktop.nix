@@ -61,6 +61,12 @@ let
     jq -e --slurpfile managed ${host.settings} '
       .enableFprint == $managed[0].enableFprint and .barConfigs == $managed[0].barConfigs
     ' "$XDG_CONFIG_HOME/dms/settings.json"
+    while IFS= read -r key; do
+      grep -Eq "^[[:space:]]*property[[:space:]]+[^[:space:]]+[[:space:]]+$key[[:space:]]*:" ${frameworkDms}/share/quickshell/dms/Common/SettingsData.qml || {
+        echo "${host.name}: unmanaged or retired Dux Shell setting key: $key" >&2
+        exit 1
+      }
+    done < <(jq -r 'keys[]' ${host.settings})
     plugins="$XDG_CONFIG_HOME/dms/plugin_settings.json"
     for mode in fresh existing; do
       if [[ $mode == existing ]]; then

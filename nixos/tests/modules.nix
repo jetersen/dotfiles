@@ -246,6 +246,9 @@ let
       ) framework.nix.buildMachines
       && framework.programs.ssh.knownHosts ? "rocket.rockhopper-bleak.ts.net"
       && framework.dotfiles.dms.sysmonGpuPciId == "0000:00:02.0"
+      && framework.dotfiles.dms.showBatteryWidget
+      && framework.dotfiles.dms.extraSettings.batteryChargeLimit == 80
+      && !rocket.dotfiles.dms.showBatteryWidget
       && elem "joseph" rocket.nix.settings.trusted-users
     )
     ++ check "Rocket: keep CachyOS caches behind Attic in substituter priority" (

@@ -30,7 +30,7 @@ jq -e '(.appIdSubstitutions | length > 1) and any(.barConfigs[0].leftWidgets[];
   (all(.barConfigs[0].rightWidgets[]; .id != "cpuUsage" and .id != "memUsage"))' "$settings"
 repeat
 cat > "$settings" <<'JSON'
-{"localSetting":{"keep":true},"animationSpeed":999,
+{"localSetting":{"keep":true},"motionDuration":2,"animationSpeed":0,"cornerRadius":12,"updaterHideWidget":true,
  "barConfigs":[{"id":"default","screenPreferences":["DP-1"],"local":17},{"id":"side","custom":42}],
  "appIdSubstitutions":[{"pattern":"my-app","replacement":"my-icon","type":"exact"}]}
 JSON
@@ -55,7 +55,10 @@ grep -F 'spawn "satty"' "$binds"
 for attr in repeat=false allow-when-locked=true 'hotkey-overlay-title="Keep me"'; do
   grep -F keep-me "$binds" | grep -F "$attr"
 done
-jq -e '.localSetting.keep and .animationSpeed == 0 and (.customThemeFile | endswith("dms/themes/catppuccin/theme.json"))
+jq -e '.localSetting.keep and .motionDuration == -1 and .radiusStrength == 0
+  and .windSpeedUnit == "kmh" and .screenshotAnnotate == true
+  and (has("animationSpeed") | not) and (has("cornerRadius") | not) and (has("updaterHideWidget") | not)
+  and (.customThemeFile | endswith("dms/themes/catppuccin/theme.json"))
   and .barConfigs[0].screenPreferences == ["DP-1"] and .barConfigs[0].local == 17
   and .barConfigs[1] == {"id":"side","custom":42} and any(.appIdSubstitutions[]; .pattern=="my-app")' "$settings"
 theme=$XDG_DATA_HOME/themes/adw-gtk3-dark/gtk-3.0/gtk.css

@@ -19,7 +19,23 @@
 
   dotfiles.dms = {
     patchScreenIdle = true;
+    showBatteryWidget = true;
     sysmonGpuPciId = "0000:00:02.0";
+    extraSettings = {
+      batteryChargeLimit = 80;
+      displayNameMode = "model";
+      displayProfileAutoSelect = true;
+      networkPreference = "ethernet";
+      powerMenuActions = [
+        "reboot"
+        "logout"
+        "poweroff"
+        "lock"
+        "suspend"
+        "restart"
+        "hibernate"
+      ];
+    };
   };
 
   networking.hostName = "framework";
