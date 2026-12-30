@@ -239,7 +239,8 @@ let
       elem "https://cache.lantian.pub/lantian?priority=45" rocket.nix.settings.substituters
       && elem "https://cache.xinux.uz?priority=50" rocket.nix.settings.substituters
       && rocket.systemd.services."container@dotfiles".serviceConfig.MemoryMax == "12G"
-      && !rocket.systemd.timers.snapper-timeline.enable
+      && !(rocket.services.snapper.configs ? root)
+      && !rocket.services.input-remapper.enable
       && rocketUnits.music-assistant-on-demand.Unit.X-SwitchMethod == "keep-old"
     )
     ++ check "Rocket: keep exporters off the public firewall and tolerate late network startup" (

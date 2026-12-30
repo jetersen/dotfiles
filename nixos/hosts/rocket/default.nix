@@ -12,7 +12,6 @@
     ./desktop.nix
     ./audio.nix
     ./dictation.nix
-    ./services.nix
     ./runner.nix
     ./dotfiles-runner.nix
     ./user-services.nix

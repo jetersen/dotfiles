@@ -25,12 +25,6 @@
     '';
   };
 
-  services.input-remapper = {
-    enable = true;
-    # Keep remapping opt-in, matching the current disabled service and empty autoload list.
-    serviceWantedBy = [ ];
-  };
-
   # Reuse the installed game on the games SSD inside Steam's Linux runtime.
   home-manager.users.joseph.xdg.desktopEntries.warthunder-launcher = {
     name = "War Thunder";
