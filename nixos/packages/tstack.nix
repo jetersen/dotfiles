@@ -15,6 +15,7 @@ let
   ];
   skillNames = overrides ++ [
     "catch-up"
+    "council"
     "file-pr"
     "leaving-pr-comments"
     "modernize"
