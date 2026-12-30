@@ -2,6 +2,7 @@ mod cache;
 mod generations;
 mod graph;
 mod mqtt;
+mod report;
 mod selection;
 mod upgrade;
 
@@ -36,6 +37,10 @@ enum Action {
     netrc: PathBuf,
     #[arg(required = true)]
     paths: Vec<String>,
+  },
+  Diff {
+    old: PathBuf,
+    new: PathBuf,
   },
 }
 
@@ -82,5 +87,6 @@ fn main() -> Result<()> {
     Action::Publish(options) => options.publish(),
     Action::Refresh(options) => options.refresh(),
     Action::Verify { netrc, paths } => cache::verify(&netrc, paths),
+    Action::Diff { old, new } => report::diff(&old, &new),
   }
 }

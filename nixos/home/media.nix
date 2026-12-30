@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   pkgs,
   pkgsUnstable,
@@ -34,7 +33,7 @@ let
   # software volume, mute, and all other app-owned settings unchanged.
   configureMusicAssistant = jsonMerge.mkApp {
     name = "configure-music-assistant";
-    target = "${config.xdg.configHome}/music-assistant-companion/settings.json";
+    target = "\${XDG_CONFIG_HOME:-$HOME/.config}/music-assistant-companion/settings.json";
     private = true;
     slurp = true;
     filter = ''

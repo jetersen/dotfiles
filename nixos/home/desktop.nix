@@ -7,6 +7,9 @@
 }:
 {
   home.packages = [
+    (pkgs.writeShellScriptBin "host-hygiene" ''
+      exec ${dotfilesPackages.session-tools}/bin/session-tools hygiene "$@"
+    '')
     (pkgs.writeShellScriptBin "unlock-keyring" ''
       exec ${dotfilesPackages.session-tools}/bin/session-tools unlock "$@"
     '')
@@ -119,5 +122,8 @@
 
   xdg.configFile = {
     "alacritty/alacritty.toml".source = ../assets/config/alacritty/alacritty.toml;
+    # Desktop apps (e.g. Tabularis) rewrite mimeapps.list as a regular file on
+    # launch, which otherwise breaks Home Manager's link check on next upgrade.
+    "mimeapps.list".force = true;
   };
 }

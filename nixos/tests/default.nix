@@ -97,6 +97,12 @@ in
     checker = inputs.self.packages.x86_64-linux.agent-idle-update;
   };
   t3-browser-libraries = import ./browser.nix { inherit pkgs configurations; };
+  closure-guard-system = import ./closure.nix {
+    inherit pkgs configurations;
+    dotnetSdk = inputs.self.packages.x86_64-linux.dotnet-sdk;
+    profile = "system";
+  };
+  activation-scripts = import ./activation.nix { inherit pkgs configurations; };
   desktop-activation = import ./desktop.nix { inherit pkgs inputs configurations; };
   wayland-clipboard = import ./clipboard.nix { inherit pkgs; };
   tooling-unit = import ./tooling.nix {

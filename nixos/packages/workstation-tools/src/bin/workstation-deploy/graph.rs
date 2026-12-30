@@ -1,5 +1,5 @@
-use super::{cache, output, store_name};
-use anyhow::{Result, ensure};
+use super::{cache, output, report, store_name};
+use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 use std::{
   collections::BTreeSet,
@@ -25,7 +25,7 @@ struct Output {
   out: String,
 }
 
-fn plan(host: &str) -> Result<Row> {
+fn plan(host: &str) -> Result<(Row, report::DryRunPlan)> {
   let start = Instant::now();
   let (installable, expected) = if host == "checks" {
     (
@@ -41,14 +41,20 @@ fn plan(host: &str) -> Result<Row> {
   let cache = env::var_os("XDG_CACHE_HOME")
     .map(PathBuf::from)
     .unwrap_or_else(|| std::env::home_dir().unwrap_or_default().join(".cache"));
-  let bytes = output(
-    Command::new("nix")
-      .arg("build")
-      .arg(installable)
-      .args(["--no-update-lock-file", "--no-link", "--dry-run", "--json"])
-      .env("XDG_CACHE_HOME", cache.join(format!("eval-{host}"))),
-  )?;
-  let [row]: [Row; 1] = serde_json::from_slice(&bytes)?;
+  let result = Command::new("nix")
+    .arg("build")
+    .arg(installable)
+    .args(["--no-update-lock-file", "--no-link", "--dry-run", "--json"])
+    .env("XDG_CACHE_HOME", cache.join(format!("eval-{host}")))
+    .output()
+    .context("Starting \"nix\"")?;
+  let stderr = String::from_utf8_lossy(&result.stderr);
+  if !result.status.success() {
+    eprint!("{stderr}");
+    ensure!(false, "\"nix\" returned {}", result.status);
+  }
+  let dry_run = report::parse_dry_run(&stderr);
+  let [row]: [Row; 1] = serde_json::from_slice(&result.stdout)?;
   let name = store_name(&row.drv)?;
   ensure!(
     name.ends_with(".drv") && name.contains(&expected),
@@ -56,12 +62,12 @@ fn plan(host: &str) -> Result<Row> {
   );
   store_name(&row.outputs.out)?;
   eprintln!("Planning {host} took {:.2?}", start.elapsed());
-  Ok(row)
+  Ok((row, dry_run))
 }
 
-fn realize(roots: &Path) -> Result<[Row; 3]> {
+fn realize(roots: &Path) -> Result<([Row; 3], report::DryRunPlan)> {
   let start = Instant::now();
-  let rows = std::thread::scope(|s| -> Result<_> {
+  let planned = std::thread::scope(|s| -> Result<_> {
     let rocket = s.spawn(|| plan("rocket"));
     let checks = s.spawn(|| plan("checks"));
     Ok([
@@ -70,12 +76,18 @@ fn realize(roots: &Path) -> Result<[Row; 3]> {
       checks.join().expect("Checks planner panicked")?,
     ])
   })?;
+  let [(framework, fw_plan), (rocket, rk_plan), (checks, ck_plan)] = planned;
+  let rows = [framework, rocket, checks];
+  let mut combined_plan = fw_plan;
+  combined_plan.merge(rk_plan);
+  combined_plan.merge(ck_plan);
   let mut expected: BTreeSet<_> = rows
     .iter()
     .map(|row| (&row.drv, &row.outputs.out))
     .collect();
   ensure!(expected.len() == rows.len(), "Duplicate selection");
   eprintln!("Planning took {:.2?}", start.elapsed());
+  report::print_build_plan(&combined_plan);
   let start = Instant::now();
   let bytes = output(
     Command::new("nix")
@@ -95,7 +107,7 @@ fn realize(roots: &Path) -> Result<[Row; 3]> {
     "Realization differs from plan"
   );
   eprintln!("Realization took {:.2?}", start.elapsed());
-  Ok(rows)
+  Ok((rows, combined_plan))
 }
 
 pub fn build(netrc: Option<&Path>) -> Result<()> {
@@ -109,14 +121,29 @@ pub fn build(netrc: Option<&Path>) -> Result<()> {
       other => other?,
     }
   }
-  let rows = std::thread::scope(|s| {
+  let (rows, dry_run) = std::thread::scope(|s| {
     let warmup = netrc.map(|file| s.spawn(|| cache::prefetch(file, &roots, &dir)));
-    let rows = realize(&roots)?;
+    let realized = realize(&roots)?;
     if let Some(task) = warmup {
       task.join().expect("Cache prefetch panicked")?;
     }
-    Ok::<_, anyhow::Error>(rows)
+    Ok::<_, anyhow::Error>(realized)
   })?;
+  let delta_pairs: Vec<_> = ["framework", "rocket"]
+    .iter()
+    .zip(&rows)
+    .filter_map(|(host, row)| {
+      let prev = fs::canonicalize(roots.join(format!("ci-{host}"))).ok()?;
+      Some((
+        *host,
+        prev.to_string_lossy().into_owned(),
+        row.outputs.out.clone(),
+      ))
+    })
+    .collect();
+  if let Err(err) = report::print_deltas(&delta_pairs, Some(&dry_run)) {
+    eprintln!("Closure delta unavailable: {err}");
+  }
   for (row, name) in rows.iter().zip(["framework", "rocket", "checks"]) {
     let temp = roots.join(format!("ci-{name}.tmp"));
     if temp.is_symlink() {

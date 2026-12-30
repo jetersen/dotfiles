@@ -2,6 +2,7 @@ mod audit;
 mod config;
 mod dictation;
 mod history;
+mod hygiene;
 mod keyring;
 
 use anyhow::{Context, Result, ensure};
@@ -39,6 +40,14 @@ enum Action {
     base: String,
     #[arg(default_value = ".")]
     repos: Vec<PathBuf>,
+  },
+  Hygiene {
+    /// Emit structured JSON output.
+    #[arg(long)]
+    json: bool,
+    /// Exit non-zero if any hygiene issues are found.
+    #[arg(long)]
+    check: bool,
   },
 }
 
@@ -81,5 +90,6 @@ fn main() -> Result<()> {
       repos,
       storage,
     } => audit::run(&base, repos, storage),
+    Action::Hygiene { json, check } => hygiene::run(json, check),
   }
 }

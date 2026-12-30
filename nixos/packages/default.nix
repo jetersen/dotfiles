@@ -206,10 +206,18 @@ lib.fix (self: {
     ];
   };
   # Retain compiled dependencies in the runner store without uploading the
-  # transitive Cargo vendor trees with the deployment.
+  # transitive Cargo vendor trees with the deployment. Also guard Home Manager
+  # closures here rather than in preflight so local git push does not realize
+  # newly bumped user packages before CI builds them.
   ci-checks = pkgs.linkFarm "workstation-checks" (
     inputs.self.checks.x86_64-linux
     // {
+      closure-guard-home = import ../tests/closure.nix {
+        inherit pkgs;
+        configurations = inputs.self.nixosConfigurations;
+        dotnetSdk = self.dotnet-sdk;
+        profile = "home";
+      };
       workstation-deps = self.workstation-tools.cargoArtifacts;
       session-deps = self.session-tools.cargoArtifacts;
       agent-idle-update-deps = self.agent-idle-update.cargoArtifacts;
@@ -218,13 +226,23 @@ lib.fix (self: {
   );
   # Force both full derivations, including assertions, without realizing or
   # activating the unpublished systems. The only build here is the test set.
-  preflight = builtins.deepSeq (map
-    (host: inputs.self.nixosConfigurations.${host}.config.system.build.toplevel.drvPath)
-    [
-      "framework"
-      "rocket"
-    ]
-  ) self.ci-checks;
+  preflight =
+    builtins.deepSeq
+      (map (host: inputs.self.nixosConfigurations.${host}.config.system.build.toplevel.drvPath) [
+        "framework"
+        "rocket"
+      ])
+      (
+        pkgs.linkFarm "workstation-preflight" (
+          inputs.self.checks.x86_64-linux
+          // {
+            workstation-deps = self.workstation-tools.cargoArtifacts;
+            session-deps = self.session-tools.cargoArtifacts;
+            agent-idle-update-deps = self.agent-idle-update.cargoArtifacts;
+            microfetch-deps = self.microfetch.cargoArtifacts;
+          }
+        )
+      );
   ci-extras = pkgs.linkFarm "workstation-extras" (
     inputs.self.devShells.x86_64-linux
     // {
