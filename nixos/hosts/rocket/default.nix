@@ -19,7 +19,14 @@
     ./metrics.nix
   ];
   networking.hostName = "rocket";
-  dotfiles.dms.sysmonGpuPciId = "0000:03:00.0";
+  dotfiles.dms = {
+    sysmonGpuPciId = "0000:03:00.0";
+    sysmonGpuVals = [
+      "usage"
+      "temp"
+      "vram"
+    ];
+  };
   systemd.services.tailscaled.serviceConfig.StateDirectory = "tailscale-multi-profile";
   # Keep the login keyring encrypted; unlock it separately after desktop login.
   services.displayManager.autoLogin = {

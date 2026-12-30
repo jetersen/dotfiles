@@ -2,19 +2,23 @@
   enableFprint ? false,
   showBatteryWidget ? false,
   sysmonGpuPciId ? null,
+  sysmonGpuVals ? [ "usage" ],
 }:
 let
   sysmonMetrics = [
     {
       device = "cpu";
-      vals = [ "usage" ];
-      graph = false;
+      vals = [
+        "usage"
+        "temp"
+      ];
+      graph = true;
       on = true;
     }
     {
       device = "memory";
       vals = [ "used" ];
-      graph = false;
+      graph = true;
       on = true;
     }
   ]
@@ -23,8 +27,8 @@ let
       [
         {
           device = "gpu:${sysmonGpuPciId}";
-          vals = [ "usage" ];
-          graph = false;
+          vals = sysmonGpuVals;
+          graph = true;
           on = true;
         }
       ]
@@ -53,9 +57,10 @@ in
         "focusedWindow"
       ];
       centerWidgets = [
-        "music"
-        "clock"
-        "weather"
+        {
+          id = "island";
+          enabled = true;
+        }
       ];
       rightWidgets = [
         {
@@ -124,7 +129,27 @@ in
   motionDuration = -1;
   enableRippleEffects = false;
   windSpeedUnit = "kmh";
+  clipboardClickToPaste = true;
+  clipboardEnterToPaste = true;
   screenshotAnnotate = true;
+  screenshotConfirmRegion = false;
+  wellbeingEnabled = true;
+  wellbeingBreaksEnabled = true;
+  notificationRules =
+    map
+      (pattern: {
+        field = "appName";
+        matchType = "contains";
+        inherit pattern;
+        conditions = [ ];
+        action = "mute";
+        urgency = "default";
+        bypassDnd = false;
+      })
+      [
+        "slack"
+        "discord"
+      ];
   niriLayoutGapsOverride = 0;
   niriLayoutRadiusOverride = 0;
   niriLayoutBorderSize = 0;

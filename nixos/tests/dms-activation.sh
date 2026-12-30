@@ -25,14 +25,22 @@ activate
 jq -e '(.appIdSubstitutions | length > 1) and any(.barConfigs[0].leftWidgets[];
   .id? == "workspaceSwitcher" and .workspaceIndicatorStyle == "dots" and
   .showWorkspaceApps and .showOccupiedWorkspacesOnly) and
+  (.barConfigs[0].centerWidgets == [{"id":"island","enabled":true}]) and
   (.barConfigs[0].rightWidgets[0] | .id == "sysmon" and .enabled and
+    all(.metrics[]; .graph == true) and
+    (.metrics[0] | .device == "cpu" and .vals == ["usage","temp"]) and
     (.metrics | map(.device) | (.[0] == "cpu" and .[1] == "memory" and (.[2] | startswith("gpu:"))))) and
-  (all(.barConfigs[0].rightWidgets[]; .id != "cpuUsage" and .id != "memUsage"))' "$settings"
+  (all(.barConfigs[0].rightWidgets[]; .id != "cpuUsage" and .id != "memUsage")) and
+  (.clipboardClickToPaste and .clipboardEnterToPaste and .screenshotAnnotate and (.screenshotConfirmRegion | not)) and
+  (.wellbeingEnabled and .wellbeingBreaksEnabled) and
+  (any(.notificationRules[]; .field == "appName" and .pattern == "slack" and .action == "mute")) and
+  (any(.notificationRules[]; .field == "appName" and .pattern == "discord" and .action == "mute"))' "$settings"
 repeat
 cat > "$settings" <<'JSON'
 {"localSetting":{"keep":true},"motionDuration":2,"animationSpeed":0,"cornerRadius":12,"updaterHideWidget":true,
  "barConfigs":[{"id":"default","screenPreferences":["DP-1"],"local":17},{"id":"side","custom":42}],
- "appIdSubstitutions":[{"pattern":"my-app","replacement":"my-icon","type":"exact"}]}
+ "appIdSubstitutions":[{"pattern":"my-app","replacement":"my-icon","type":"exact"}],
+ "notificationRules":[{"field":"appName","matchType":"contains","pattern":"custom-app","action":"mute"}]}
 JSON
 {
   echo 'binds {'
@@ -60,7 +68,10 @@ jq -e '.localSetting.keep and .motionDuration == -1 and .radiusStrength == 0
   and (has("animationSpeed") | not) and (has("cornerRadius") | not) and (has("updaterHideWidget") | not)
   and (.customThemeFile | endswith("dms/themes/catppuccin/theme.json"))
   and .barConfigs[0].screenPreferences == ["DP-1"] and .barConfigs[0].local == 17
-  and .barConfigs[1] == {"id":"side","custom":42} and any(.appIdSubstitutions[]; .pattern=="my-app")' "$settings"
+  and .barConfigs[1] == {"id":"side","custom":42} and any(.appIdSubstitutions[]; .pattern=="my-app")
+  and any(.notificationRules[]; .pattern=="custom-app")
+  and any(.notificationRules[]; .pattern=="slack" and .action=="mute")
+  and any(.notificationRules[]; .pattern=="discord" and .action=="mute")' "$settings"
 theme=$XDG_DATA_HOME/themes/adw-gtk3-dark/gtk-3.0/gtk.css
 grep -F 'test_color' "$theme"
 cp "$theme" "$HOME/theme"

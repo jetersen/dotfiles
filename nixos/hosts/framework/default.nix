@@ -23,6 +23,7 @@
     sysmonGpuPciId = "0000:00:02.0";
     extraSettings = {
       batteryChargeLimit = 80;
+      batteryScaleToChargeLimit = true;
       displayNameMode = "model";
       displayProfileAutoSelect = true;
       networkPreference = "ethernet";

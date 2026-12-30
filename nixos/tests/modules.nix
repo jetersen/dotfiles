@@ -220,6 +220,12 @@ let
       && rocket.home-manager.users.joseph.home.sessionVariables.GOCACHE == "/media/games/cache/go-build"
       && rocket.home-manager.users.joseph.xdg.configFile ? "environment.d/60-go-cache.conf"
       && rocket.dotfiles.dms.sysmonGpuPciId == "0000:03:00.0"
+      &&
+        rocket.dotfiles.dms.sysmonGpuVals == [
+          "usage"
+          "temp"
+          "vram"
+        ]
       && elem "GOCACHE=/media/games/cache/go-build" rocketUnits.t3code.Service.Environment
       && !(rocket.environment.variables ? GOCACHE)
       && !(rocket.environment.etc ? "environment.d/60-go-cache.conf")
@@ -248,6 +254,7 @@ let
       && framework.dotfiles.dms.sysmonGpuPciId == "0000:00:02.0"
       && framework.dotfiles.dms.showBatteryWidget
       && framework.dotfiles.dms.extraSettings.batteryChargeLimit == 80
+      && framework.dotfiles.dms.extraSettings.batteryScaleToChargeLimit == true
       && !rocket.dotfiles.dms.showBatteryWidget
       && elem "joseph" rocket.nix.settings.trusted-users
     )

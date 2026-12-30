@@ -17,3 +17,10 @@
         | select(.pattern as $pattern | all($base[]; .pattern != $pattern))
     ]
   )
+| ($current.notificationRules // []) as $existingRules
+| .notificationRules = (
+    $existingRules + [
+      $managed.notificationRules[]?
+      | select(. as $rule | all($existingRules[]; .field != $rule.field or .matchType != $rule.matchType or .pattern != $rule.pattern))
+    ]
+  )
