@@ -30,11 +30,6 @@
       package = inputs.dux-files.packages.${pkgs.stdenv.hostPlatform.system}.default;
       portal.enable = true;
     };
-    # Desktop entries use TryExec and Exec names from the user's installed apps.
-    systemd.user.services.dfiles.path = [
-      "/etc/profiles/per-user/%u"
-      "/run/current-system/sw"
-    ];
     services.gvfs.enable = true;
     # graphical-desktop enables speech-dispatcher (and 650 MiB of mbrola voices) by default.
     # Speech-to-text (Whisper dictation / T3 Code) does not use speech-dispatcher.
@@ -96,6 +91,20 @@
       alsa.support32Bit = true;
       pulse.enable = true;
     };
+    # Keep greeter and lingered system users from starting audio daemons or writing to /var/empty.
+    systemd.user.services = {
+      # Desktop entries use TryExec and Exec names from the user's installed apps.
+      dfiles.path = [
+        "/etc/profiles/per-user/%u"
+        "/run/current-system/sw"
+      ];
+    }
+    // lib.genAttrs [ "pipewire" "pipewire-pulse" "wireplumber" ] (_: {
+      unitConfig.ConditionUser = "!@system";
+    });
+    systemd.user.sockets = lib.genAttrs [ "pipewire" "pipewire-pulse" ] (_: {
+      unitConfig.ConditionUser = "!@system";
+    });
 
     fonts.packages = with pkgs; [
       nerd-fonts.jetbrains-mono

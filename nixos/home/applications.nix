@@ -32,7 +32,6 @@ in
 {
   home.packages = with pkgs; [
     slack
-    tiny-rdm
     rustdesk-flutter
     pkgsUnstable.discord
     (symlinkJoin {

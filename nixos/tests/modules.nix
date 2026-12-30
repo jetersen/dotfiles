@@ -69,6 +69,9 @@ let
       && elem "DOCKER_HOST=unix://%t/docker.sock" home.systemd.user.services.t3code.Service.Environment
       && !elem "docker" c.users.users.joseph.extraGroups
       && c.systemd.user.services.docker.unitConfig.ConditionUser == "!@system"
+      && c.systemd.user.services.wireplumber.unitConfig.ConditionUser == "!@system"
+      && c.systemd.user.sockets.pipewire.unitConfig.ConditionUser == "!@system"
+      && !elem pkgs.tiny-rdm home.home.packages
       && c.systemd.user.timers ? docker-build-cache
     )
     ++ checkHost "share private Git rules while reserving cloud access for Framework" (
