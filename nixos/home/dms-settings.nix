@@ -42,6 +42,8 @@ in
       id = "default";
       name = "Main Bar";
       enabled = true;
+      island = true;
+      islandSatellitesEnabled = true;
       position = 0;
       screenPreferences = [ "all" ];
       showOnLastDisplay = true;
@@ -56,12 +58,7 @@ in
         }
         "focusedWindow"
       ];
-      centerWidgets = [
-        {
-          id = "island";
-          enabled = true;
-        }
-      ];
+      centerWidgets = [ ];
       rightWidgets = [
         {
           id = "sysmon";
