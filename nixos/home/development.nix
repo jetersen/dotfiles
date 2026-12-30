@@ -28,7 +28,6 @@
     stdenv.cc # Linker for Rust and cgo outside project development shells.
     pkg-config
     bun
-    (maven.override { jdk_headless = jdk21; })
     yq-go
     kargo
     sqlcmd
@@ -67,7 +66,7 @@
     crane
     skopeo
     trivy
-    dbeaver-bin
+    tabularis
     charles
     remmina
     (victorialogs.overrideAttrs (old: {
@@ -96,11 +95,6 @@
   ];
 
   home.sessionVariables.DOTNET_ROOT = "${dotfilesPackages.dotnet-sdk}/share/dotnet";
-
-  programs.java = {
-    enable = true;
-    package = pkgs.jdk21;
-  };
 
   # Prefer runtimes supplied by Nix or the project's development shell.
   xdg.configFile = {

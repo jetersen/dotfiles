@@ -44,11 +44,11 @@ in
   };
   jvm = pkgs.mkShellNoCC {
     packages = [
-      pkgs.jdk21
-      (pkgs.maven.override { jdk_headless = pkgs.jdk21; })
-      (pkgs.gradle.override { java = pkgs.jdk21; })
+      pkgs.jdk25
+      (pkgs.maven.override { jdk_headless = pkgs.jdk25; })
+      (pkgs.gradle.override { java = pkgs.jdk25; })
     ];
-    JAVA_HOME = pkgs.jdk21.home;
+    JAVA_HOME = pkgs.jdk25.home;
   };
   ansible = pkgs.mkShellNoCC {
     packages = with pkgs; [
