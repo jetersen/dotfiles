@@ -52,7 +52,7 @@
   services.udev.extraRules = ''
     ACTION=="add|bind|change", SUBSYSTEM=="i2c", KERNEL=="i2c-CSW1322:*", TEST=="power/wakeup", ATTR{power/wakeup}="disabled"
     ACTION=="add|bind|change", SUBSYSTEM=="i2c", KERNEL=="i2c-PIXA3854:*", TEST=="power/wakeup", ATTR{power/wakeup}="disabled"
-    ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="BAT1", ATTR{charge_control_end_threshold}="80"
+    ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="BAT1", TEST=="charge_control_end_threshold", ATTR{charge_control_end_threshold}="80"
   '';
   # Apply to already-bound devices during a configuration switch, too.
   systemd.tmpfiles.rules = [

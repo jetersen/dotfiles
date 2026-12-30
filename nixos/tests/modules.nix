@@ -216,6 +216,7 @@ let
           framework.networking.firewall.interfaces.${framework.services.tailscale.interfaceName}.allowedTCPPorts
       && framework.zramSwap.memoryPercent == 25
       && elem "w /sys/class/power_supply/BAT1/charge_control_end_threshold - - - - 80" framework.systemd.tmpfiles.rules
+      && lib.hasInfix ''KERNEL=="BAT1", TEST=="charge_control_end_threshold", ATTR{charge_control_end_threshold}="80"'' framework.services.udev.extraRules
     )
     ++ check "Rocket: keep CachyOS caches behind Attic in substituter priority" (
       elem "https://cache.lantian.pub/lantian?priority=45" rocket.nix.settings.substituters
