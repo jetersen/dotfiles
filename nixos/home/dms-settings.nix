@@ -2,16 +2,12 @@
   enableFprint ? false,
   showBatteryWidget ? false,
   sysmonGpuPciId ? null,
-  sysmonGpuVals ? [ "usage" ],
 }:
 let
   sysmonMetrics = [
     {
       device = "cpu";
-      vals = [
-        "usage"
-        "temp"
-      ];
+      vals = [ "usage" ];
       graph = true;
       on = true;
     }
@@ -27,7 +23,7 @@ let
       [
         {
           device = "gpu:${sysmonGpuPciId}";
-          vals = sysmonGpuVals;
+          vals = [ "usage" ];
           graph = true;
           on = true;
         }

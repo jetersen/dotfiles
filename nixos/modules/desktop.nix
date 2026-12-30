@@ -15,16 +15,6 @@
       example = "0000:03:00.0";
       description = "PCI bus address of the GPU to show in the Dux Shell system monitor bar widget.";
     };
-    sysmonGpuVals = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ "usage" ];
-      example = [
-        "usage"
-        "temp"
-        "vram"
-      ];
-      description = "GPU metric values to display in the Dux Shell system monitor bar widget.";
-    };
     extraSettings = lib.mkOption {
       type = lib.types.attrs;
       default = { };

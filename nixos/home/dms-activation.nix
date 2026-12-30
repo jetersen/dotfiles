@@ -22,7 +22,7 @@ let
     builtins.toJSON (
       (import ./dms-settings.nix {
         enableFprint = osConfig.services.fprintd.enable;
-        inherit (osConfig.dotfiles.dms) showBatteryWidget sysmonGpuPciId sysmonGpuVals;
+        inherit (osConfig.dotfiles.dms) showBatteryWidget sysmonGpuPciId;
       })
       // osConfig.dotfiles.dms.extraSettings
       // {

@@ -28,7 +28,8 @@ jq -e '(.appIdSubstitutions | length > 1) and any(.barConfigs[0].leftWidgets[];
   (.barConfigs[0] | .island == true and .islandSatellitesEnabled == true and .centerWidgets == []) and
   (.barConfigs[0].rightWidgets[0] | .id == "sysmon" and .enabled and
     all(.metrics[]; .graph == true) and
-    (.metrics[0] | .device == "cpu" and .vals == ["usage","temp"]) and
+    (.metrics[0] | .device == "cpu" and .vals == ["usage"]) and
+    (.metrics[2] | (.device | startswith("gpu:")) and .vals == ["usage"]) and
     (.metrics | map(.device) | (.[0] == "cpu" and .[1] == "memory" and (.[2] | startswith("gpu:"))))) and
   (all(.barConfigs[0].rightWidgets[]; .id != "cpuUsage" and .id != "memUsage")) and
   (.clipboardClickToPaste and .clipboardEnterToPaste and .screenshotAnnotate and (.screenshotConfirmRegion | not)) and
