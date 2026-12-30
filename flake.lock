@@ -777,6 +777,7 @@
         "sops-nix": "sops-nix",
         "t3code-cli": "t3code-cli",
         "t3code-desktop": "t3code-desktop",
+        "tabularis-source": "tabularis-source",
         "tstack": "tstack",
         "varlock-source": "varlock-source",
         "vite-plus-source": "vite-plus-source",
@@ -885,6 +886,18 @@
       "original": {
         "type": "file",
         "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.18/T3-Code-x86_64.AppImage"
+      }
+    },
+    "tabularis-source": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-Uxv2vyGxym4lyYVyxgdenasz0//Yww5I2KM0tyS2ZZA=",
+        "type": "file",
+        "url": "https://github.com/TabularisDB/tabularis/releases/download/v0.38.0/tabularis_0.38.0_amd64.AppImage"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://github.com/TabularisDB/tabularis/releases/download/v0.38.0/tabularis_0.38.0_amd64.AppImage"
       }
     },
     "tstack": {

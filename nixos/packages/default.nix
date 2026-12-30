@@ -71,6 +71,10 @@ lib.fix (self: {
     src = inputs.freelens-source;
     version = lib.removePrefix "v" (githubReleaseTag "freelens-source");
   };
+  tabularis = pkgs.callPackage ./tabularis.nix {
+    src = inputs.tabularis-source;
+    version = lib.removePrefix "v" (githubReleaseTag "tabularis-source");
+  };
 
   dotnet-lambda = nugetTool "lambda-tools-source" "dotnet-lambda" "Amazon.Lambda.Tools";
   dotnet-script = nugetTool "dotnet-script-source" "dotnet-script" "dotnet-script";

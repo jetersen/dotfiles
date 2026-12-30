@@ -38,6 +38,10 @@
       url = "file+https://github.com/freelensapp/freelens/releases/download/v2.2.0/Freelens-2.2.0-linux-amd64.AppImage";
       flake = false;
     };
+    tabularis-source = {
+      url = "file+https://github.com/TabularisDB/tabularis/releases/download/v0.38.0/tabularis_0.38.0_amd64.AppImage";
+      flake = false;
+    };
     varlock-source = {
       url = "file+https://github.com/dmno-dev/varlock/releases/download/varlock@1.26.0/varlock-linux-x64.tar.gz";
       flake = false;

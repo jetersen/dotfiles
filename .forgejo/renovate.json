@@ -82,6 +82,19 @@
         "/^flake\\.nix$/"
       ],
       "matchStrings": [
+        "file\\+https://github\\.com/(?<depName>TabularisDB/tabularis)/releases/download/v(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/tabularis_[0-9.]+_amd64\\.AppImage"
+      ],
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "autoReplaceStringTemplate": "file+https://github.com/{{{depName}}}/releases/download/v{{{newValue}}}/tabularis_{{{newValue}}}_amd64.AppImage"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^flake\\.nix$/"
+      ],
+      "matchStrings": [
         "file\\+https://github\\.com/(?<depName>voidzero-dev/vite-plus)/releases/download/v(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/[^\"\\s]+"
       ],
       "datasourceTemplate": "github-releases",

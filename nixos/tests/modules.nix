@@ -57,7 +57,7 @@ let
       && !elem pkgs.dotnet-outdated home.home.packages
       && !elem pkgs.csharpier home.home.packages
       && !home.programs.java.enable
-      && elem pkgs.tabularis home.home.packages
+      && lib.any (pkg: (pkg.pname or "") == "tabularis") home.home.packages
       && c.systemd.services."btrfs-scrub@".unitConfig.ConditionACPower == true
       && c.systemd.timers ? btrfs-balance
       && c.systemd.timers.btrfs-balance.timerConfig.OnCalendar != c.services.btrfs.autoScrub.interval

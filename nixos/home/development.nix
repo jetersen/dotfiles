@@ -66,7 +66,7 @@
     crane
     skopeo
     trivy
-    tabularis
+    dotfilesPackages.tabularis
     charles
     remmina
     (victorialogs.overrideAttrs (old: {
