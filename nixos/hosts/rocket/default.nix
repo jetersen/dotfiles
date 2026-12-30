@@ -22,7 +22,6 @@
     ./agent-observability.nix
     ./metrics.nix
   ];
-  home-manager.backupFileExtension = "pre-nixos";
   networking.hostName = "rocket";
   systemd.services.tailscaled.serviceConfig.StateDirectory = "tailscale-multi-profile";
   # Keep the login keyring encrypted; unlock it separately after desktop login.

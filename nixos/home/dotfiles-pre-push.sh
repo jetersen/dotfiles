@@ -10,18 +10,5 @@ while read -r _ revision destination previous; do
   fi
   echo "Checking dotfiles $revision for Framework and Rocket" >&2
   flake="git+file://$PWD?rev=$revision"
-  # Avoid serializing independent evaluations on the same flake cache lock.
-  jobs=()
-  for host in framework rocket; do
-    nix eval --raw --no-update-lock-file --option eval-cache false \
-      "$flake#nixosConfigurations.$host.config.system.build.toplevel.drvPath" </dev/null >/dev/null &
-    jobs+=("$!")
-  done
-  nix build --no-link --no-update-lock-file --keep-going "$flake#ci-checks" </dev/null &
-  jobs+=("$!")
-  failed=0
-  for job in "${jobs[@]}"; do
-    wait "$job" || failed=1
-  done
-  (( failed == 0 )) || exit 1
+  nix build --no-link --no-update-lock-file --keep-going "$flake#preflight" </dev/null
 done

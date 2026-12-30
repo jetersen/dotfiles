@@ -36,7 +36,7 @@ fn lookup(rev: &str, host: &str) -> Result<String> {
       .send()?
       .error_for_status()
   };
-  let runs: Value = get(&format!("runs?page=1&limit=1&event=push&head_sha={rev}"))?.json()?;
+  let runs: Value = get(&format!("runs?page=1&limit=10&head_sha={rev}"))?.json()?;
   let id = runs["workflow_runs"]
     .as_array()
     .context("Missing runs")?
@@ -44,8 +44,16 @@ fn lookup(rev: &str, host: &str) -> Result<String> {
     .find(|r| {
       r["commit_sha"] == rev
         && r["workflow_id"] == "nixos.yaml"
-        && r["event"] == "push"
+        && matches!(r["event"].as_str(), Some("push" | "workflow_dispatch"))
         && r["prettyref"] == "main"
+        && !matches!(
+          r["status"].as_str(),
+          Some("failure" | "cancelled" | "skipped")
+        )
+        && !matches!(
+          r["conclusion"].as_str(),
+          Some("failure" | "cancelled" | "skipped")
+        )
     })
     .and_then(|r| r["id"].as_u64())
     .context("No matching main build")?;

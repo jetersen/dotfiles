@@ -47,6 +47,7 @@
 
   # Retain the current cleanup policy; do not create periodic or boot snapshots.
   # Root snapshots live in the separate @nixos-snapshots subvolume.
+  systemd.timers.snapper-timeline.enable = false;
   services.snapper = {
     snapshotRootOnBoot = false;
     configs.root = {

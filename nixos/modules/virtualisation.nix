@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   virtualisation.libvirtd = {
     enable = true;
@@ -23,5 +28,9 @@
   virtualisation.docker.rootless = {
     enable = true;
     setSocketVariable = true;
+  };
+  # Exclude system users like greetd's greeter, which have no subuid ranges.
+  systemd.user.services.docker = lib.mkIf config.virtualisation.docker.rootless.enable {
+    unitConfig.ConditionUser = lib.mkForce "!@system";
   };
 }

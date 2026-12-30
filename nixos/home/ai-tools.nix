@@ -5,7 +5,6 @@
   lib,
   osConfig,
   pkgs,
-  pkgsUnstable,
   ...
 }:
 let
@@ -120,7 +119,7 @@ in
         // lib.genAttrs dotfilesPackages.pstack.skillNames (name: "${dotfilesPackages.pstack}/${name}")
         // lib.genAttrs dotfilesPackages.tstack.skillNames (name: "${dotfilesPackages.tstack}/${name}")
         // {
-          gh-stack = pkgsUnstable.gh-stack.src + "/skills/gh-stack";
+          gh-stack = pkgs.gh-stack.src + "/skills/gh-stack";
           neon-loop = ../assets/skills/neon-loop;
           t3-completion-notifier = ../assets/skills/t3-completion-notifier;
           temporary-resources = ../assets/skills/temporary-resources;

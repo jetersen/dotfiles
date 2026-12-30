@@ -23,7 +23,7 @@
       flake = false;
     };
     aspire-cli-source = {
-      url = "file+https://github.com/microsoft/aspire/releases/download/v13.6.2/aspire-cli-linux-x64-13.6.2.tar.gz";
+      url = "file+https://github.com/microsoft/aspire/releases/download/v17.0.2/aspire-cli-linux-x64-17.0.2.tar.gz";
       flake = false;
     };
     t3code-cli = {
@@ -47,7 +47,7 @@
       flake = false;
     };
     agentsview-source = {
-      url = "file+https://github.com/kenn-io/agentsview/releases/download/v0.47.0/agentsview_0.47.0_linux_amd64.tar.gz";
+      url = "file+https://github.com/kenn-io/agentsview/releases/download/v0.53.0/agentsview_0.53.0_linux_amd64.tar.gz";
       flake = false;
     };
     kennembed-source = {
@@ -245,10 +245,7 @@
       packages.x86_64-linux.installer-iso =
         inputs.self.nixosConfigurations.installer.config.system.build.isoImage;
       packages.x86_64-linux.nixos-anywhere = pkgs.nixos-anywhere;
-      # Generated with nixpkgs' generate-dotnet-sdk --sdk -o
-      # nixos/packages/dotnet-11-releases.nix 11.0.100.
-      packages.x86_64-linux.dotnet-sdk_11 =
-        (pkgs.dotnetCorePackages.buildDotnetSdk ./nixos/packages/dotnet-11-releases.nix).sdk;
+      packages.x86_64-linux.dotnet-sdk_11 = pkgs.dotnet-sdk_11;
       packages.x86_64-linux.dotnet-sdk = pkgs.dotnetCorePackages.combinePackages [
         inputs.self.packages.x86_64-linux.dotnet-sdk_11
         pkgs.dotnet-sdk_10

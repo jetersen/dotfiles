@@ -5,6 +5,7 @@
 }:
 let
   sdk = inputs.self.packages.x86_64-linux.dotnet-sdk;
+  sdk11Version = inputs.self.packages.x86_64-linux.dotnet-sdk_11.version;
 in
 assert builtins.all
   (
@@ -25,10 +26,10 @@ pkgs.runCommand "dotnet-sdk-smoke" { nativeBuildInputs = [ sdk ]; } ''
   export DOTNET_CLI_TELEMETRY_OPTOUT=1
   export DOTNET_NOLOGO=1
   mkdir -p "$HOME"
-  test "$(dotnet --version)" = 11.0.100
+  test "$(dotnet --version)" = ${sdk11Version}
   dotnet --list-sdks | grep '^10\.'
-  dotnet --list-runtimes | grep '^Microsoft.AspNetCore.App 11.0.0 '
-  for version in 11.0.100 ${pkgs.dotnet-sdk_10.version}; do
+  dotnet --list-runtimes | grep '^Microsoft.AspNetCore.App 11\.0\.'
+  for version in ${sdk11Version} ${pkgs.dotnet-sdk_10.version}; do
     mkdir "$version"
     (
       cd "$version"

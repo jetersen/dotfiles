@@ -30,7 +30,7 @@ for dir in "$stage" "$source_dir"/{attachments,artifacts,browser-artifacts} \
            "$HOME"/.codex/{sessions,archived_sessions} "$HOME/.claude/projects"; do
   if [[ -d $dir ]]; then run_kopia snapshot create "$dir"; fi
 done
-run_kopia maintenance run --full
+run_kopia maintenance run
 now=$(date +%s)
 printf %s "$now" > "$root/last-success"
 session-tools backup-metric "$now"

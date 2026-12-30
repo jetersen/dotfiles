@@ -43,6 +43,9 @@
   };
   boot.kernelPackages = pkgs.linuxPackages_latest;
   dotfiles.storage.swapSize = "72G";
+  zramSwap.memoryPercent = 25;
+  services.openssh.openFirewall = false;
+  networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [ 22 ];
 
   # Keep handling the closed laptop from waking it through its touch inputs.
   services.udev.extraRules = ''

@@ -3,7 +3,6 @@
   lib,
   osConfig,
   pkgs,
-  pkgsUnstable,
   ...
 }:
 let
@@ -104,7 +103,7 @@ in
   programs.gh = {
     enable = true;
     # The matching upstream skill requires the current stacked-PR commands.
-    extensions = [ pkgsUnstable.gh-stack ];
+    extensions = [ pkgs.gh-stack ];
     settings = {
       git_protocol = "ssh";
       editor = "zeditor --wait";

@@ -1,8 +1,31 @@
 {
   dotfilesPackages,
+  lib,
   pkgs,
   ...
 }:
+let
+  dotnet10GlobalTool =
+    pkg:
+    (pkg.override {
+      buildDotnetGlobalTool = pkgs.buildDotnetGlobalTool.override {
+        dotnet-sdk = pkgs.dotnet-sdk_10;
+        buildDotnetModule = pkgs.buildDotnetModule.override {
+          dotnet-sdk = pkgs.dotnet-sdk_10;
+        };
+      };
+    }).overrideAttrs
+      (old: {
+        postInstall = (old.postInstall or "") + ''
+          while IFS= read -r -d "" file; do
+            ${lib.getExe pkgs.jq} '.runtimeOptions.rollForward = "Major"' "$file" > "$file.tmp"
+            mv "$file.tmp" "$file"
+          done < <(find "$out" -name '*.runtimeconfig.json' -print0)
+        '';
+      });
+  csharpier = dotnet10GlobalTool pkgs.csharpier;
+  dotnet-outdated = dotnet10GlobalTool pkgs.dotnet-outdated;
+in
 {
   imports = [
     ./remote-sso.nix

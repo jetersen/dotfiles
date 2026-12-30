@@ -42,7 +42,10 @@ let
   };
   startMusic = pkgs.writeShellApplication {
     name = "start-music-assistant-session";
-    runtimeInputs = [ pkgs.systemd pkgs.gnugrep ];
+    runtimeInputs = [
+      pkgs.systemd
+      pkgs.gnugrep
+    ];
     text = ''
       systemctl --user is-active --quiet graphical-session.target || exit 0
       if busctl --user --no-pager --no-legend list | grep '^org[.]mpris[.]MediaPlayer2[.]io_music_assistant_companion[.]instance' >/dev/null; then
@@ -79,6 +82,7 @@ in
       Requisite = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
       PartOf = [ "graphical-session.target" ];
+      X-SwitchMethod = "keep-old";
     };
     Service = {
       Type = "exec";

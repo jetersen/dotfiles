@@ -29,11 +29,6 @@
   xdg.userDirs.enable = true;
   xdg.userDirs.createDirectories = true;
   home.file."Pictures/Wallpapers".source = import ./wallpapers.nix { inherit pkgs; };
-  xdg.dataFile."dbus-1/services/org.freedesktop.FileManager1.service".text = ''
-    [D-BUS Service]
-    Name=org.freedesktop.FileManager1
-    Exec=${lib.getExe osConfig.programs.dux-files.package} run --hidden --dbus-activated
-  '';
   # Dux hides non-default NoDisplay handlers from its Open With suggestions.
   xdg.desktopEntries."dev.duxlabs.shell.notepad" = {
     name = "DMS Notepad";

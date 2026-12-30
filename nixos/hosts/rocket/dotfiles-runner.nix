@@ -21,6 +21,15 @@ in
     }) credentials
   );
 
+  # Bound CI evaluation and Attic upload memory so the desktop stays responsive.
+  systemd.services."container@dotfiles".serviceConfig = {
+    MemoryHigh = "8G";
+    MemoryMax = "12G";
+    CPUWeight = 50;
+    IOWeight = 50;
+    OOMScoreAdjust = 300;
+  };
+
   # nspawn provides the read-only store, host daemon and per-container GC roots.
   containers.dotfiles = {
     autoStart = true;

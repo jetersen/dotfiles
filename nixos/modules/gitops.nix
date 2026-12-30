@@ -61,6 +61,7 @@ in
   };
 
   systemd.services.nixos-upgrade = {
+    path = [ pkgs.gitMinimal ];
     serviceConfig.ExecStartPre = "${pkgs.coreutils}/bin/rm -f ${pending}";
     script = lib.mkForce ''
       ${deploy} upgrade \

@@ -69,7 +69,33 @@
         "/^flake\\.nix$/"
       ],
       "matchStrings": [
-        "file\\+https://github\\.com/(?<depName>freelensapp/freelens|voidzero-dev/vite-plus)/releases/download/v(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/[^\"\\s]+"
+        "file\\+https://github\\.com/(?<depName>microsoft/aspire)/releases/download/v(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/aspire-cli-linux-x64-[0-9.]+\\.tar\\.gz"
+      ],
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "autoReplaceStringTemplate": "file+https://github.com/{{{depName}}}/releases/download/v{{{newValue}}}/aspire-cli-linux-x64-{{{newValue}}}.tar.gz"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^flake\\.nix$/"
+      ],
+      "matchStrings": [
+        "file\\+https://github\\.com/(?<depName>freelensapp/freelens)/releases/download/v(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/Freelens-[0-9.]+-linux-amd64\\.AppImage"
+      ],
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "autoReplaceStringTemplate": "file+https://github.com/{{{depName}}}/releases/download/v{{{newValue}}}/Freelens-{{{newValue}}}-linux-amd64.AppImage"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^flake\\.nix$/"
+      ],
+      "matchStrings": [
+        "file\\+https://github\\.com/(?<depName>voidzero-dev/vite-plus)/releases/download/v(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/[^\"\\s]+"
       ],
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver",
@@ -110,7 +136,8 @@
       "depNameTemplate": "pingdotgg/t3code",
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^v(?<version>.*)$",
-      "versioningTemplate": "semver"
+      "versioningTemplate": "semver",
+      "autoReplaceStringTemplate": "t3code-cli = {\n      url = \"file+https://github.com/pingdotgg/t3code/releases/download/v{{{newValue}}}/t3-{{{newValue}}}-linux-x64.tar.gz\";\n      flake = false;\n    };\n    t3code-desktop = {\n      url = \"file+https://github.com/pingdotgg/t3code/releases/download/v{{{newValue}}}/T3-Code-x86_64.AppImage\""
     },
     {
       "customType": "regex",

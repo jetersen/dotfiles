@@ -4,6 +4,7 @@ use reqwest::Url;
 use std::{
   path::{Path, PathBuf},
   process::Command,
+  thread,
   time::{Duration, Instant},
 };
 
@@ -17,6 +18,86 @@ pub struct Options {
   rebuild: PathBuf,
   #[arg(long)]
   retry_failed_unit: Vec<String>,
+}
+
+fn parse_flake_remote(flake: &str) -> Result<(String, String)> {
+  let mut url = Url::parse(flake)?;
+  ensure!(
+    url.scheme() == "git+https" && url.host().is_some() && url.fragment().is_none(),
+    "Expected HTTPS Git flake"
+  );
+  let mut ref_name = None;
+  for (k, v) in url.query_pairs() {
+    ensure!(k != "rev", "Expected unpinned flake ref");
+    if k == "ref" && !v.is_empty() {
+      ref_name = Some(v.into_owned());
+    }
+  }
+  let ref_name = ref_name.unwrap_or_else(|| "HEAD".to_owned());
+  url.set_query(None);
+  let repo = url
+    .as_str()
+    .strip_prefix("git+")
+    .context("Expected git+ prefix")?
+    .to_owned();
+  let query_ref = if ref_name == "HEAD" || ref_name.starts_with("refs/") {
+    ref_name
+  } else {
+    format!("refs/heads/{ref_name}")
+  };
+  Ok((repo, query_ref))
+}
+
+fn parse_ls_remote(stdout: &str, expected_ref: &str) -> Result<String> {
+  let mut matches = stdout.lines().filter_map(|line| {
+    let (sha, name) = line.split_once('\t')?;
+    (name == expected_ref).then_some(sha)
+  });
+  let rev = matches
+    .next()
+    .with_context(|| format!("Missing remote ref {expected_ref}"))?;
+  ensure!(
+    matches.next().is_none(),
+    "Ambiguous remote ref {expected_ref}"
+  );
+  ensure!(
+    rev.len() == 40
+      && rev
+        .bytes()
+        .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()),
+    "Expected immutable revision"
+  );
+  Ok(rev.to_owned())
+}
+
+fn resolve_remote_rev(
+  flake: &str,
+  deadline: Instant,
+  mut sleep: impl FnMut(Duration),
+) -> Result<String> {
+  let (repo, query_ref) = parse_flake_remote(flake)?;
+  let mut last_err = None;
+  for delay in [0, 2, 4, 8] {
+    if delay > 0 {
+      sleep(Duration::from_secs(delay));
+    }
+    let remaining = deadline.saturating_duration_since(Instant::now()).as_secs();
+    ensure!(remaining > 0, "Cache readiness deadline exceeded");
+    let timeout = remaining.min(15).to_string();
+    match output(
+      Command::new("timeout")
+        .arg(timeout)
+        .arg("git")
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .args(["ls-remote", &repo, &query_ref]),
+    )
+    .and_then(|bytes| parse_ls_remote(&String::from_utf8(bytes)?, &query_ref))
+    {
+      Ok(rev) => return Ok(rev),
+      Err(err) => last_err = Some(err),
+    }
+  }
+  Err(last_err.unwrap())
 }
 
 fn pin(flake: &str, rev: &str) -> Result<Url> {
@@ -64,24 +145,14 @@ impl Options {
         .to_owned(),
       )
     };
-    let metadata: serde_json::Value = serde_json::from_str(&nix(&[
-      "flake",
-      "metadata",
-      "--json",
-      "--refresh",
-      "--no-write-lock-file",
-      &self.flake,
-    ])?)?;
-    let rev = metadata["locked"]["rev"]
-      .as_str()
-      .context("Missing locked revision")?;
-    let flake = pin(&self.flake, rev)?;
+    let rev = resolve_remote_rev(&self.flake, deadline, thread::sleep)?;
+    let flake = pin(&self.flake, &rev)?;
     let current = Path::new("/run/current-system").canonicalize()?;
-    if super::selection::matches(&current, rev, &self.host) {
+    if super::selection::matches(&current, &rev, &self.host) {
       return self.already_running(Path::new("systemctl"));
     }
     let staging = tempfile::tempdir()?;
-    match super::selection::stage(rev, &self.host, &staging.path().join("system"), nix) {
+    match super::selection::stage(&rev, &self.host, &staging.path().join("system"), nix) {
       Ok(target) => {
         println!("Verified CI system for {rev} in {:.2?}", start.elapsed());
         return self.switch(&target);
@@ -151,6 +222,27 @@ impl Options {
     );
     Ok(())
   }
+}
+
+#[test]
+fn parses_remote_flake_and_ls_remote() -> Result<()> {
+  let rev = "a".repeat(40);
+  assert_eq!(
+    parse_flake_remote("git+https://host/r.git?ref=main")?,
+    ("https://host/r.git".into(), "refs/heads/main".into())
+  );
+  assert_eq!(
+    parse_flake_remote("git+https://host/r.git")?,
+    ("https://host/r.git".into(), "HEAD".into())
+  );
+  assert!(parse_flake_remote("git+https://host/r.git?rev=deadbeef").is_err());
+  assert_eq!(
+    parse_ls_remote(&format!("{rev}\trefs/heads/main\n"), "refs/heads/main")?,
+    rev
+  );
+  assert!(parse_ls_remote("", "refs/heads/main").is_err());
+  assert!(parse_ls_remote(&format!("{rev}\trefs/heads/other\n"), "refs/heads/main").is_err());
+  Ok(())
 }
 
 #[test]

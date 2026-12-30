@@ -60,7 +60,6 @@
           Unit = {
             Description = "Local Nomic embeddings for agent session search";
             After = [ "network.target" ];
-            X-SwitchMethod = "keep-old";
           };
           Service = protected // {
             Type = "simple";
@@ -84,7 +83,6 @@
               "agent-embeddings.service"
             ];
             Wants = [ "agent-embeddings.service" ];
-            X-SwitchMethod = "keep-old";
           };
           Service = protected // {
             Type = "simple";

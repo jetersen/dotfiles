@@ -38,8 +38,20 @@ let
       && lib.hasInfix "test -s" daemon.serviceConfig.ExecStartPre
       && (daemon.environment ? TS_EXPERIMENTAL_DNS_FALLBACK_PROBE) == isLaptop
       && c.services.resolved.enable
+      && c.services.resolved.settings.Resolve.LLMNR == "false"
       && c.networking.networkmanager.dns == "systemd-resolved"
       && c.environment.etc."resolv.conf".source == "/run/systemd/resolve/stub-resolv.conf"
+      && elem {
+        from = 60000;
+        to = 61000;
+      } c.networking.firewall.interfaces.${ts.interfaceName}.allowedUDPPortRanges
+      && elem "zswap.enabled=0" c.boot.kernelParams
+      && c.zramSwap.enable
+      && !c.documentation.nixos.enable
+      && c.systemd.services."btrfs-scrub@".unitConfig.ConditionACPower == true
+      && c.systemd.timers ? btrfs-balance
+      && c.systemd.timers.btrfs-balance.timerConfig.OnCalendar != c.services.btrfs.autoScrub.interval
+      && c.systemd.services.btrfs-balance.unitConfig.ConditionACPower == true
     )
     ++ checkHost "share private Git rules while reserving cloud access for Framework" (
       lib.all (key: private c.sops.templates.${key}) [
@@ -104,9 +116,8 @@ let
     )
     ++ checkHost "match Dux folder handling, D-Bus activation and portal selection" (
       home.xdg.mimeApps.defaultApplications."inode/directory" == [ "dev.duxlabs.files.desktop" ]
-      && lib.hasInfix (builtins.unsafeDiscardStringContext (
-        lib.getExe c.programs.dux-files.package
-      )) home.xdg.dataFile."dbus-1/services/org.freedesktop.FileManager1.service".text
+      && !(home.xdg.dataFile ? "dbus-1/services/org.freedesktop.FileManager1.service")
+      && c.programs.dux-files.enable
       && c.xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" == "dfiles"
     )
     ++ checkHost "share managed agent skills across Codex, Claude and Antigravity" (
@@ -195,9 +206,22 @@ let
       && rocket.systemd.services.pc2mqtt.serviceConfig.BindReadOnlyPaths == [ "-${socket}" ]
       && rocket.systemd.paths.pc2mqtt-audio-session.pathConfig.PathChanged == socket
     )
+    ++ check "Framework: restrict SSH to Tailscale and size zram above hibernation swap" (
+      !framework.services.openssh.openFirewall
+      &&
+        elem 22
+          framework.networking.firewall.interfaces.${framework.services.tailscale.interfaceName}.allowedTCPPorts
+      && framework.zramSwap.memoryPercent == 25
+      && framework.systemd.user.services.docker.unitConfig.ConditionUser == "!@system"
+    )
     ++ check "Rocket: keep CachyOS caches behind Attic in substituter priority" (
       elem "https://cache.lantian.pub/lantian?priority=45" rocket.nix.settings.substituters
       && elem "https://cache.xinux.uz?priority=50" rocket.nix.settings.substituters
+      && rocket.systemd.services."container@dotfiles".serviceConfig.MemoryMax == "12G"
+      && !rocket.systemd.timers.snapper-timeline.enable
+      && rocketUnits.music-assistant-on-demand.Unit.X-SwitchMethod == "keep-old"
+      && (rocketUnits.agentsview.Unit.X-SwitchMethod or null) == null
+      && (rocketUnits.agent-embeddings.Unit.X-SwitchMethod or null) == null
     )
     ++ check "Rocket: keep exporters off the public firewall and tolerate late network startup" (
       !rocket.services.prometheus.exporters.node.openFirewall

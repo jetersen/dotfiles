@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -19,6 +20,12 @@
   nix.optimise = {
     automatic = true;
     dates = [ "weekly" ];
+  };
+  documentation.nixos.enable = false;
+  boot.kernelParams = [ "zswap.enabled=0" ];
+  zramSwap = {
+    enable = true;
+    priority = lib.mkDefault 100;
   };
   # Bound system history while retaining recent rollbacks and the booted system.
   nix.gc = {
@@ -45,7 +52,10 @@
 
   networking.networkmanager.enable = true;
   networking.networkmanager.dns = "systemd-resolved";
-  services.resolved.enable = true;
+  services.resolved = {
+    enable = true;
+    settings.Resolve.LLMNR = "false";
+  };
   services.fwupd.enable = true;
   services.fstrim.enable = true;
 
@@ -66,12 +76,6 @@
     enable = true;
     openFirewall = false;
   };
-  networking.firewall.interfaces.tailscale0.allowedUDPPortRanges = [
-    {
-      from = 60000;
-      to = 61000;
-    }
-  ];
   users.users.joseph = {
     isNormalUser = true;
     description = "Joseph Petersen";

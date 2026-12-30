@@ -18,6 +18,12 @@ in
       "--operator=joseph"
     ];
   };
+  networking.firewall.interfaces.${cfg.interfaceName}.allowedUDPPortRanges = [
+    {
+      from = 60000;
+      to = 61000;
+    }
+  ];
 
   # The pinned artifact contains only binaries. NixOS supplies PORT, FLAGS,
   # CLI installation and ordering. Never enroll over missing provisioned state.

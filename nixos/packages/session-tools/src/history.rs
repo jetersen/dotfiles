@@ -291,8 +291,10 @@ pub fn index() -> Result<()> {
     ("agent_t3_threads_total", counts.0),
     ("agent_t3_threads_explicitly_settled", counts.1),
   ]);
-  report("agent-session-indexer", metrics)?;
   atomic(&cursor, until.as_bytes())?;
+  if let Err(error) = report("agent-session-indexer", metrics) {
+    eprintln!("Warning: metric export failed after import: {error:#}");
+  }
   println!("Imported {exported} conversations");
   Ok(())
 }

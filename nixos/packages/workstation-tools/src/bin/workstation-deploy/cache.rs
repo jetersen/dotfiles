@@ -22,6 +22,8 @@ struct Metadata {
   references: Paths,
   #[serde(rename = "narSize")]
   size: u64,
+  #[serde(default)]
+  signatures: Vec<String>,
 }
 
 #[derive(clap::Args)]
@@ -277,7 +279,7 @@ fn fresh(dir: &Path, run: &str, revision: &str) -> Result<Probes> {
     || !prior
       .started
       .elapsed()
-      .is_ok_and(|age| age < Duration::from_secs(300))
+      .is_ok_and(|age| age < Duration::from_secs(3600))
   {
     return Ok(Probes::new());
   }
@@ -424,6 +426,13 @@ impl Options {
     let count = paths
       .par_iter()
       .map(|(path, info)| -> Result<usize> {
+        if info
+          .signatures
+          .iter()
+          .any(|sig| sig.starts_with("cache.nixos.org-1:"))
+        {
+          return Ok(0);
+        }
         if info.size >= u64::from(self.max_mib) << 20
           && caches.probe(&caches.public, path)?.is_some()
         {
@@ -480,6 +489,7 @@ mod tests {
     let info = Metadata {
       references: refs,
       size: 513,
+      signatures: Vec::new(),
     };
     assert!(upload_needed(&info, true, 512, None)?);
     assert!(!upload_needed(&info, false, 512, None)?);
@@ -492,6 +502,7 @@ mod tests {
       Metadata {
         references: roots,
         size: 0,
+        signatures: Vec::new(),
       },
     );
     check_closure(&inventory)
@@ -504,7 +515,7 @@ mod tests {
     for (run, revision, age) in [
       ("another", "rev", 0),
       ("job", "other", 0),
-      ("job", "rev", 301),
+      ("job", "rev", 3601),
       ("job", "rev", 0),
     ] {
       let evidence = Evidence {

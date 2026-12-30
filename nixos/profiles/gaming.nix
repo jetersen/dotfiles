@@ -2,14 +2,7 @@
 { inputs, pkgs, ... }:
 {
   nixpkgs.overlays = [
-    (final: prev: {
-      protontricks = prev.protontricks.overrideAttrs (old: {
-        # This generated fixture uses [[ ... ]], which /bin/sh cannot run in CI.
-        postPatch = (old.postPatch or "") + ''
-          substituteInPlace tests/conftest.py \
-            --replace-fail '#!/bin/sh' '#!${final.bash}/bin/bash'
-        '';
-      });
+    (_final: prev: {
       steam-unwrapped = prev.steam-unwrapped.overrideAttrs {
         # Upstream's default install also writes to /etc/apt when it exists.
         # Install only the Nix package contents, without distribution integration.

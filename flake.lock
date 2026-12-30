@@ -3,13 +3,13 @@
     "agentsview-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-k/6sFXGC1EXMDL836bAgAVIvTo1wZE1kmbtDZaFJ9gQ=",
+        "narHash": "sha256-uURX+Ol2DSVmDPFT0SK7/E0VCmez+nwttuvDo0Vgk0s=",
         "type": "file",
-        "url": "https://github.com/kenn-io/agentsview/releases/download/v0.47.0/agentsview_0.47.0_linux_amd64.tar.gz"
+        "url": "https://github.com/kenn-io/agentsview/releases/download/v0.53.0/agentsview_0.53.0_linux_amd64.tar.gz"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/kenn-io/agentsview/releases/download/v0.47.0/agentsview_0.47.0_linux_amd64.tar.gz"
+        "url": "https://github.com/kenn-io/agentsview/releases/download/v0.53.0/agentsview_0.53.0_linux_amd64.tar.gz"
       }
     },
     "antigravity-cli-source": {
@@ -61,13 +61,13 @@
     "aspire-cli-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-yemRHEwrb5tpry8LfG+Rxwp+05CJC7QA4R327CqqzlA=",
+        "narHash": "sha256-7au1Hg5kRZN1bkYwTp/mKGrUTEtxBjGG+QDmEMEMgoI=",
         "type": "file",
-        "url": "https://github.com/microsoft/aspire/releases/download/v13.6.2/aspire-cli-linux-x64-13.6.2.tar.gz"
+        "url": "https://github.com/microsoft/aspire/releases/download/v17.0.2/aspire-cli-linux-x64-17.0.2.tar.gz"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/microsoft/aspire/releases/download/v13.6.2/aspire-cli-linux-x64-13.6.2.tar.gz"
+        "url": "https://github.com/microsoft/aspire/releases/download/v17.0.2/aspire-cli-linux-x64-17.0.2.tar.gz"
       }
     },
     "central-pkg-converter-source": {

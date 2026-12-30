@@ -75,5 +75,4 @@ in
     };
   };
   swapDevices = [ ];
-  zramSwap.enable = true;
 }
