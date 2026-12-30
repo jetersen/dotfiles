@@ -3,18 +3,6 @@
   pkgs,
   ...
 }:
-let
-  # Avoid pulling dotnet-sdk-8 into the build/runtime closure; upstream
-  # CSharpier already ships net10.0 and rollForward = "Major".
-  csharpier = pkgs.csharpier.override {
-    buildDotnetGlobalTool = pkgs.buildDotnetGlobalTool.override {
-      dotnet-sdk = pkgs.dotnet-sdk_10;
-      buildDotnetModule = pkgs.buildDotnetModule.override {
-        dotnet-sdk = pkgs.dotnet-sdk_10;
-      };
-    };
-  };
-in
 {
   imports = [
     ./remote-sso.nix
@@ -59,8 +47,6 @@ in
     zip
     unzip
     ilspycmd
-    dotnet-outdated
-    csharpier
     dotfilesPackages.aspire-cli
     dotfilesPackages.snitch
     dotfilesPackages.central-pkg-converter
@@ -75,7 +61,6 @@ in
     popeye
     duckdb
     glab
-    python3Packages.ansible-core
     snowflake-cli
     postgresql
     mariadb.client

@@ -50,6 +50,12 @@ in
     ];
     JAVA_HOME = pkgs.jdk21.home;
   };
+  ansible = pkgs.mkShellNoCC {
+    packages = with pkgs; [
+      ansible
+      ansible-lint
+    ];
+  };
   pulumi = pkgs.mkShell {
     packages = with pkgs; [
       go_1_27
