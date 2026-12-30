@@ -52,6 +52,14 @@ let
       && c.systemd.timers ? btrfs-balance
       && c.systemd.timers.btrfs-balance.timerConfig.OnCalendar != c.services.btrfs.autoScrub.interval
       && c.systemd.services.btrfs-balance.unitConfig.ConditionACPower == true
+      && !c.virtualisation.docker.enable
+      && c.virtualisation.docker.rootless.enable
+      && c.virtualisation.docker.rootless.setSocketVariable
+      && c.environment.etc ? "environment.d/60-docker-rootless.conf"
+      && elem "DOCKER_HOST=unix://%t/docker.sock" home.systemd.user.services.t3code.Service.Environment
+      && !elem "docker" c.users.users.joseph.extraGroups
+      && c.systemd.user.services.docker.unitConfig.ConditionUser == "!@system"
+      && c.systemd.user.timers ? docker-build-cache
     )
     ++ checkHost "share private Git rules while reserving cloud access for Framework" (
       lib.all (key: private c.sops.templates.${key}) [
@@ -178,7 +186,6 @@ let
       rocketUnits.t3code.Unit.X-SwitchMethod == "keep-old"
       && rocketUnits.t3code-idle-update.Service.Type == "oneshot"
       && rocket.home-manager.users.joseph.systemd.user.timers.t3code-idle-update.Install.WantedBy != [ ]
-      && rocketUnits.agent-session-route.Unit.PartOf == [ "t3code.service" ]
     )
     ++ check "Rocket: keep the desktop manager, T3 and remote access protected under pressure" (
       !rocket.systemd.services."user@1000".restartIfChanged
@@ -193,11 +200,7 @@ let
       ]
     )
     ++ check "Rocket: keep state on the data SSD" (
-      lib.all (name: rocketUnits.${name}.Unit.ConditionPathIsMountPoint == "/media/games") [
-        "agentsview"
-        "agent-backup"
-        "t3-search"
-      ]
+      rocketUnits.agent-backup.Unit.ConditionPathIsMountPoint == "/media/games"
       && elem "/media/games" rocket.fileSystems."/home/joseph/.cache/go-build".depends
       && elem "/media/games" rocket.systemd.services.go-build-cache-directory.unitConfig.RequiresMountsFor
     )
@@ -212,7 +215,7 @@ let
         elem 22
           framework.networking.firewall.interfaces.${framework.services.tailscale.interfaceName}.allowedTCPPorts
       && framework.zramSwap.memoryPercent == 25
-      && framework.systemd.user.services.docker.unitConfig.ConditionUser == "!@system"
+      && elem "w /sys/class/power_supply/BAT1/charge_control_end_threshold - - - - 80" framework.systemd.tmpfiles.rules
     )
     ++ check "Rocket: keep CachyOS caches behind Attic in substituter priority" (
       elem "https://cache.lantian.pub/lantian?priority=45" rocket.nix.settings.substituters
@@ -220,8 +223,6 @@ let
       && rocket.systemd.services."container@dotfiles".serviceConfig.MemoryMax == "12G"
       && !rocket.systemd.timers.snapper-timeline.enable
       && rocketUnits.music-assistant-on-demand.Unit.X-SwitchMethod == "keep-old"
-      && (rocketUnits.agentsview.Unit.X-SwitchMethod or null) == null
-      && (rocketUnits.agent-embeddings.Unit.X-SwitchMethod or null) == null
     )
     ++ check "Rocket: keep exporters off the public firewall and tolerate late network startup" (
       !rocket.services.prometheus.exporters.node.openFirewall

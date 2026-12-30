@@ -47,15 +47,18 @@
   services.openssh.openFirewall = false;
   networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [ 22 ];
 
-  # Keep handling the closed laptop from waking it through its touch inputs.
+  # Keep handling the closed laptop from waking it through its touch inputs,
+  # and cap battery charging at 80% for mostly-docked use.
   services.udev.extraRules = ''
     ACTION=="add|bind|change", SUBSYSTEM=="i2c", KERNEL=="i2c-CSW1322:*", TEST=="power/wakeup", ATTR{power/wakeup}="disabled"
     ACTION=="add|bind|change", SUBSYSTEM=="i2c", KERNEL=="i2c-PIXA3854:*", TEST=="power/wakeup", ATTR{power/wakeup}="disabled"
+    ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="BAT1", ATTR{charge_control_end_threshold}="80"
   '';
   # Apply to already-bound devices during a configuration switch, too.
   systemd.tmpfiles.rules = [
     "w /sys/bus/i2c/devices/i2c-CSW1322:*/power/wakeup - - - - disabled"
     "w /sys/bus/i2c/devices/i2c-PIXA3854:*/power/wakeup - - - - disabled"
+    "w /sys/class/power_supply/BAT1/charge_control_end_threshold - - - - 80"
   ];
 
   # Goodix can leave fprintd with a suspended device handle mid-verification.

@@ -4,7 +4,7 @@ mod dictation;
 mod history;
 mod keyring;
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, ensure};
 use clap::Parser;
 use serde_json::{Value, json};
 use std::{
@@ -17,10 +17,6 @@ use std::{
 
 #[derive(Parser)]
 enum Action {
-  Merge {
-    target: PathBuf,
-    template: PathBuf,
-  },
   Mcp {
     policy: String,
   },
@@ -28,7 +24,6 @@ enum Action {
     source: PathBuf,
     target: PathBuf,
   },
-  Index,
   BackupMetric {
     timestamp: i64,
   },
@@ -70,10 +65,8 @@ fn atomic(path: &Path, bytes: &[u8]) -> Result<()> {
 fn main() -> Result<()> {
   rustix::process::umask(rustix::fs::Mode::from_raw_mode(0o077));
   match Action::parse() {
-    Action::Merge { target, template } => config::merge(&target, &template),
     Action::Mcp { policy } => config::mcp(&policy),
     Action::Snapshot { source, target } => history::snapshot(&source, &target),
-    Action::Index => history::index(),
     Action::BackupMetric { timestamp } => history::report(
       "agent-backup",
       std::collections::BTreeMap::from([(

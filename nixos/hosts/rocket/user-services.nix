@@ -97,6 +97,7 @@ in
           Environment = [
             "T3CODE_HOME=${config.home.homeDirectory}/.t3"
             "T3CODE_DISABLE_AUTO_UPDATE=1"
+            "DOCKER_HOST=unix://%t/docker.sock"
           ];
           ExecStart = "${t3code}/bin/t3 serve --no-browser --tailscale-serve --host 0.0.0.0 --port ${toString t3Port}";
           KillMode = "mixed";

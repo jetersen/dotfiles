@@ -64,10 +64,6 @@ in
   };
   t3-browser-libraries = import ./browser.nix { inherit pkgs configurations; };
   desktop-activation = import ./desktop.nix { inherit pkgs inputs configurations; };
-  agent-session-runtime = import ./agent-session-runtime.nix {
-    inherit pkgs;
-    packages = inputs.self.packages.x86_64-linux;
-  };
   wayland-clipboard = import ./clipboard.nix { inherit pkgs; };
   tooling-unit = import ./tooling.nix {
     inherit pkgs;

@@ -1,9 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ lib, ... }:
 {
   boot.kernel.sysctl = {
     "fs.inotify.max_user_watches" = 10485760;
@@ -25,25 +20,6 @@
       });
     }
   ];
-
-  # Keep the existing Docker data root for local development.
-  virtualisation.docker = {
-    enable = true;
-    rootless.enable = lib.mkForce false;
-    rootless.setSocketVariable = lib.mkForce false;
-    autoPrune.enable = false;
-  };
-  users.users.joseph.extraGroups = [ "docker" ];
-  # Limit the desktop builder cache without pruning images, volumes or containers.
-  systemd.services.docker-build-cache = {
-    startAt = "daily";
-    after = [ "docker.service" ];
-    unitConfig.ConditionPathIsSocket = "/run/docker.sock";
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${config.virtualisation.docker.package}/bin/docker buildx prune --builder default --all --force --max-used-space 40GB";
-    };
-  };
 
   # Retain the current cleanup policy; do not create periodic or boot snapshots.
   # Root snapshots live in the separate @nixos-snapshots subvolume.

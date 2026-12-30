@@ -103,6 +103,7 @@ symlinkJoin {
     ln -s "$out/bin/t3" "$out/bin/t3code"
     mkdir -p "$out/share/applications"
     substitute ${desktopContents}/t3code.desktop "$out/share/applications/t3code.desktop" \
+      --replace-fail 'Name=T3 Code (Beta)' 'Name=T3 Code' \
       --replace-fail 'Exec=AppRun %U' "Exec=$out/bin/t3code-desktop %U"
     install -Dm644 ${desktopContents}/t3code.png "$out/share/pixmaps/t3code.png"
   '';

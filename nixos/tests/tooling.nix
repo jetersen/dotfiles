@@ -12,10 +12,7 @@ pkgs.runCommand "tooling-unit-checks"
       yq-go
       gawk
       sqlite
-      curl
-      zip
       packages.session-tools
-      packages.agentsview
     ];
   }
   ''

@@ -24,6 +24,7 @@ in
         Environment = [
           "T3CODE_HOME=%h/.t3"
           "T3CODE_DISABLE_AUTO_UPDATE=1"
+          "DOCKER_HOST=unix://%t/docker.sock"
         ];
         ExecStart = "${dotfilesPackages.t3code}/bin/t3 serve --no-browser --host 127.0.0.1 --port ${port}";
         KillMode = "mixed";

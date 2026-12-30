@@ -22,29 +22,6 @@ fn table<'a>(parent: &'a mut dyn TableLike, key: &str) -> Result<&'a mut dyn Tab
     .and_then(Item::as_table_like_mut)
     .context("Expected table in private settings")
 }
-fn overlay(dest: &mut dyn TableLike, src: &dyn TableLike) -> Result<()> {
-  for (key, value) in src.iter() {
-    if let Some(sub) = value.as_table_like() {
-      overlay(table(dest, key)?, sub)?;
-    } else if dest.get(key).map(ToString::to_string) != Some(value.to_string()) {
-      dest.insert(key, value.clone());
-    }
-  }
-  Ok(())
-}
-pub fn merge(target: &Path, template: &Path) -> Result<()> {
-  let raw = current(target)?;
-  let mut doc = parse(&raw)?;
-  overlay(
-    doc.as_table_mut(),
-    parse(&fs::read_to_string(template)?)?.as_table(),
-  )?;
-  let new = doc.to_string();
-  if new != raw {
-    atomic(target, new.as_bytes())?;
-  }
-  Ok(())
-}
 
 #[derive(serde::Deserialize)]
 struct Policy {
@@ -132,23 +109,8 @@ fn preserves_private_values_and_is_repeatable() -> Result<()> {
   let template = tmp.path().join("template");
   fs::write(
     &path,
-    "# private\ntoken='keep'\n[vector]\nenabled=false\n[vector.embeddings]\nlocal=42\n",
+    "# private\ntoken='keep'\n[mcp_servers.gone]\nurl='https://old.test'\n",
   )?;
-  fs::write(
-    &template,
-    "[vector]\nenabled=true\n[vector.embeddings]\nmodel='nomic'\n",
-  )?;
-  merge(&path, &template)?;
-  let first = path.metadata()?;
-  merge(&path, &template)?;
-  assert_eq!(path.metadata()?.ino(), first.ino());
-  assert_eq!(first.mode() & 0o777, 0o600);
-  let text = current(&path)?;
-  assert!(text.contains("# private"));
-  let d = parse(&text)?;
-  assert_eq!(d["token"].as_str(), Some("keep"));
-  assert_eq!(d["vector"]["embeddings"]["local"].as_integer(), Some(42));
-  assert_eq!(d["vector"]["enabled"].as_bool(), Some(true));
   let claude = tmp.path().join("claude");
   fs::write(
     &claude,
@@ -162,6 +124,20 @@ fn preserves_private_values_and_is_repeatable() -> Result<()> {
       json!({"remove":["gone"],"servers":{"test":{"type":"http","urlFile":template}}}),
     )?,
   )?;
+  let first = path.metadata()?;
+  reconcile(
+    &path,
+    &claude,
+    serde_json::from_value(
+      json!({"remove":["gone"],"servers":{"test":{"type":"http","urlFile":template}}}),
+    )?,
+  )?;
+  assert_eq!(path.metadata()?.ino(), first.ino());
+  assert_eq!(first.mode() & 0o777, 0o600);
+  let text = current(&path)?;
+  assert!(text.contains("# private"));
+  let d = parse(&text)?;
+  assert_eq!(d["token"].as_str(), Some("keep"));
   assert_eq!(
     serde_json::from_str::<Value>(&current(&claude)?)?["mcpServers"],
     json!({"test":{"type":"http","url":"https://example.test","local":1}})
