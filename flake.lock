@@ -891,13 +891,13 @@
     "tabularis-source": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-Uxv2vyGxym4lyYVyxgdenasz0//Yww5I2KM0tyS2ZZA=",
+        "narHash": "sha256-ijxftJySc4hy67MQego4iZ9hbVQyG7eLWL8v4FZxOgA=",
         "type": "file",
-        "url": "https://github.com/TabularisDB/tabularis/releases/download/v0.38.0/tabularis_0.38.0_amd64.AppImage"
+        "url": "https://github.com/TabularisDB/tabularis/releases/download/v0.39.0/tabularis_0.39.0_amd64.AppImage"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/TabularisDB/tabularis/releases/download/v0.38.0/tabularis_0.38.0_amd64.AppImage"
+        "url": "https://github.com/TabularisDB/tabularis/releases/download/v0.39.0/tabularis_0.39.0_amd64.AppImage"
       }
     },
     "tstack": {

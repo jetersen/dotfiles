@@ -39,7 +39,7 @@
       flake = false;
     };
     tabularis-source = {
-      url = "file+https://github.com/TabularisDB/tabularis/releases/download/v0.38.0/tabularis_0.38.0_amd64.AppImage";
+      url = "file+https://github.com/TabularisDB/tabularis/releases/download/v0.39.0/tabularis_0.39.0_amd64.AppImage";
       flake = false;
     };
     varlock-source = {
