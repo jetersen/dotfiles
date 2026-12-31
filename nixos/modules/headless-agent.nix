@@ -68,108 +68,117 @@ in
     '';
     netWatchdog.enable = lib.mkOption {
       type = lib.types.bool;
-      default = true;
+      default = cfg.enable;
       description = "Periodically check network reachability and restart a wedged tailscaled without rebooting.";
     };
     scopedSudo.enable = lib.mkOption {
       type = lib.types.bool;
-      default = true;
+      default = cfg.enable;
       description = "Allow joseph passwordless sudo for routine operational and diagnostic commands.";
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    boot.tmp.useTmpfs = lib.mkDefault false;
-    powerManagement.cpuFreqGovernor = lib.mkIf cfg.cpuPerformance (lib.mkDefault "performance");
+  config = lib.mkMerge [
+    (lib.mkIf cfg.enable {
+      boot.tmp.useTmpfs = lib.mkDefault false;
+      powerManagement.cpuFreqGovernor = lib.mkIf cfg.cpuPerformance (lib.mkDefault "performance");
 
-    # Keep an unattended agent box awake and ignore accidental power/lid events.
-    systemd.targets = {
-      sleep.enable = false;
-      suspend.enable = false;
-      hibernate.enable = false;
-      hybrid-sleep.enable = false;
-      suspend-then-hibernate.enable = false;
-    };
-    services.logind.settings.Login = {
-      HandleLidSwitch = "ignore";
-      HandleLidSwitchExternalPower = "ignore";
-      HandleLidSwitchDocked = "ignore";
-      HandleSuspendKey = "ignore";
-      HandleHibernateKey = "ignore";
-      HandlePowerKey = "ignore";
-      IdleAction = "ignore";
-    };
-
-    systemd.settings.Manager = lib.mkIf cfg.hardwareWatchdog.enable {
-      RuntimeWatchdogSec = "30s";
-      RebootWatchdogSec = "2min";
-    };
-
-    systemd.services.net-watchdog = lib.mkIf cfg.netWatchdog.enable {
-      description = "Recover wedged tailscaled on an always-on agent host";
-      after = [ "network-online.target" ];
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = lib.getExe netWatchdog;
+      # Keep an unattended agent box awake and ignore accidental power/lid events.
+      systemd.targets = {
+        sleep.enable = false;
+        suspend.enable = false;
+        hibernate.enable = false;
+        hybrid-sleep.enable = false;
+        suspend-then-hibernate.enable = false;
       };
-    };
-    systemd.timers.net-watchdog = lib.mkIf cfg.netWatchdog.enable {
-      description = "Periodic network and Tailscale watchdog";
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnBootSec = "5min";
-        OnUnitActiveSec = "2min";
+      services.logind.settings.Login = {
+        HandleLidSwitch = "ignore";
+        HandleLidSwitchExternalPower = "ignore";
+        HandleLidSwitchDocked = "ignore";
+        HandleSuspendKey = "ignore";
+        HandleHibernateKey = "ignore";
+        HandlePowerKey = "ignore";
+        IdleAction = "ignore";
       };
-    };
 
-    security.sudo.extraRules = lib.mkIf cfg.scopedSudo.enable [
-      {
-        users = [ "joseph" ];
-        commands = [
-          {
-            command = "${pkgs.systemd}/bin/systemctl start nixos-upgrade.service";
-            options = [ "NOPASSWD" ];
-          }
-          {
-            command = "${pkgs.systemd}/bin/systemctl status nixos-upgrade.service";
-            options = [ "NOPASSWD" ];
-          }
-          {
-            command = "${pkgs.systemd}/bin/systemctl restart tailscaled.service";
-            options = [ "NOPASSWD" ];
-          }
-          {
-            command = "${pkgs.systemd}/bin/resolvectl";
-            options = [ "NOPASSWD" ];
-          }
-          {
-            command = "${pkgs.systemd}/bin/journalctl";
-            options = [ "NOPASSWD" ];
-          }
-        ];
-      }
-    ];
-
-    home-manager.users.joseph =
-      {
-        pkgs,
-        lib,
-        ...
-      }:
-      let
-        jsonMerge = import ../lib/json-merge.nix { inherit lib pkgs; };
-        configureHeadlessT3 = jsonMerge.mkApp {
-          name = "configure-headless-t3";
-          target = "$HOME/.t3/userdata/settings.json";
-          private = true;
-          filter = ". + $overlay[0]";
-          overlay.keepAwakeWhileAgentsWork = false;
+      home-manager.users.joseph =
+        {
+          pkgs,
+          lib,
+          ...
+        }:
+        let
+          jsonMerge = import ../lib/json-merge.nix { inherit lib pkgs; };
+          configureHeadlessT3 = jsonMerge.mkApp {
+            name = "configure-headless-t3";
+            target = "$HOME/.t3/userdata/settings.json";
+            private = true;
+            filter = ". + $overlay[0]";
+            overlay.keepAwakeWhileAgentsWork = false;
+          };
+        in
+        {
+          home.activation.configureHeadlessT3 = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+            run ${lib.getExe configureHeadlessT3}
+          '';
         };
-      in
-      {
-        home.activation.configureHeadlessT3 = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-          run ${lib.getExe configureHeadlessT3}
-        '';
+    })
+
+    (lib.mkIf cfg.hardwareWatchdog.enable {
+      systemd.settings.Manager = {
+        RuntimeWatchdogSec = "30s";
+        RebootWatchdogSec = "2min";
       };
-  };
+    })
+
+    (lib.mkIf cfg.netWatchdog.enable {
+      systemd.services.net-watchdog = {
+        description = "Recover wedged tailscaled on an always-on agent host";
+        after = [ "network-online.target" ];
+        wants = [ "network-online.target" ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = lib.getExe netWatchdog;
+        };
+      };
+      systemd.timers.net-watchdog = {
+        description = "Periodic network and Tailscale watchdog";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnBootSec = "5min";
+          OnUnitActiveSec = "2min";
+        };
+      };
+    })
+
+    (lib.mkIf cfg.scopedSudo.enable {
+      security.sudo.extraRules = [
+        {
+          users = [ "joseph" ];
+          commands = [
+            {
+              command = "${pkgs.systemd}/bin/systemctl start nixos-upgrade.service";
+              options = [ "NOPASSWD" ];
+            }
+            {
+              command = "${pkgs.systemd}/bin/systemctl status nixos-upgrade.service";
+              options = [ "NOPASSWD" ];
+            }
+            {
+              command = "${pkgs.systemd}/bin/systemctl restart tailscaled.service";
+              options = [ "NOPASSWD" ];
+            }
+            {
+              command = "${pkgs.systemd}/bin/resolvectl";
+              options = [ "NOPASSWD" ];
+            }
+            {
+              command = "${pkgs.systemd}/bin/journalctl";
+              options = [ "NOPASSWD" ];
+            }
+          ];
+        }
+      ];
+    })
+  ];
 }

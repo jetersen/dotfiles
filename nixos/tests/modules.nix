@@ -316,6 +316,18 @@ let
           && elem "BACKUP_S3_PREFIX=agents/agent-fixture/" headlessUnits.agent-backup.Service.Environment
           && elem "BACKUP_HOST=agent-fixture" headlessUnits.agent-backup.Service.Environment
         )
+    ++
+      check "Rocket: enable desktop-safe AI host capabilities without breaking desktop power management"
+        (
+          rocket.dotfiles.virtualSpaces.enable
+          && rocketUnits ? virtual-spaced
+          && elem "DISPLAY" rocketUnits.virtual-spaced.Service.UnsetEnvironment
+          && rocket.systemd.timers ? net-watchdog
+          && rocket.security.sudo.extraRules != [ ]
+          && rocket.services.power-profiles-daemon.enable
+          && !(rocket.systemd.targets ? sleep)
+          && !(rocket.home-manager.users.joseph.home.activation ? configureHeadlessT3)
+        )
     ++ check "Rocket: preserve LAN Tailscale profile and data SSD state" (
       elem "--accept-routes=false" rocket.services.tailscale.extraSetFlags
       && rocket.services.tailscale.interfaceName == "tailscale0"

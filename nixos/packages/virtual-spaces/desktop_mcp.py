@@ -5,6 +5,7 @@ Adapted from pingdotgg/t3os (MIT License).
 """
 
 import base64
+import glob
 import json
 import os
 import re
@@ -61,8 +62,15 @@ def resolve_browser() -> str:
         found = shutil.which(candidate)
         if found:
             return found
+    playwright_bins = sorted(
+        glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome")),
+        reverse=True,
+    )
+    for candidate in playwright_bins:
+        if os.access(candidate, os.X_OK):
+            return candidate
     raise RuntimeError(
-        "No Chromium/Chrome binary found on PATH (set VIRTUAL_SPACES_BROWSER or install chromium)"
+        "No Chromium/Chrome binary found on PATH or ~/.cache/ms-playwright (set VIRTUAL_SPACES_BROWSER)"
     )
 
 

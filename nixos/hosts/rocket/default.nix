@@ -23,6 +23,11 @@
     backupRoot = "/media/games/agent-observability/backup";
     mountPoint = "/media/games";
   };
+  dotfiles.virtualSpaces.enable = true;
+  dotfiles.headlessAgent = {
+    netWatchdog.enable = true;
+    scopedSudo.enable = true;
+  };
   dotfiles.dms.sysmonGpuPciId = "0000:03:00.0";
   systemd.services.tailscaled.serviceConfig.StateDirectory = "tailscale-multi-profile";
   # Keep the login keyring encrypted; unlock it separately after desktop login.
