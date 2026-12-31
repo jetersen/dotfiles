@@ -23,22 +23,19 @@ let
       cfg.home-manager.users.joseph.home.activationPackage
     else
       throw "Unsupported closure-guard profile: ${profile}";
-  closures =
-    map
-      (
-        host:
-        let
-          cfg = configurations.${host}.config;
-        in
-        {
-          label = "${host}/${profile}";
-          info = pkgs.closureInfo { rootPaths = [ (profileRoot cfg) ]; };
-        }
-      )
-      [
-        "framework"
-        "rocket"
-      ];
+  deployHosts = builtins.sort builtins.lessThan (
+    builtins.filter (name: name != "installer") (builtins.attrNames configurations)
+  );
+  closures = map (
+    host:
+    let
+      cfg = configurations.${host}.config;
+    in
+    {
+      label = "${host}/${profile}";
+      info = pkgs.closureInfo { rootPaths = [ (profileRoot cfg) ]; };
+    }
+  ) deployHosts;
 in
 pkgs.runCommand "closure-guard-${profile}"
   {

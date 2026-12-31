@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.services.tailscale;
 in
@@ -43,6 +48,7 @@ in
       Type = "notify";
       ExecStartPre = "${pkgs.coreutils}/bin/test -s \${STATE_DIRECTORY}/tailscaled.state";
       ExecStart = "${cfg.package}/bin/tailscaled --state=\${STATE_DIRECTORY}/tailscaled.state --statedir=\${STATE_DIRECTORY} --socket=/run/tailscale/tailscaled.sock --port=\${PORT} $FLAGS";
+      StateDirectory = lib.mkDefault "tailscale-multi-profile";
       StateDirectoryMode = "0700";
       RuntimeDirectory = "tailscale";
       RuntimeDirectoryMode = "0755";

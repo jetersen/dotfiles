@@ -12,16 +12,21 @@ use rumqttc::{
 use std::time::{Duration, Instant};
 
 pub fn notify() -> Result<()> {
+  let hosts = super::mqtt_hosts()?;
+  if hosts.is_empty() {
+    println!("No MQTT-enabled hosts configured; skipping notification.");
+    return Ok(());
+  }
   let id = format!("nixos-ci-{}", uuid::Uuid::new_v4().simple());
   let mut options = MqttOptions::new(id, "wss://mqtt.jetersen.dev:443/socket", 443);
   options
     .set_credentials("nixos-deploy-ci", std::env::var("MQTT_NOTIFY_PASSWORD")?)
     .set_transport(Transport::wss_with_default_config())
     .set_keep_alive(Duration::from_secs(30));
-  publish(options)
+  publish(options, &hosts)
 }
 
-fn publish(options: MqttOptions) -> Result<()> {
+fn publish(options: MqttOptions, hosts: &[String]) -> Result<()> {
   let (client, mut connection) = Client::new(options, 4);
   let limit = Duration::from_secs(20);
   let mut next = |duration| {
@@ -33,7 +38,7 @@ fn publish(options: MqttOptions) -> Result<()> {
     matches!(next(limit)??,Event::Incoming(Incoming::ConnAck(ack)) if ack.code==ConnectReturnCode::Success),
     "MQTT connection rejected"
   );
-  for host in super::HOSTS {
+  for host in hosts {
     client.publish(
       format!("{host}/button/update/command"),
       QoS::AtLeastOnce,
@@ -110,7 +115,8 @@ fn requires_each_broker_ack() -> Result<()> {
         packet(&mut socket, 0xe0);
       }
     });
-    let outcome = publish(options);
+    let hosts = vec!["framework".to_owned(), "rocket".to_owned()];
+    let outcome = publish(options, &hosts);
     broker.join().unwrap();
     assert_eq!(outcome.is_err(), reject, "{outcome:?}");
   }

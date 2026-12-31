@@ -6,6 +6,7 @@
   ...
 }:
 let
+  pc2mqttEnabled = config.dotfiles.pc2mqtt.enable;
   pc2mqtt = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pc2mqtt;
   pending = "/var/lib/pc2mqtt/upgrade-pending";
   startUpgrade = "${pkgs.systemd}/bin/systemctl --no-block start nixos-upgrade.service";
@@ -47,22 +48,23 @@ in
   };
 
   # pc2mqtt passes systemctl arguments. Only the pending marker is needed here.
-  systemd.services.pc2mqtt.environment.PC2MQTT_UPDATE_COMMAND = toString (
-    pkgs.writeShellScript "queue-nixos-upgrade" ''
-      exec ${pkgs.coreutils}/bin/touch ${pending}
-    ''
-  );
+  systemd.services.pc2mqtt = lib.mkIf pc2mqttEnabled {
+    environment.PC2MQTT_UPDATE_COMMAND = toString (
+      pkgs.writeShellScript "queue-nixos-upgrade" ''
+        exec ${pkgs.coreutils}/bin/touch ${pending}
+      ''
+    );
+  };
 
   # systemd rechecks PathExists when the service finishes. Consume the marker
   # before fetching main so requests during the upgrade trigger one more run.
-  systemd.paths.nixos-upgrade = {
+  systemd.paths.nixos-upgrade = lib.mkIf pc2mqttEnabled {
     wantedBy = [ "multi-user.target" ];
     pathConfig.PathExists = pending;
   };
 
   systemd.services.nixos-upgrade = {
     path = [ pkgs.gitMinimal ];
-    serviceConfig.ExecStartPre = "${pkgs.coreutils}/bin/rm -f ${pending}";
     script = lib.mkForce ''
       ${deploy} upgrade \
         --flake ${lib.escapeShellArg "git+https://forgejo.jetersen.dev/jetersen/dotfiles.git?ref=main"} \
@@ -82,9 +84,12 @@ in
       fallback = false
     '';
     serviceConfig = {
+      TimeoutStartSec = "6h";
+    }
+    // lib.optionalAttrs pc2mqttEnabled {
+      ExecStartPre = "${pkgs.coreutils}/bin/rm -f ${pending}";
       StateDirectory = "pc2mqtt";
       StateDirectoryMode = "0700";
-      TimeoutStartSec = "6h";
       ExecStopPost = "${pc2mqtt}/bin/pc2mqtt --report-update-result";
     };
   };

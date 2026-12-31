@@ -1,21 +1,31 @@
-{ pkgs, ... }:
+{
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
+let
+  desktopEnabled = osConfig.dotfiles.desktop.enable;
+in
 {
   imports = [
     ./ai-tools.nix
     ./codex.nix
-    ./desktop.nix
-    ./dms.nix
     ./development.nix
     ./direnv.nix
     ./git.nix
-    ./remote-clipboard.nix
-    ./niri.nix
-    ./media.nix
     ./nix-index.nix
     ./shell.nix
     ./ssh.nix
     ./t3code.nix
     ./prompt.nix
+  ]
+  ++ lib.optionals desktopEnabled [
+    ./desktop.nix
+    ./dms.nix
+    ./remote-clipboard.nix
+    ./niri.nix
+    ./media.nix
     ./applications.nix
   ];
   home.username = "joseph";
@@ -23,7 +33,9 @@
   home.stateVersion = "26.05";
 
   home.sessionVariables = {
-    EDITOR = "zeditor --wait";
+    EDITOR = if desktopEnabled then "zeditor --wait" else "nvim";
+  }
+  // lib.optionalAttrs desktopEnabled {
     BROWSER = "zen-browser";
   };
 

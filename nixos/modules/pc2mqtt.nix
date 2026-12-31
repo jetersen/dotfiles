@@ -1,10 +1,11 @@
 {
   config,
   inputs,
+  lib,
   pkgs,
   ...
 }:
-{
+lib.mkIf config.dotfiles.pc2mqtt.enable {
   sops.secrets.pc2mqtt-config = {
     sopsFile = ../secrets/pc2mqtt-${config.networking.hostName}.json;
     format = "binary";

@@ -1,5 +1,8 @@
 { pkgs, configurations }:
 let
+  deployHosts = builtins.sort builtins.lessThan (
+    builtins.filter (name: name != "installer") (builtins.attrNames configurations)
+  );
   libraries =
     host:
     pkgs.lib.findFirst (p: p.name == "ld-library-path")
@@ -7,7 +10,7 @@ let
       configurations.${host}.config.environment.systemPackages;
 in
 pkgs.runCommand "t3-browser-libraries" { } ''
-  for hostLibraries in ${libraries "rocket"} ${libraries "framework"}; do
+  for hostLibraries in ${pkgs.lib.concatMapStringsSep " " (host: "${libraries host}") deployHosts}; do
     for library in \
       libglib-2.0.so.0 libgobject-2.0.so.0 libgio-2.0.so.0 \
       libnspr4.so libnss3.so libnssutil3.so \

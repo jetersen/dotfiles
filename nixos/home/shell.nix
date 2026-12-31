@@ -103,94 +103,72 @@ let
   ];
 in
 {
-  options.dotfiles.shell.interactiveFish = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "Launch Fish automatically for interactive human Bash sessions.";
+  home.packages = [
+    pkgs.fd
+    pkgs.worktrunk
+    dotfilesPackages.microfetch
+  ]
+  ++ shellHelpers;
+  home.sessionVariables = {
+    SUDO_EDITOR = "nvim";
+    PACKAGEOUTPUTPATH = "${config.home.homeDirectory}/.nuget/local";
   };
-
-  config = {
-    home.packages = [
-      pkgs.fd
-      pkgs.worktrunk
-      dotfilesPackages.microfetch
-    ]
-    ++ shellHelpers;
-    home.sessionVariables = {
-      SUDO_EDITOR = "nvim";
-      PACKAGEOUTPUTPATH = "${config.home.homeDirectory}/.nuget/local";
-    };
-    home.sessionPath = [
-      "${config.home.homeDirectory}/.local/bin"
-      "${config.home.homeDirectory}/go/bin"
-      "${config.home.homeDirectory}/.krew/bin"
-    ];
-    programs.bash = {
-      enable = true;
-      shellAliases = aliases;
-      initExtra =
-        lib.optionalString config.dotfiles.shell.interactiveFish ''
-          if [[ $- == *i* && -t 0 && -t 1 && -z ''${BASH_EXECUTION_STRING:-} && -z ''${NO_FISH:-} && -z ''${T3CODE_THREAD_ID:-} && -z ''${CLAUDECODE:-} && -z ''${CODEX_CI:-} && -z ''${CODEX_THREAD_ID:-} && -z ''${ANTIGRAVITY_AGENT:-} ]]; then
-            _parent_comm=""
-            if [[ -r /proc/$PPID/comm ]]; then
-              IFS= read -r _parent_comm < "/proc/$PPID/comm"
-            fi
-            if [[ "$_parent_comm" != "fish" && "$_parent_comm" != "bash" ]]; then
-              _login_option=""
-              shopt -q login_shell && _login_option="--login"
-              exec ${lib.getExe pkgs.fish} $_login_option
-            fi
-          fi
-        ''
-        + ''
-          export CDPATH="$HOME/git"
-          source ${./shell/bash.sh}
-          eval "$(${lib.getExe pkgs.worktrunk} config shell init bash)"
-          if [[ $TERM == alacritty && -t 1 ]]; then
-            ${lib.getExe dotfilesPackages.microfetch}
-          fi
-        '';
-    };
-    programs.zsh = {
-      enable = true;
-      shellAliases = aliases;
-      initContent = ''
-        export CDPATH="$HOME/git"
-        source ${./shell/bash.sh}
-        eval "$(${lib.getExe pkgs.worktrunk} config shell init zsh)"
-        if [[ $TERM == alacritty && -t 1 ]]; then
-          ${lib.getExe dotfilesPackages.microfetch}
-        fi
-      '';
-    };
-    programs.fish = {
-      enable = true;
-      shellAliases = aliases;
-      interactiveShellInit = ''
-        set -g fish_greeting
-        set -gx CDPATH $HOME/git
-        source ${./shell/fish.fish}
-        ${lib.getExe pkgs.worktrunk} config shell init fish | source
-        if test "$TERM" = alacritty; and isatty stdout
-          ${lib.getExe dotfilesPackages.microfetch}
-        end
-      '';
-    };
-    xdg.configFile."powershell/profile.ps1".text = lib.mkBefore (
-      builtins.readFile ./shell/profile.ps1
-      + ''
-        & '${lib.getExe pkgs.worktrunk}' config shell init powershell | Out-String | Invoke-Expression
-
-        if ($env:TERM -eq 'alacritty' -and -not [Console]::IsOutputRedirected) {
-          & '${lib.getExe dotfilesPackages.microfetch}'
-        }
-      ''
-    );
-    xdg.configFile."shell/clone.bash".source = ./shell/clone.bash;
-    xdg.configFile."shell/clone.fish".source = ./shell/clone.fish;
-    xdg.configFile."shell/clone.ps1".source = ./shell/clone.ps1;
-    xdg.dataFile = lib.mapAttrs' (
-      name: source: lib.nameValuePair "powershell/Modules/${name}" { inherit source; }
-    ) powershellModules;
+  home.sessionPath = [
+    "${config.home.homeDirectory}/.local/bin"
+    "${config.home.homeDirectory}/go/bin"
+    "${config.home.homeDirectory}/.krew/bin"
+  ];
+  programs.bash = {
+    enable = true;
+    shellAliases = aliases;
+    initExtra = ''
+      export CDPATH="$HOME/git"
+      source ${./shell/bash.sh}
+      eval "$(${lib.getExe pkgs.worktrunk} config shell init bash)"
+      if [[ $TERM == alacritty && -t 1 ]]; then
+        ${lib.getExe dotfilesPackages.microfetch}
+      fi
+    '';
   };
+  programs.zsh = {
+    enable = true;
+    shellAliases = aliases;
+    initContent = ''
+      export CDPATH="$HOME/git"
+      source ${./shell/bash.sh}
+      eval "$(${lib.getExe pkgs.worktrunk} config shell init zsh)"
+      if [[ $TERM == alacritty && -t 1 ]]; then
+        ${lib.getExe dotfilesPackages.microfetch}
+      fi
+    '';
+  };
+  programs.fish = {
+    enable = true;
+    shellAliases = aliases;
+    interactiveShellInit = ''
+      set -g fish_greeting
+      set -gx CDPATH $HOME/git
+      source ${./shell/fish.fish}
+      ${lib.getExe pkgs.worktrunk} config shell init fish | source
+      if test "$TERM" = alacritty; and isatty stdout
+        ${lib.getExe dotfilesPackages.microfetch}
+      end
+    '';
+  };
+  xdg.configFile."powershell/profile.ps1".text = lib.mkBefore (
+    builtins.readFile ./shell/profile.ps1
+    + ''
+      & '${lib.getExe pkgs.worktrunk}' config shell init powershell | Out-String | Invoke-Expression
+
+      if ($env:TERM -eq 'alacritty' -and -not [Console]::IsOutputRedirected) {
+        & '${lib.getExe dotfilesPackages.microfetch}'
+      }
+    ''
+  );
+  xdg.configFile."shell/clone.bash".source = ./shell/clone.bash;
+  xdg.configFile."shell/clone.fish".source = ./shell/clone.fish;
+  xdg.configFile."shell/clone.ps1".source = ./shell/clone.ps1;
+  xdg.dataFile = lib.mapAttrs' (
+    name: source: lib.nameValuePair "powershell/Modules/${name}" { inherit source; }
+  ) powershellModules;
 }

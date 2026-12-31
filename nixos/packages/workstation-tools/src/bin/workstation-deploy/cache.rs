@@ -1,4 +1,4 @@
-use super::{generations, graph::SYSTEMS, output, store_name};
+use super::{generations, graph::system_file, output, store_name};
 use anyhow::{Context, Result, ensure};
 use rayon::prelude::*;
 use reqwest::{Method, StatusCode, Url, blocking::Client};
@@ -231,10 +231,10 @@ struct Evidence {
 
 // Previous roots predict work only. Every positive result must come from a fresh
 // narinfo and NAR request in this job. A cold runner simply has no predictions.
-pub fn prefetch(file: &Path, roots: &Path, dir: &Path) -> Result<()> {
-  let previous: Vec<_> = ["ci-framework", "ci-rocket"]
+pub fn prefetch(file: &Path, roots: &Path, dir: &Path, hosts: &[String]) -> Result<()> {
+  let previous: Vec<_> = hosts
     .iter()
-    .filter_map(|name| fs::canonicalize(roots.join(name)).ok())
+    .filter_map(|host| fs::canonicalize(roots.join(format!("ci-{host}"))).ok())
     .map(|p| p.to_string_lossy().into_owned())
     .collect();
   if previous.is_empty() {
@@ -311,18 +311,23 @@ fn upload_needed(
 
 impl Options {
   pub fn publish(&self) -> Result<()> {
+    let hosts = super::hosts()?;
     let dir = PathBuf::from(env::var("RUNNER_TEMP")?);
     let mut roots: Vec<String> =
       serde_json::from_slice(&fs::read(dir.join("evaluation-sources.json"))?)?;
     ensure!(!roots.is_empty(), "Missing evaluation sources");
-    for name in SYSTEMS {
-      roots.push(fs::read_to_string(dir.join(name))?.trim().to_owned());
+    for host in &hosts {
+      roots.push(
+        fs::read_to_string(dir.join(system_file(host)))?
+          .trim()
+          .to_owned(),
+      );
     }
     let required = inventory(&roots)?;
     check_closure(&required)?;
     self.upload(&required, &required, &dir)?;
-    for (host, file) in super::HOSTS.iter().zip(SYSTEMS) {
-      let target = fs::read_to_string(dir.join(file))?;
+    for host in &hosts {
+      let target = fs::read_to_string(dir.join(system_file(host)))?;
       println!(
         "deployment-v1 {} {host} {}",
         env::var("GITHUB_SHA")?,

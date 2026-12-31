@@ -9,7 +9,7 @@ while read -r _ revision destination previous; do
       continue
     fi
   fi
-  echo "Checking dotfiles $revision for Framework and Rocket" >&2
+  echo "Checking dotfiles $revision" >&2
   flake="git+file://$PWD?rev=$revision"
   nix build --no-link --no-update-lock-file --keep-going "$flake#preflight" </dev/null
 done

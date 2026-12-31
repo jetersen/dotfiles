@@ -3,15 +3,25 @@
 {
   imports = [
     ../modules/agent-observability.nix
+    ../modules/headless-agent.nix
     ../modules/pc2mqtt.nix
     ../modules/t3code-protection.nix
     ../modules/tailscale.nix
+    ../modules/virtual-spaces.nix
     ../modules/virtualisation.nix
     ../modules/gitops.nix
     ../modules/storage-maintenance.nix
     ../modules/work-environment.nix
   ];
-  options.dotfiles.work.enable = lib.mkEnableOption "company tools and credentials";
+  options.dotfiles = {
+    desktop.enable = lib.mkEnableOption "Wayland desktop environment and GUI applications";
+    pc2mqtt.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Enable Home Assistant MQTT power control and update notifications.";
+    };
+    work.enable = lib.mkEnableOption "company tools and credentials";
+  };
   config = {
     home-manager.users.joseph = import ../home/joseph.nix;
 

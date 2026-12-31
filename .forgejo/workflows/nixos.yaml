@@ -70,7 +70,7 @@ jobs:
           "$tools/bin/nix" --version
           printf 'PATH=%s/bin:%s\n' "$tools" "$PATH" >> "$GITHUB_ENV"
           printf 'NIX_CONFIG<<NIX_CONFIG_END\n%s\nNIX_CONFIG_END\n' "$NIX_CONFIG" >> "$GITHUB_ENV"
-      - name: Plan both systems and checks concurrently, then build one graph
+      - name: Plan all systems and checks concurrently, then build one graph
         shell: bash
         run: |
           set -euo pipefail
@@ -103,7 +103,7 @@ jobs:
           else
             echo 'A newer main revision exists; its build will send the notification.'
           fi
-      - name: Notify Framework and Rocket to pull the published deployment
+      - name: Notify hosts to pull the published deployment
         if: steps.current.outputs.notify == 'true'
         shell: bash
         env:

@@ -12,7 +12,7 @@ use std::{
 pub struct Options {
   #[arg(long)]
   flake: String,
-  #[arg(long,value_parser=super::HOSTS)]
+  #[arg(long)]
   host: String,
   #[arg(long)]
   rebuild: PathBuf,
@@ -128,6 +128,13 @@ fn pin(flake: &str, rev: &str) -> Result<Url> {
 
 impl Options {
   pub fn run(self) -> Result<()> {
+    let known = super::hosts()?;
+    ensure!(
+      known.iter().any(|h| h == &self.host),
+      "Unknown host {} (expected one of: {})",
+      self.host,
+      known.join(", ")
+    );
     // Limit preparation only. Interrupting switch can leave a partially activated system.
     let start = Instant::now();
     let deadline = start + Duration::from_secs(900);

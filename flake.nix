@@ -228,6 +228,7 @@
               ./nixos/modules/desktop.nix
               inputs.dank-greeter.nixosModules.default
             ];
+            dotfiles.desktop.enable = true;
             environment.systemPackages = [
               inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.beta
               (pkgs.writeShellScriptBin "zen-browser" ''
@@ -235,6 +236,14 @@
               '')
             ];
           };
+        agent-disk = {
+          imports = [
+            disko.nixosModules.disko
+            ./nixos/modules/agent-disk.nix
+          ];
+        };
+        headless-agent = import ./nixos/modules/headless-agent.nix;
+        virtual-spaces = import ./nixos/modules/virtual-spaces.nix;
         encrypted-laptop = {
           imports = [
             disko.nixosModules.disko
@@ -252,7 +261,6 @@
           {
             imports = [
               inputs.self.nixosModules.common
-              inputs.self.nixosModules.desktop
               home-manager.nixosModules.home-manager
               ./nixos/profiles/workstation.nix
             ];

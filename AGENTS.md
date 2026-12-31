@@ -15,7 +15,7 @@
 ## Deployment
 
 - Use `ssh framework` or `ssh rocket`. Check `tailscale status` for offline
-  peers. Login shell is Bash (interactive terminals launch Fish), so
+  peers. Login shell is Bash (Alacritty launches Fish), so
   non-interactive `ssh <host>` commands run POSIX Bash directly.
 - Run `git diff --check` and relevant checks. For routine shipping, confirm the
   push and flag known failures. CI handles deployment.

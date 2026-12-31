@@ -1,8 +1,13 @@
-{ lib, modulesPath, ... }:
+{
+  lib,
+  modulesPath,
+  pkgs,
+  ...
+}:
 {
   imports = [ (modulesPath + "/installer/cd-dvd/installation-cd-minimal-new-kernel.nix") ];
 
-  networking.hostName = "framework-installer";
+  networking.hostName = "nixos-installer";
   services.openssh = {
     enable = true;
     settings = {
@@ -21,7 +26,15 @@
     };
   };
 
-  image.baseName = lib.mkForce "nixos-26.11-framework-installer";
+  environment.systemPackages = with pkgs; [
+    git
+    pciutils
+    ssh-to-age
+    xfsprogs
+  ];
+
+  image.baseName = lib.mkForce "nixos-26.11-installer";
+  boot.supportedFilesystems.zfs = lib.mkForce false;
   boot.zfs.forceImportRoot = false;
   system.stateVersion = "26.05";
 }

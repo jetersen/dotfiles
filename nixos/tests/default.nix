@@ -4,6 +4,12 @@
 }:
 let
   configurations = inputs.self.nixosConfigurations;
+  deployHosts = builtins.sort builtins.lessThan (
+    builtins.filter (name: name != "installer") (builtins.attrNames configurations)
+  );
+  desktopHosts = builtins.filter (
+    name: configurations.${name}.config.dotfiles.desktop.enable or false
+  ) deployHosts;
   sharedUiDependency =
     name: source:
     let
@@ -81,9 +87,14 @@ in
     mkdir -m 700 "$TMPDIR/runtime"
     export XDG_RUNTIME_DIR="$TMPDIR/runtime"
     export QT_QPA_PLATFORM=offscreen
-    quickshell=${pkgs.lib.getExe configurations.rocket.config.programs.dux-shell.quickshell.package}
+    quickshell=${
+      pkgs.lib.getExe
+        configurations.${builtins.head desktopHosts}.config.programs.dux-shell.quickshell.package
+    }
     # Exercise the executable DMS finds on PATH, including package collisions.
-    for profile in ${configurations.rocket.config.system.path} ${configurations.framework.config.system.path}; do
+    for profile in ${
+      pkgs.lib.concatMapStringsSep " " (host: "${configurations.${host}.config.system.path}") desktopHosts
+    }; do
       test "$(readlink -f "$profile/bin/quickshell")" = "$(readlink -f "$quickshell")"
     done
     trap '"$quickshell" kill -p ${./quickshell-api.qml} >/dev/null 2>&1 || true' EXIT
@@ -107,8 +118,9 @@ in
   };
   dotnet-sdk = import ./dotnet.nix { inherit pkgs inputs configurations; };
   native-session-tools = inputs.self.packages.x86_64-linux.session-tools;
+  virtual-spaces = inputs.self.packages.x86_64-linux.virtual-spaces;
   module-contracts = import ./modules.nix {
-    inherit pkgs configurations;
+    inherit pkgs inputs configurations;
   };
   notifier = import ./notifier.nix {
     inherit pkgs;

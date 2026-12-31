@@ -1,41 +1,79 @@
-{ pkgs, configurations }:
+{
+  pkgs,
+  inputs,
+  configurations,
+}:
 let
   inherit (pkgs) lib;
   inherit (builtins) elem head;
+  pkgsUnstable = import inputs.nixpkgs-unstable {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config.allowUnfree = true;
+  };
+  deployHosts = builtins.sort builtins.lessThan (
+    builtins.filter (name: name != "installer") (builtins.attrNames configurations)
+  );
   framework = configurations.framework.config;
   rocket = configurations.rocket.config;
   rocketUnits = rocket.home-manager.users.joseph.systemd.user.services;
   socket = "/run/user/${toString rocket.users.users.joseph.uid}/pipewire-0";
 
+  # Synthetic headless work-agent host verifying the decoupled workstation,
+  # headless-agent, virtual-spaces, agent-disk, and work modules together.
+  headlessAgent =
+    (inputs.nixpkgs.lib.nixosSystem {
+      system = pkgs.stdenv.hostPlatform.system;
+      specialArgs = { inherit inputs pkgsUnstable; };
+      modules = [
+        inputs.self.nixosModules.workstation
+        inputs.self.nixosModules.work
+        inputs.self.nixosModules.agent-disk
+        {
+          networking.hostName = "agent-fixture";
+          boot.loader.systemd-boot.enable = true;
+          dotfiles = {
+            pc2mqtt.enable = false;
+            headlessAgent = {
+              enable = true;
+              hardwareWatchdog.enable = true;
+            };
+            virtualSpaces.enable = true;
+            agentObservability.enable = true;
+            agentDisk.device = "/dev/disk/by-id/nvme-test-agent";
+          };
+          sops.defaultSopsFile = ../secrets/rocket.yaml;
+          system.stateVersion = "26.05";
+        }
+      ];
+    }).config;
+  headlessHome = headlessAgent.home-manager.users.joseph;
+  headlessUnits = headlessHome.systemd.user.services;
+
   # Test relationships between modules that can each evaluate successfully alone.
   check = message: condition: lib.optional (!condition) message;
   workstation =
-    host:
+    host: c:
     let
-      c = configurations.${host}.config;
       home = c.home-manager.users.joseph;
       services = c.systemd.services;
       upgrade = services.nixos-upgrade;
       retention = services.nixos-cache-retention;
       ts = c.services.tailscale;
       daemon = services.tailscaled;
-      mqtt = services.pc2mqtt;
-      isLaptop = host == "framework";
+      hasDesktop = c.dotfiles.desktop.enable;
+      hasWork = c.dotfiles.work.enable;
+      hasPc2mqtt = c.dotfiles.pc2mqtt.enable;
+      hasBtrfs = c.services.btrfs.autoScrub.fileSystems != [ ];
       private = file: file.owner == "joseph" && file.mode == "0600";
       checkHost = label: check "${host}: ${label}";
+      alacritty = builtins.fromTOML (builtins.readFile ../assets/config/alacritty/alacritty.toml);
     in
     checkHost "preserve the provisioned Tailscale identity, interface and DNS owner" (
       ts.enable
       && ts.package == framework.services.tailscale.package
       && elem "--experimental-multi-profile" ts.extraDaemonFlags
       && elem "--operator=joseph" ts.extraSetFlags
-      && elem "--accept-routes=${lib.boolToString isLaptop}" ts.extraSetFlags
-      && ts.interfaceName == (if isLaptop then "tailscale-mp" else "tailscale0")
-      &&
-        daemon.serviceConfig.StateDirectory
-        == (if isLaptop then "tailscale-multi-profile-test" else "tailscale-multi-profile")
       && lib.hasInfix "test -s" daemon.serviceConfig.ExecStartPre
-      && (daemon.environment ? TS_EXPERIMENTAL_DNS_FALLBACK_PROBE) == isLaptop
       && c.services.resolved.enable
       && c.services.resolved.settings.Resolve.LLMNR == "false"
       && c.networking.networkmanager.dns == "systemd-resolved"
@@ -56,11 +94,16 @@ let
       && !elem pkgs.dotnet-outdated home.home.packages
       && !elem pkgs.csharpier home.home.packages
       && !home.programs.java.enable
-      && lib.any (pkg: (pkg.pname or "") == "tabularis") home.home.packages
+      && (lib.any (pkg: (pkg.pname or "") == "tabularis") home.home.packages) == hasDesktop
       && c.systemd.services."btrfs-scrub@".unitConfig.ConditionACPower == true
-      && c.systemd.timers ? btrfs-balance
-      && c.systemd.timers.btrfs-balance.timerConfig.OnCalendar != c.services.btrfs.autoScrub.interval
-      && c.systemd.services.btrfs-balance.unitConfig.ConditionACPower == true
+      && (
+        !hasBtrfs
+        || (
+          c.systemd.timers ? btrfs-balance
+          && c.systemd.timers.btrfs-balance.timerConfig.OnCalendar != c.services.btrfs.autoScrub.interval
+          && c.systemd.services.btrfs-balance.unitConfig.ConditionACPower == true
+        )
+      )
       && !c.virtualisation.docker.enable
       && c.virtualisation.docker.rootless.enable
       && c.virtualisation.docker.rootless.setSocketVariable
@@ -68,8 +111,13 @@ let
       && elem "DOCKER_HOST=unix://%t/docker.sock" home.systemd.user.services.t3code.Service.Environment
       && !elem "docker" c.users.users.joseph.extraGroups
       && c.systemd.user.services.docker.unitConfig.ConditionUser == "!@system"
-      && c.systemd.user.services.wireplumber.unitConfig.ConditionUser == "!@system"
-      && c.systemd.user.sockets.pipewire.unitConfig.ConditionUser == "!@system"
+      && (
+        !hasDesktop
+        || (
+          c.systemd.user.services.wireplumber.unitConfig.ConditionUser == "!@system"
+          && c.systemd.user.sockets.pipewire.unitConfig.ConditionUser == "!@system"
+        )
+      )
       && !elem pkgs.tiny-rdm home.home.packages
       && c.systemd.user.timers ? docker-build-cache
       && c.systemd.user.timers.docker-build-cache.timerConfig.OnCalendar == "weekly"
@@ -78,7 +126,7 @@ let
       && !(home.systemd.user.services ? codex-idle-update)
       && !(home.systemd.user.timers ? codex-idle-update)
     )
-    ++ checkHost "share private Git rules while reserving cloud access for Framework" (
+    ++ checkHost "share private Git rules and gate work cloud secrets on dotfiles.work.enable" (
       lib.all (key: private c.sops.templates.${key}) [
         "git-work"
         "git-work-identity"
@@ -87,7 +135,7 @@ let
       && private c.sops.secrets.git-work-email
       && private c.sops.secrets.git-work-org
       && private c.sops.secrets.varlock-work-schema
-      && lib.all (key: (c.sops.secrets ? ${key}) == isLaptop) [
+      && lib.all (key: (c.sops.secrets ? ${key}) == hasWork) [
         "aws-config"
         "kube-config"
         "npm-config"
@@ -96,7 +144,7 @@ let
         "victorialogs-mcp-url"
       ]
     )
-    ++ checkHost "upgrade from the published system and report the result without rebooting" (
+    ++ checkHost "upgrade from the published system without rebooting" (
       c.system.autoUpgrade.enable
       && !c.system.autoUpgrade.allowReboot
       && !c.system.autoUpgrade.upgrade
@@ -113,16 +161,24 @@ let
       && c.nix.optimise.dates == [ "weekly" ]
       && !upgrade.restartIfChanged
       && !upgrade.unitConfig.X-StopOnRemoval
-      && lib.any (lib.hasSuffix "pc2mqtt --report-update-result") (
-        lib.toList upgrade.serviceConfig.ExecStopPost
+      && (
+        if hasPc2mqtt then
+          let
+            mqtt = services.pc2mqtt;
+          in
+          lib.any (lib.hasSuffix "pc2mqtt --report-update-result") (
+            lib.toList upgrade.serviceConfig.ExecStopPost
+          )
+          && mqtt.serviceConfig.LoadCredential == "config.json:${c.sops.secrets.pc2mqtt-config.path}"
+          && lib.hasSuffix "queue-nixos-upgrade" mqtt.environment.PC2MQTT_UPDATE_COMMAND
+          && c.systemd.paths.nixos-upgrade.pathConfig.PathExists == "/var/lib/pc2mqtt/upgrade-pending"
+          && lib.any (lib.hasSuffix "/rm -f /var/lib/pc2mqtt/upgrade-pending") (
+            lib.toList upgrade.serviceConfig.ExecStartPre
+          )
+          && mqtt.environment.PC2MQTT_CONFIG == "%d/config.json"
+        else
+          !(c.sops.secrets ? pc2mqtt-config) && !(c.systemd.paths ? nixos-upgrade)
       )
-      && mqtt.serviceConfig.LoadCredential == "config.json:${c.sops.secrets.pc2mqtt-config.path}"
-      && lib.hasSuffix "queue-nixos-upgrade" mqtt.environment.PC2MQTT_UPDATE_COMMAND
-      && c.systemd.paths.nixos-upgrade.pathConfig.PathExists == "/var/lib/pc2mqtt/upgrade-pending"
-      && lib.any (lib.hasSuffix "/rm -f /var/lib/pc2mqtt/upgrade-pending") (
-        lib.toList upgrade.serviceConfig.ExecStartPre
-      )
-      && mqtt.environment.PC2MQTT_CONFIG == "%d/config.json"
     )
     ++ checkHost "prune only system history and refresh retained binaries after GC and upgrades" (
       c.nix.gc.automatic
@@ -139,11 +195,14 @@ let
       && elem "linkGeneration" home.home.activation.configureSsh.after
       && lib.hasInfix "/bin/install -m 600" home.home.activation.configureSsh.data
     )
-    ++ checkHost "match Dux folder handling, D-Bus activation and portal selection" (
-      home.xdg.mimeApps.defaultApplications."inode/directory" == [ "dev.duxlabs.files.desktop" ]
-      && !(home.xdg.dataFile ? "dbus-1/services/org.freedesktop.FileManager1.service")
-      && c.programs.dux-files.enable
-      && c.xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" == "dfiles"
+    ++ lib.optionals hasDesktop (
+      checkHost "match Dux folder handling, D-Bus activation, portal selection and Alacritty Fish shell" (
+        home.xdg.mimeApps.defaultApplications."inode/directory" == [ "dev.duxlabs.files.desktop" ]
+        && !(home.xdg.dataFile ? "dbus-1/services/org.freedesktop.FileManager1.service")
+        && c.programs.dux-files.enable
+        && c.xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" == "dfiles"
+        && alacritty.terminal.shell.program == "fish"
+      )
     )
     ++
       checkHost "start T3 locally, expose it via Tailscale Serve and protect core services under pressure"
@@ -154,7 +213,6 @@ let
           c.users.users.joseph.linger
           && c.users.users.joseph.shell == pkgs.bash
           && c.programs.fish.enable
-          && home.dotfiles.shell.interactiveFish
           && elem pkgs.file c.environment.systemPackages
           && lib.all (pkg: elem pkg home.home.packages) [
             pkgs.gnumake
@@ -225,12 +283,45 @@ let
     );
 
   failures =
-    lib.concatMap workstation [
-      "framework"
-      "rocket"
-    ]
-    ++ check "Rocket: keep state on the data SSD" (
-      rocketUnits.agent-backup.Unit.ConditionPathIsMountPoint == "/media/games"
+    lib.concatMap (host: workstation host configurations.${host}.config) deployHosts
+    ++ workstation "agent-fixture" headlessAgent
+    ++
+      check
+        "Headless agent fixture: decouple desktop and wire headless-agent, virtual-spaces and agent-disk"
+        (
+          !headlessAgent.dotfiles.desktop.enable
+          && !(headlessAgent.programs ? dux-files && headlessAgent.programs.dux-files.enable)
+          && headlessHome.home.sessionVariables.EDITOR == "nvim"
+          && !(headlessHome.home.sessionVariables ? BROWSER)
+          && !headlessAgent.systemd.targets.sleep.enable
+          && !headlessAgent.systemd.targets.suspend.enable
+          && headlessAgent.services.logind.settings.Login.HandlePowerKey == "ignore"
+          && headlessAgent.powerManagement.cpuFreqGovernor == "performance"
+          && !headlessAgent.boot.tmp.useTmpfs
+          && headlessAgent.systemd.settings.Manager.RuntimeWatchdogSec == "30s"
+          && headlessAgent.systemd.timers ? net-watchdog
+          && headlessAgent.security.sudo.extraRules != [ ]
+          && headlessHome.home.activation ? configureHeadlessT3
+          && elem "render" headlessAgent.users.users.joseph.extraGroups
+          && elem "video" headlessAgent.users.users.joseph.extraGroups
+          && headlessAgent.systemd.user.slices."virtual-space-".sliceConfig.MemoryMax == "6G"
+          && headlessUnits ? virtual-spaced
+          && elem "DISPLAY" headlessUnits.virtual-spaced.Service.UnsetEnvironment
+          && lib.any (pkg: (pkg.pname or "") == "virtual-spaces") headlessHome.home.packages
+          && headlessAgent.disko.devices.lvm_vg.agent-vg.lvs.root.content.format == "ext4"
+          && headlessAgent.disko.devices.lvm_vg.agent-vg.lvs.t3.content.format == "xfs"
+          && headlessAgent.disko.devices.lvm_vg.agent-vg.lvs.home.content.format == "xfs"
+          && headlessAgent.fileSystems ? "/home/joseph/.t3/userdata"
+          && headlessAgent.fileSystems ? "/home/joseph/.t3/runtime"
+          && elem "BACKUP_S3_PREFIX=agents/agent-fixture/" headlessUnits.agent-backup.Service.Environment
+          && elem "BACKUP_HOST=agent-fixture" headlessUnits.agent-backup.Service.Environment
+        )
+    ++ check "Rocket: preserve LAN Tailscale profile and data SSD state" (
+      elem "--accept-routes=false" rocket.services.tailscale.extraSetFlags
+      && rocket.services.tailscale.interfaceName == "tailscale0"
+      && rocket.systemd.services.tailscaled.serviceConfig.StateDirectory == "tailscale-multi-profile"
+      && !(rocket.systemd.services.tailscaled.environment ? TS_EXPERIMENTAL_DNS_FALLBACK_PROBE)
+      && rocketUnits.agent-backup.Unit.ConditionPathIsMountPoint == "/media/games"
       && elem "BACKUP_ROOT=/media/games/agent-observability/backup" rocketUnits.agent-backup.Service.Environment
       && elem "BACKUP_S3_PREFIX=agents/rocket/" rocketUnits.agent-backup.Service.Environment
       && elem "BACKUP_HOST=rocket" rocketUnits.agent-backup.Service.Environment
@@ -250,7 +341,12 @@ let
       && rocket.systemd.paths.pc2mqtt-audio-session.pathConfig.PathChanged == socket
     )
     ++ check "Framework: restrict SSH to Tailscale and size zram above hibernation swap" (
-      !framework.services.openssh.openFirewall
+      elem "--accept-routes=true" framework.services.tailscale.extraSetFlags
+      && framework.services.tailscale.interfaceName == "tailscale-mp"
+      &&
+        framework.systemd.services.tailscaled.serviceConfig.StateDirectory == "tailscale-multi-profile-test"
+      && framework.systemd.services.tailscaled.environment ? TS_EXPERIMENTAL_DNS_FALLBACK_PROBE
+      && !framework.services.openssh.openFirewall
       &&
         elem 22
           framework.networking.firewall.interfaces.${framework.services.tailscale.interfaceName}.allowedTCPPorts
@@ -288,4 +384,10 @@ let
     );
 in
 assert lib.assertMsg (failures == [ ]) (lib.concatStringsSep "\n" failures);
-pkgs.runCommand "module-contract-checks" { } "touch $out"
+pkgs.runCommand "module-contract-checks" { } ''
+  set -euo pipefail
+  mcp_cmd=$(printf '%s\n' ${lib.escapeShellArg headlessHome.home.activation.configureAiMcp.data} | awk '{print $2}')
+  grep -q 'desktop-mcp' "$mcp_cmd"
+  grep -q 'victorialogs' "$mcp_cmd"
+  touch "$out"
+''

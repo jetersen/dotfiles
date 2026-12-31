@@ -6,6 +6,7 @@
 {
   imports = [
     inputs.self.nixosModules.workstation
+    inputs.self.nixosModules.desktop
     inputs.self.nixosModules.gaming
     ./hardware-configuration.nix
     ./filesystems.nix

@@ -8,6 +8,9 @@ let
   inherit (pkgs) lib;
   craneLib = inputs.crane.mkLib pkgs;
   rustTool = pkgs.callPackage ./rust-tool.nix { inherit craneLib; };
+  deployHosts = builtins.sort builtins.lessThan (
+    builtins.filter (name: name != "installer") (builtins.attrNames inputs.self.nixosConfigurations)
+  );
   locked = builtins.fromJSON (builtins.readFile ../../flake.lock);
   githubReleaseTag =
     input:
@@ -167,10 +170,14 @@ lib.fix (self: {
 
   workstation-tools = rustTool {
     src = ./workstation-tools;
-    extra.SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+    extra = {
+      SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+      DOTFILES_HOSTS = lib.concatStringsSep "," deployHosts;
+    };
     buildInputs = [ pkgs.sqlite ];
     description = "Workstation deployment and T3 completion tools";
   };
+  virtual-spaces = pkgs.callPackage ./virtual-spaces.nix { };
   agent-idle-update = rustTool {
     src = ./agent-idle-update;
     buildInputs = [ pkgs.sqlite ];
@@ -190,21 +197,37 @@ lib.fix (self: {
     source = inputs.pulumi-upgrade-provider-source;
   };
 
-  ci-tools = pkgs.buildEnv {
-    name = "dotfiles-ci-tools";
-    paths = [
-      self.workstation-tools
-      pkgs.attic-client
-      pkgsUnstable.nixVersions.latest
-      # Keep the evaluation inputs rooted with the exact tools that publish them.
-      (pkgs.writeTextDir "share/deployment/evaluation-sources.json" (
-        builtins.toJSON [
-          (toString self.pc2mqtt.evaluationSource)
-          (toString lanzabooteSystemProfiles.evaluationSource)
-        ]
-      ))
-    ];
-  };
+  ci-tools =
+    let
+      mqttHosts = builtins.filter (
+        host: inputs.self.nixosConfigurations.${host}.config.dotfiles.pc2mqtt.enable or false
+      ) deployHosts;
+      ciWorkstationTools = pkgs.symlinkJoin {
+        name = "dotfiles-ci-workstation-tools";
+        paths = [ self.workstation-tools ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram "$out/bin/workstation-deploy" \
+            --set-default DOTFILES_HOSTS ${lib.escapeShellArg (lib.concatStringsSep "," deployHosts)} \
+            --set-default DOTFILES_MQTT_HOSTS ${lib.escapeShellArg (lib.concatStringsSep "," mqttHosts)}
+        '';
+      };
+    in
+    pkgs.buildEnv {
+      name = "dotfiles-ci-tools";
+      paths = [
+        ciWorkstationTools
+        pkgs.attic-client
+        pkgsUnstable.nixVersions.latest
+        # Keep the evaluation inputs rooted with the exact tools that publish them.
+        (pkgs.writeTextDir "share/deployment/evaluation-sources.json" (
+          builtins.toJSON [
+            (toString self.pc2mqtt.evaluationSource)
+            (toString lanzabooteSystemProfiles.evaluationSource)
+          ]
+        ))
+      ];
+    };
   # Retain compiled dependencies in the runner store without uploading the
   # transitive Cargo vendor trees with the deployment. Also guard Home Manager
   # closures here rather than in preflight so local git push does not realize
@@ -224,14 +247,13 @@ lib.fix (self: {
       microfetch-deps = self.microfetch.cargoArtifacts;
     }
   );
-  # Force both full derivations, including assertions, without realizing or
+  # Force all deployable host derivations, including assertions, without realizing or
   # activating the unpublished systems. The only build here is the test set.
   preflight =
     builtins.deepSeq
-      (map (host: inputs.self.nixosConfigurations.${host}.config.system.build.toplevel.drvPath) [
-        "framework"
-        "rocket"
-      ])
+      (map (
+        host: inputs.self.nixosConfigurations.${host}.config.system.build.toplevel.drvPath
+      ) deployHosts)
       (
         pkgs.linkFarm "workstation-preflight" (
           inputs.self.checks.x86_64-linux

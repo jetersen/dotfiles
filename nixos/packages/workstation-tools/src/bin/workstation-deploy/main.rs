@@ -9,11 +9,54 @@ mod upgrade;
 use anyhow::{Context, Result, ensure};
 use clap::Parser;
 use std::{
+  collections::BTreeSet,
+  env,
   path::PathBuf,
   process::{Command, Stdio},
 };
 
-const HOSTS: [&str; 2] = ["framework", "rocket"];
+const DEFAULT_HOSTS: &str = match option_env!("DOTFILES_HOSTS") {
+  Some(value) => value,
+  None => "framework,rocket",
+};
+const DEFAULT_MQTT_HOSTS: &str = match option_env!("DOTFILES_MQTT_HOSTS") {
+  Some(value) => value,
+  None => DEFAULT_HOSTS,
+};
+
+pub fn parse_hosts(raw: &str, allow_empty: bool) -> Result<Vec<String>> {
+  let mut seen = BTreeSet::new();
+  let mut hosts = Vec::new();
+  for entry in raw.split(',') {
+    let host = entry.trim();
+    if host.is_empty() {
+      continue;
+    }
+    ensure!(
+      host
+        .bytes()
+        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'),
+      "Invalid host name: {host}"
+    );
+    ensure!(seen.insert(host.to_owned()), "Duplicate host name: {host}");
+    hosts.push(host.to_owned());
+  }
+  ensure!(
+    allow_empty || !hosts.is_empty(),
+    "No deployment hosts configured"
+  );
+  Ok(hosts)
+}
+
+pub fn hosts() -> Result<Vec<String>> {
+  let raw = env::var("DOTFILES_HOSTS").unwrap_or_else(|_| DEFAULT_HOSTS.to_owned());
+  parse_hosts(&raw, false)
+}
+
+pub fn mqtt_hosts() -> Result<Vec<String>> {
+  let raw = env::var("DOTFILES_MQTT_HOSTS").unwrap_or_else(|_| DEFAULT_MQTT_HOSTS.to_owned());
+  parse_hosts(&raw, true)
+}
 
 #[derive(Parser)]
 enum Action {
@@ -88,5 +131,23 @@ fn main() -> Result<()> {
     Action::Refresh(options) => options.refresh(),
     Action::Verify { netrc, paths } => cache::verify(&netrc, paths),
     Action::Diff { old, new } => report::diff(&old, &new),
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn parses_dynamic_host_lists() -> Result<()> {
+    assert_eq!(
+      parse_hosts("framework, rocket, minisforum", false)?,
+      vec!["framework", "rocket", "minisforum"]
+    );
+    assert!(parse_hosts("", true)?.is_empty());
+    assert!(parse_hosts("", false).is_err());
+    assert!(parse_hosts("rocket,rocket", false).is_err());
+    assert!(parse_hosts("Bad_Host", false).is_err());
+    Ok(())
   }
 }

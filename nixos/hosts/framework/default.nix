@@ -8,6 +8,7 @@
 {
   imports = [
     inputs.self.nixosModules.workstation
+    inputs.self.nixosModules.desktop
     inputs.self.nixosModules.work
     inputs.self.nixosModules.encrypted-laptop
     inputs.self.nixosModules.secure-boot

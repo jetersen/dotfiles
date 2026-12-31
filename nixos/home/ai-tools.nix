@@ -9,14 +9,25 @@
 let
   jsonMerge = import ../lib/json-merge.nix { inherit lib pkgs; };
   workEnabled = osConfig.dotfiles.work.enable;
+  virtualSpacesEnabled = osConfig.dotfiles.virtualSpaces.enable;
   mcpPolicy = {
-    remove = lib.optional (!workEnabled) "victorialogs";
-    servers = lib.optionalAttrs workEnabled {
-      victorialogs = {
-        type = "http";
-        urlFile = osConfig.sops.secrets.victorialogs-mcp-url.path;
+    remove =
+      lib.optional (!workEnabled) "victorialogs" ++ lib.optional (!virtualSpacesEnabled) "desktop";
+    servers =
+      lib.optionalAttrs workEnabled {
+        victorialogs = {
+          type = "http";
+          urlFile = osConfig.sops.secrets.victorialogs-mcp-url.path;
+        };
+      }
+      // lib.optionalAttrs virtualSpacesEnabled {
+        desktop = {
+          type = "stdio";
+          command = "${dotfilesPackages.virtual-spaces}/bin/desktop-mcp";
+          args = [ ];
+          defaultToolsApprovalMode = "approve";
+        };
       };
-    };
   };
   configureAiMcp = pkgs.writeShellApplication {
     name = "configure-ai-mcp";

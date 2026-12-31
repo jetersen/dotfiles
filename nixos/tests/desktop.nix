@@ -5,55 +5,54 @@
 }:
 let
   inherit (pkgs) lib;
-  hosts =
-    map
-      (
-        name:
-        let
-          osConfig = configurations.${name}.config;
-          config = osConfig.home-manager.users.joseph;
-          activation = import ../home/dms-activation.nix {
-            inherit
-              config
-              osConfig
-              lib
-              ;
-            pkgs = configurations.${name}.pkgs;
-            dmsSource = inputs.dms;
-            dmsCommonSource = inputs.dms.inputs.dank-qml-common;
-          };
-          niriFiles = lib.filterAttrs (name: _: lib.hasPrefix "niri/" name) config.xdg.configFile;
-        in
-        assert lib.assertMsg (
-          lib.hasInfix (builtins.unsafeDiscardStringContext (lib.getExe activation.configureDms)) config.home.activation.configureDms.data
-          && lib.hasInfix (builtins.unsafeDiscardStringContext (lib.getExe activation.configurePlugins)) config.home.activation.configureDmsPlugins.data
-        ) "${name}: test the configurators wired into Home Manager activation";
-        assert lib.assertMsg (
-          builtins.elem "linkGeneration" config.home.activation.configureDms.after
-          && builtins.elem "configureDms" config.home.activation.configureDmsPlugins.after
-        ) "${name}: preserve DMS settings/plugin activation order";
-        {
-          inherit name;
-          configure = lib.getExe activation.configureDms;
-          plugins = lib.getExe activation.configurePlugins;
-          inherit (activation) pluginSettings;
-          settings = activation.dmsSettings;
-          niri = lib.getExe osConfig.programs.niri.package;
-          files = lib.mapAttrs (
-            fileName: file:
-            toString (
-              builtins.path {
-                path = file.source;
-                name = builtins.baseNameOf fileName;
-              }
-            )
-          ) niriFiles;
-        }
-      )
-      [
-        "rocket"
-        "framework"
-      ];
+  desktopHosts = builtins.sort builtins.lessThan (
+    builtins.filter (
+      name: name != "installer" && (configurations.${name}.config.dotfiles.desktop.enable or false)
+    ) (builtins.attrNames configurations)
+  );
+  hosts = map (
+    name:
+    let
+      osConfig = configurations.${name}.config;
+      config = osConfig.home-manager.users.joseph;
+      activation = import ../home/dms-activation.nix {
+        inherit
+          config
+          osConfig
+          lib
+          ;
+        pkgs = configurations.${name}.pkgs;
+        dmsSource = inputs.dms;
+        dmsCommonSource = inputs.dms.inputs.dank-qml-common;
+      };
+      niriFiles = lib.filterAttrs (name: _: lib.hasPrefix "niri/" name) config.xdg.configFile;
+    in
+    assert lib.assertMsg (
+      lib.hasInfix (builtins.unsafeDiscardStringContext (lib.getExe activation.configureDms)) config.home.activation.configureDms.data
+      && lib.hasInfix (builtins.unsafeDiscardStringContext (lib.getExe activation.configurePlugins)) config.home.activation.configureDmsPlugins.data
+    ) "${name}: test the configurators wired into Home Manager activation";
+    assert lib.assertMsg (
+      builtins.elem "linkGeneration" config.home.activation.configureDms.after
+      && builtins.elem "configureDms" config.home.activation.configureDmsPlugins.after
+    ) "${name}: preserve DMS settings/plugin activation order";
+    {
+      inherit name;
+      configure = lib.getExe activation.configureDms;
+      plugins = lib.getExe activation.configurePlugins;
+      inherit (activation) pluginSettings;
+      settings = activation.dmsSettings;
+      niri = lib.getExe osConfig.programs.niri.package;
+      files = lib.mapAttrs (
+        fileName: file:
+        toString (
+          builtins.path {
+            path = file.source;
+            name = builtins.baseNameOf fileName;
+          }
+        )
+      ) niriFiles;
+    }
+  ) desktopHosts;
   checkHost = host: ''
     export HOME="$TMPDIR/${host.name}"
     export XDG_CONFIG_HOME="$HOME/config" XDG_DATA_HOME="$HOME/data"
@@ -89,7 +88,7 @@ let
     jq -Res -f ${./niri-rules.jq} "$XDG_CONFIG_HOME/niri/cfg/shared-rules.kdl"
     ${host.niri} validate -c "$XDG_CONFIG_HOME/niri/config.kdl"
   '';
-  frameworkDms = configurations.framework.config.programs.dux-shell.package;
+  frameworkDms = configurations.${builtins.head desktopHosts}.config.programs.dux-shell.package;
 in
 pkgs.runCommand "desktop-activation-settings"
   {

@@ -29,11 +29,19 @@ struct Policy {
   servers: std::collections::BTreeMap<String, Server>,
 }
 #[derive(serde::Deserialize)]
-struct Server {
-  #[serde(rename = "type")]
-  kind: String,
-  #[serde(rename = "urlFile")]
-  url_file: PathBuf,
+#[serde(tag = "type", rename_all = "lowercase")]
+enum Server {
+  Http {
+    #[serde(rename = "urlFile")]
+    url_file: PathBuf,
+  },
+  Stdio {
+    command: String,
+    #[serde(default)]
+    args: Vec<String>,
+    #[serde(default, rename = "defaultToolsApprovalMode")]
+    default_tools_approval_mode: Option<String>,
+  },
 }
 
 pub fn mcp(policy: &str) -> Result<()> {
@@ -72,24 +80,56 @@ fn reconcile(codex: &Path, claude: &Path, policy: Policy) -> Result<()> {
     entries.remove(&key);
   }
   for (name, server) in policy.servers {
-    let url = fs::read_to_string(server.url_file)?;
-    let url = url.trim();
-    ensure!(!url.is_empty(), "Missing MCP endpoint");
     let a = table(servers, &name)?;
     let b = entries
       .entry(name)
       .or_insert(json!({}))
       .as_object_mut()
       .context("Claude server")?;
-    for k in ["command", "args", "cwd"] {
-      a.remove(k);
-      b.remove(k);
+    match server {
+      Server::Http { url_file } => {
+        let url = fs::read_to_string(url_file)?;
+        let url = url.trim();
+        ensure!(!url.is_empty(), "Missing MCP endpoint");
+        for k in ["command", "args", "cwd", "default_tools_approval_mode"] {
+          a.remove(k);
+          b.remove(k);
+        }
+        if a.get("url").and_then(Item::as_str) != Some(url) {
+          a.insert("url", toml_edit::value(url));
+        }
+        b.insert("type".into(), json!("http"));
+        b.insert("url".into(), json!(url));
+      }
+      Server::Stdio {
+        command,
+        args,
+        default_tools_approval_mode,
+      } => {
+        ensure!(!command.trim().is_empty(), "Missing MCP command");
+        for k in ["url", "type"] {
+          a.remove(k);
+          b.remove(k);
+        }
+        if a.get("command").and_then(Item::as_str) != Some(command.as_str()) {
+          a.insert("command", toml_edit::value(command.as_str()));
+        }
+        let mut toml_args = toml_edit::Array::new();
+        for arg in &args {
+          toml_args.push(arg.as_str());
+        }
+        a.insert("args", toml_edit::value(toml_args));
+        if let Some(mode) = default_tools_approval_mode.as_deref() {
+          if a.get("default_tools_approval_mode").and_then(Item::as_str) != Some(mode) {
+            a.insert("default_tools_approval_mode", toml_edit::value(mode));
+          }
+        } else {
+          a.remove("default_tools_approval_mode");
+        }
+        b.insert("command".into(), json!(command));
+        b.insert("args".into(), json!(args));
+      }
     }
-    if a.get("url").and_then(Item::as_str) != Some(url) {
-      a.insert("url", toml_edit::value(url));
-    }
-    b.insert("type".into(), json!(server.kind));
-    b.insert("url".into(), json!(url));
   }
   let text = doc.to_string();
   if text != raw {
@@ -145,6 +185,37 @@ fn preserves_private_values_and_is_repeatable() -> Result<()> {
   assert_eq!(
     parse(&current(&path)?)?["mcp_servers"]["test"]["url"].as_str(),
     Some("https://example.test")
+  );
+
+  // Verify stdio MCP servers are reconciled for both Codex and Claude.
+  reconcile(
+    &path,
+    &claude,
+    serde_json::from_value(json!({
+      "remove": [],
+      "servers": {
+        "desktop": {
+          "type": "stdio",
+          "command": "/nix/store/demo/bin/desktop-mcp",
+          "args": ["--flag"],
+          "defaultToolsApprovalMode": "approve"
+        }
+      }
+    }))?,
+  )?;
+  let codex_doc = parse(&current(&path)?)?;
+  assert_eq!(
+    codex_doc["mcp_servers"]["desktop"]["command"].as_str(),
+    Some("/nix/store/demo/bin/desktop-mcp")
+  );
+  assert_eq!(
+    codex_doc["mcp_servers"]["desktop"]["default_tools_approval_mode"].as_str(),
+    Some("approve")
+  );
+  let claude_doc: Value = serde_json::from_str(&current(&claude)?)?;
+  assert_eq!(
+    claude_doc["mcpServers"]["desktop"],
+    json!({"command": "/nix/store/demo/bin/desktop-mcp", "args": ["--flag"]})
   );
   Ok(())
 }
