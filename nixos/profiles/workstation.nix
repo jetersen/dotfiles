@@ -2,7 +2,9 @@
 { lib, pkgs, ... }:
 {
   imports = [
+    ../modules/agent-observability.nix
     ../modules/pc2mqtt.nix
+    ../modules/t3code-protection.nix
     ../modules/tailscale.nix
     ../modules/virtualisation.nix
     ../modules/gitops.nix
@@ -13,7 +15,7 @@
   config = {
     home-manager.users.joseph = import ../home/joseph.nix;
 
-    # Aspire extracts Linux bundles; T3 downloads Chrome Headless Shell.
+    # Aspire extracts Linux bundles; T3, Playwright and Unity run downloaded Linux binaries.
     # Keep their loader libraries at nix-ld's stable system path so existing
     # T3 servers can launch newly downloaded browsers without restarting.
     programs.nix-ld = {
@@ -22,9 +24,14 @@
         icu
         alsa-lib
         at-spi2-core
+        cairo
+        cups
         dbus
         expat
         glib
+        gtk3
+        libGL
+        libdrm
         libgbm
         libx11
         libxcb
@@ -34,8 +41,10 @@
         libxfixes
         libxkbcommon
         libxrandr
+        mesa
         nspr
         nss
+        pango
       ];
     };
 

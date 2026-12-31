@@ -1,6 +1,8 @@
 # shellcheck shell=bash
 umask 077
-root=/media/games/agent-observability/backup
+host=${BACKUP_HOST:-$(uname -n)}
+root=${BACKUP_ROOT:-$HOME/.local/state/agent-observability/backup}
+s3_prefix=${BACKUP_S3_PREFIX:-agents/$host/}
 stage=$root/t3
 source_dir=$HOME/.t3/userdata
 mkdir -p "$stage"
@@ -17,7 +19,7 @@ run_kopia() {
 }
 if [[ ! -e $KOPIA_CONFIG_PATH ]]; then
   run_kopia repository connect s3 --bucket="$BACKUP_S3_BUCKET" --endpoint="$BACKUP_S3_ENDPOINT" \
-    --region="$BACKUP_S3_REGION" --prefix=agents/rocket/ --no-persist-credentials
+    --region="$BACKUP_S3_REGION" --prefix="$s3_prefix" --no-persist-credentials
 fi
 session-tools snapshot "$source_dir/statev2.sqlite" "$stage/statev2.sqlite"
 for name in environment-id settings.json keybindings.json; do
@@ -34,5 +36,5 @@ done
 run_kopia maintenance run
 now=$(date +%s)
 printf %s "$now" > "$root/last-success"
-session-tools backup-metric "$now"
+session-tools backup-metric --host "$host" "$now"
 echo "Encrypted agent snapshots completed. T3 SQLite quick_check passed."

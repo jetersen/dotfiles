@@ -1,5 +1,10 @@
-{ pkgs, ... }:
+{
+  config,
+  pkgs,
+  ...
+}:
 let
+  uid = toString config.users.users.joseph.uid;
   userMemoryLow = "2G";
   t3MemoryLow = "1536M";
 in
@@ -10,7 +15,7 @@ in
       overrideStrategy = "asDropin";
       sliceConfig.MemoryLow = userMemoryLow;
     };
-    "user-1000" = {
+    "user-${uid}" = {
       overrideStrategy = "asDropin";
       sliceConfig.MemoryLow = userMemoryLow;
     };
@@ -19,7 +24,7 @@ in
 
   # A user manager can only lower a child's OOM score to the floor granted by
   # root. Keep ordinary user services killable; only T3 opts into immunity.
-  systemd.services."user@1000" = {
+  systemd.services."user@${uid}" = {
     overrideStrategy = "asDropin";
     restartIfChanged = false;
     serviceConfig = {
@@ -34,7 +39,7 @@ in
   system.activationScripts.t3OomProtection = {
     deps = [ "users" ];
     text = ''
-      manager_pid=$(${pkgs.systemd}/bin/systemctl show user@1000.service --property=MainPID --value 2>/dev/null || true)
+      manager_pid=$(${pkgs.systemd}/bin/systemctl show user@${uid}.service --property=MainPID --value 2>/dev/null || true)
       case "$manager_pid" in
         ""|0) ;;
         *[!0-9]*) echo "Invalid user manager PID" >&2; exit 1 ;;
@@ -43,7 +48,7 @@ in
             echo -1000 > "/proc/$manager_pid/oom_score_adj"
           fi
           server_pid=$(${pkgs.util-linux}/bin/runuser -u joseph -- \
-            ${pkgs.coreutils}/bin/env XDG_RUNTIME_DIR=/run/user/1000 \
+            ${pkgs.coreutils}/bin/env XDG_RUNTIME_DIR=/run/user/${uid} \
             ${pkgs.systemd}/bin/systemctl --user show t3code.service --property=MainPID --value 2>/dev/null || true)
           case "$server_pid" in
             ""|0) ;;

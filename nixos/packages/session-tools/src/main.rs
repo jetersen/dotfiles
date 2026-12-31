@@ -26,6 +26,8 @@ enum Action {
     target: PathBuf,
   },
   BackupMetric {
+    #[arg(long)]
+    host: Option<String>,
     timestamp: i64,
   },
   Unlock,
@@ -76,8 +78,9 @@ fn main() -> Result<()> {
   match Action::parse() {
     Action::Mcp { policy } => config::mcp(&policy),
     Action::Snapshot { source, target } => history::snapshot(&source, &target),
-    Action::BackupMetric { timestamp } => history::report(
+    Action::BackupMetric { host, timestamp } => history::report(
       "agent-backup",
+      host.as_deref(),
       std::collections::BTreeMap::from([(
         "agent_backup_last_success_timestamp_seconds",
         timestamp,

@@ -23,8 +23,7 @@ pkgs.runCommand "tooling-unit-checks"
     export merge_filter=${scripts}/remote-sso.jq
     bash ${./remote-desktop.sh}
     bash ${./desktop-tools.sh} ${../packages/emoji-shortcodes.jq} ${../modules/pc2mqtt-audio.sh}
-    substitute ${../hosts/rocket/agent-observability/backup.sh} backup \
-      --replace-fail /media/games "$TMPDIR"
+    cp ${../modules/agent-observability/backup.sh} backup
     bash ${./agent-history.sh}
     touch "$out"
   ''

@@ -27,7 +27,13 @@
     rustfmt
     clippy
     stdenv.cc # Linker for Rust and cgo outside project development shells.
+    gnumake
+    patchelf
     pkg-config
+    shellcheck
+    sqlite
+    xxd
+    xvfb-run
     bun
     yq-go
     kargo

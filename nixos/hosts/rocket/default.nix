@@ -14,11 +14,14 @@
     ./dictation.nix
     ./runner.nix
     ./dotfiles-runner.nix
-    ./user-services.nix
-    ./agent-observability.nix
     ./metrics.nix
   ];
   networking.hostName = "rocket";
+  dotfiles.agentObservability = {
+    enable = true;
+    backupRoot = "/media/games/agent-observability/backup";
+    mountPoint = "/media/games";
+  };
   dotfiles.dms.sysmonGpuPciId = "0000:03:00.0";
   systemd.services.tailscaled.serviceConfig.StateDirectory = "tailscale-multi-profile";
   # Keep the login keyring encrypted; unlock it separately after desktop login.

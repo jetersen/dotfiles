@@ -152,7 +152,29 @@ let
             units = home.systemd.user.services;
           in
           c.users.users.joseph.linger
+          && c.users.users.joseph.shell == pkgs.bash
+          && c.programs.fish.enable
+          && home.dotfiles.shell.interactiveFish
+          && elem pkgs.file c.environment.systemPackages
+          && lib.all (pkg: elem pkg home.home.packages) [
+            pkgs.gnumake
+            pkgs.patchelf
+            pkgs.shellcheck
+            pkgs.sqlite
+            pkgs.xxd
+            pkgs.xvfb-run
+          ]
           && c.boot.kernel.sysctl."fs.inotify.max_user_watches" >= 1048576
+          && c.boot.kernel.sysctl."vm.max_map_count" >= 1048576
+          && c.boot.kernel.sysctl."kernel.panic" == 10
+          && c.boot.kernel.sysctl."kernel.panic_on_oops" == 1
+          && c.systemd.settings.Manager.DefaultLimitNOFILE == "65536:1048576"
+          && c.systemd.user.settings.Manager.DefaultLimitNOFILE == "65536:1048576"
+          && !c.systemd.services."user@1000".restartIfChanged
+          && c.systemd.user.settings.Manager.DefaultOOMScoreAdjust > 0
+          && units.t3code.Service.OOMScoreAdjust == -1000
+          && units.t3code.Service.MemoryLow == c.systemd.user.slices.app.sliceConfig.MemoryLow
+          && c.systemd.services."user@1000".serviceConfig.OOMScoreAdjust == -1000
           && lib.hasSuffix " serve --no-browser --host 127.0.0.1 --port 3773" (
             head units.t3code.Service.ExecStart
           )
@@ -207,15 +229,11 @@ let
       "framework"
       "rocket"
     ]
-    ++ check "Rocket: keep the desktop manager and T3 protected under pressure" (
-      !rocket.systemd.services."user@1000".restartIfChanged
-      && rocket.systemd.user.settings.Manager.DefaultOOMScoreAdjust > 0
-      && rocketUnits.t3code.Service.OOMScoreAdjust == -1000
-      && rocketUnits.t3code.Service.MemoryLow == rocket.systemd.user.slices.app.sliceConfig.MemoryLow
-      && rocket.systemd.services."user@1000".serviceConfig.OOMScoreAdjust == -1000
-    )
     ++ check "Rocket: keep state on the data SSD" (
       rocketUnits.agent-backup.Unit.ConditionPathIsMountPoint == "/media/games"
+      && elem "BACKUP_ROOT=/media/games/agent-observability/backup" rocketUnits.agent-backup.Service.Environment
+      && elem "BACKUP_S3_PREFIX=agents/rocket/" rocketUnits.agent-backup.Service.Environment
+      && elem "BACKUP_HOST=rocket" rocketUnits.agent-backup.Service.Environment
       && rocket.home-manager.users.joseph.systemd.user.timers.agent-backup.Timer.OnCalendar == "daily"
       && rocket.home-manager.users.joseph.home.sessionVariables.GOCACHE == "/media/games/cache/go-build"
       && rocket.home-manager.users.joseph.xdg.configFile ? "environment.d/60-go-cache.conf"

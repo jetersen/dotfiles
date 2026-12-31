@@ -33,7 +33,26 @@
     "fs.inotify.max_user_watches" = 10485760;
     "fs.inotify.max_user_instances" = 8192;
     "fs.inotify.max_queued_events" = 262144;
+    "vm.max_map_count" = 1048576;
+    "kernel.panic" = 10;
+    "kernel.panic_on_oops" = 1;
   };
+  systemd.settings.Manager.DefaultLimitNOFILE = "65536:1048576";
+  systemd.user.settings.Manager.DefaultLimitNOFILE = "65536:1048576";
+  security.pam.loginLimits = [
+    {
+      domain = "*";
+      type = "soft";
+      item = "nofile";
+      value = "65536";
+    }
+    {
+      domain = "*";
+      type = "hard";
+      item = "nofile";
+      value = "1048576";
+    }
+  ];
   zramSwap = {
     enable = true;
     priority = lib.mkDefault 100;
@@ -109,7 +128,7 @@
       "wheel"
       "networkmanager"
     ];
-    shell = pkgs.fish;
+    shell = pkgs.bash;
     hashedPasswordFile = config.sops.secrets.joseph-password.path;
     openssh.authorizedKeys.keyFiles = [ ../keys/joseph.pub ];
   };
@@ -124,8 +143,11 @@
   environment.systemPackages = with pkgs; [
     age
     curl
+    file
+    ghostty.terminfo
     git
     jq
+    kitty.terminfo
     neovim
     sops
     ssh-to-age

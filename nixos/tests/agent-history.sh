@@ -31,10 +31,12 @@ echo "$*" >> "$TMPDIR/kopia.log"
 SH
 chmod +x bin/kopia
 root=$TMPDIR/agent-observability/backup
+export BACKUP_ROOT=$root BACKUP_HOST=minisforum BACKUP_S3_PREFIX=agents/minisforum/
 if FAIL=yes bash -euo pipefail backup; then exit 1; fi
 test ! -e "$root/last-success"
 bash -euo pipefail backup
-grep -q -- '--prefix=agents/rocket/' kopia.log
+grep -q -- '--prefix=agents/minisforum/' kopia.log
 grep -q agent_backup_last_success metrics
+grep -q '"stringValue":"minisforum"' metrics
 test -s "$root/last-success"
 test "$(sqlite3 "$root/t3/statev2.sqlite" 'select count(*) from orchestration_v2_projection_messages')" = 2

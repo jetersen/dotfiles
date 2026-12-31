@@ -60,11 +60,33 @@ pub fn snapshot(source: &Path, target: &Path) -> Result<()> {
   )
 }
 
-pub fn report(service: &str, values: BTreeMap<&str, i64>) -> Result<()> {
-  let stamp = Utc::now()
-    .timestamp_nanos_opt()
-    .context("Invalid timestamp")?
-    .to_string();
+const DEFAULT_OTLP_METRICS_ENDPOINT: &str = "http://192.168.1.23:4318/v1/metrics";
+
+fn resolve_host_name(explicit: Option<&str>) -> String {
+  if let Some(host) = explicit.map(str::trim).filter(|s| !s.is_empty()) {
+    return host.to_owned();
+  }
+  if let Ok(raw) = fs::read_to_string("/proc/sys/kernel/hostname") {
+    let trimmed = raw.trim();
+    if !trimmed.is_empty() {
+      return trimmed.to_owned();
+    }
+  }
+  if let Ok(raw) = env::var("HOSTNAME") {
+    let trimmed = raw.trim();
+    if !trimmed.is_empty() {
+      return trimmed.to_owned();
+    }
+  }
+  "unknown".to_owned()
+}
+
+fn build_metrics_payload(
+  service: &str,
+  host: &str,
+  stamp: &str,
+  values: BTreeMap<&str, i64>,
+) -> Value {
   let metrics = values
     .into_iter()
     .map(|(name, value)| {
@@ -74,13 +96,26 @@ pub fn report(service: &str, values: BTreeMap<&str, i64>) -> Result<()> {
       })
     })
     .collect::<Vec<_>>();
-  let payload = json!({"resourceMetrics": [{
+  json!({"resourceMetrics": [{
     "resource": {"attributes": [
       {"key": "service.name", "value": {"stringValue": service}},
-      {"key": "host.name", "value": {"stringValue": "rocket"}}
+      {"key": "host.name", "value": {"stringValue": host}}
     ]},
     "scopeMetrics": [{"metrics": metrics}]
-  }]});
+  }]})
+}
+
+pub fn report(service: &str, host: Option<&str>, values: BTreeMap<&str, i64>) -> Result<()> {
+  let stamp = Utc::now()
+    .timestamp_nanos_opt()
+    .context("Invalid timestamp")?
+    .to_string();
+  let host_name = resolve_host_name(host);
+  let payload = build_metrics_payload(service, &host_name, &stamp, values);
+  let endpoint = env::var("OTEL_EXPORTER_OTLP_METRICS_ENDPOINT")
+    .ok()
+    .filter(|s| !s.trim().is_empty())
+    .unwrap_or_else(|| DEFAULT_OTLP_METRICS_ENDPOINT.to_owned());
   ensure!(
     Command::new("curl")
       .args([
@@ -90,7 +125,7 @@ pub fn report(service: &str, values: BTreeMap<&str, i64>) -> Result<()> {
         "10",
         "--json",
         &payload.to_string(),
-        "http://192.168.1.23:4318/v1/metrics"
+        &endpoint
       ])
       .status()?
       .success(),
@@ -136,5 +171,24 @@ mod tests {
     );
     assert!(!dir.path().join("restored-wal").exists());
     Ok(())
+  }
+
+  #[test]
+  fn metrics_payload_uses_dynamic_host_name() {
+    let payload = build_metrics_payload(
+      "agent-backup",
+      "minisforum",
+      "1234567890",
+      BTreeMap::from([("agent_backup_last_success_timestamp_seconds", 42)]),
+    );
+    let attrs = payload["resourceMetrics"][0]["resource"]["attributes"]
+      .as_array()
+      .unwrap();
+    assert!(
+      attrs
+        .iter()
+        .any(|attr| { attr["key"] == "host.name" && attr["value"]["stringValue"] == "minisforum" })
+    );
+    assert_eq!(resolve_host_name(Some(" custom-box ")), "custom-box");
   }
 }

@@ -15,7 +15,8 @@
 ## Deployment
 
 - Use `ssh framework` or `ssh rocket`. Check `tailscale status` for offline
-  peers. Both use Fish, so pipe Bash scripts to `ssh <host> bash -s`.
+  peers. Login shell is Bash (interactive terminals launch Fish), so
+  non-interactive `ssh <host>` commands run POSIX Bash directly.
 - Run `git diff --check` and relevant checks. For routine shipping, confirm the
   push and flag known failures. CI handles deployment.
 - When asked to deploy or verify, follow CI, Attic and `nixos-upgrade.service`
