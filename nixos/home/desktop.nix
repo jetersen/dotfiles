@@ -1,20 +1,10 @@
 {
-  dotfilesPackages,
   lib,
   pkgs,
   osConfig,
   ...
 }:
 {
-  home.packages = [
-    (pkgs.writeShellScriptBin "host-hygiene" ''
-      exec ${dotfilesPackages.session-tools}/bin/session-tools hygiene "$@"
-    '')
-    (pkgs.writeShellScriptBin "unlock-keyring" ''
-      exec ${dotfilesPackages.session-tools}/bin/session-tools unlock "$@"
-    '')
-  ];
-
   home.pointerCursor = {
     enable = true;
     package = pkgs.catppuccin-cursors.mochaMauve;

@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -49,14 +50,16 @@ in
       };
     };
 
+    environment.systemPackages = [
+      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.virtual-spaces
+    ];
+
     home-manager.users.joseph =
       {
         dotfilesPackages,
         ...
       }:
       {
-        home.packages = [ dotfilesPackages.virtual-spaces ];
-
         # Keep DISPLAY unset in the daemon and default user environment so stray
         # commands never grab a virtual screen unexpectedly.
         systemd.user.services.virtual-spaced = {

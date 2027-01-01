@@ -142,14 +142,25 @@
 
   environment.systemPackages = with pkgs; [
     age
+    btop
+    bubblewrap
     curl
+    dnsutils
+    eza
+    fd
     file
     ghostty.terminfo
     git
     jq
     kitty.terminfo
     neovim
+    openssl
+    ripgrep
     sops
+    sqlite
     ssh-to-age
+    unzip
+    xxd
+    zip
   ];
 }

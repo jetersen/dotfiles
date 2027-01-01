@@ -139,6 +139,11 @@
       satty
       udiskie
       wl-clipboard
+      (writeShellScriptBin "unlock-keyring" ''
+        exec ${
+          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.session-tools
+        }/bin/session-tools unlock "$@"
+      '')
     ];
   };
 }

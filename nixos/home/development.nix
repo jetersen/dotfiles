@@ -30,14 +30,6 @@
       cargo
       rustfmt
       clippy
-      stdenv.cc # Linker for Rust and cgo outside project development shells.
-      gnumake
-      patchelf
-      pkg-config
-      shellcheck
-      sqlite
-      xxd
-      xvfb-run
       bun
       yq-go
       kargo
@@ -51,11 +43,6 @@
       argocd
       talosctl
       kubectx # Includes kubens.
-      btop
-      dnsutils
-      openssl
-      zip
-      unzip
       ilspycmd
       dotfilesPackages.aspire-cli
       dotfilesPackages.snitch

@@ -1,5 +1,13 @@
 # Ordinary desktop/development composition; company access is opt-in.
-{ lib, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  dotfilesPackages = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
+in
 {
   imports = [
     ../modules/agent-observability.nix
@@ -24,6 +32,19 @@
   };
   config = {
     home-manager.users.joseph = import ../home/joseph.nix;
+
+    environment.systemPackages = with pkgs; [
+      gnumake
+      patchelf
+      pkg-config
+      shellcheck
+      stdenv.cc # Linker for Rust and cgo outside project development shells.
+      xvfb-run
+      dotfilesPackages.workstation-tools
+      (writeShellScriptBin "host-hygiene" ''
+        exec ${dotfilesPackages.session-tools}/bin/session-tools hygiene "$@"
+      '')
+    ];
 
     # Aspire extracts Linux bundles; T3, Playwright and Unity run downloaded Linux binaries.
     # Keep their loader libraries at nix-ld's stable system path so existing

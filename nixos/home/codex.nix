@@ -15,7 +15,6 @@ in
 {
   home.packages = [
     dotfilesPackages.codex
-    pkgs.bubblewrap
   ];
 
   home.activation.configureCodexDaemon = lib.hm.dag.entryAfter [ "linkGeneration" ] ''

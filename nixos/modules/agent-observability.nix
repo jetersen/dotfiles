@@ -33,6 +33,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    environment.systemPackages = [ pkgs.kopia ];
+
     home-manager.users.joseph =
       {
         dotfilesPackages,
@@ -51,7 +53,6 @@ in
         };
       in
       {
-        home.packages = [ pkgs.kopia ];
         systemd.user.services.agent-backup = {
           Unit = {
             Description = "Encrypted offsite agent sessions and consistent T3 database backup";

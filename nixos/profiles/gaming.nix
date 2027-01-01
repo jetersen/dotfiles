@@ -6,10 +6,10 @@
     extraCompatPackages = [ pkgsUnstable.proton-ge-bin ];
     protontricks.enable = true;
   };
+  environment.systemPackages = with pkgs; [
+    lutris
+  ];
   home-manager.users.joseph = {
-    home.packages = with pkgs; [
-      lutris
-    ];
     xdg.configFile."niri/cfg/gaming-rules.kdl".source = ../assets/config/niri/cfg/gaming-rules.kdl;
     dotfiles.niri.extraConfig = ''
       include "cfg/gaming-rules.kdl"

@@ -1,7 +1,6 @@
 {
   lib,
   osConfig,
-  pkgs,
   ...
 }:
 let
@@ -38,10 +37,4 @@ in
   // lib.optionalAttrs desktopEnabled {
     BROWSER = "zen-browser";
   };
-
-  home.packages = with pkgs; [
-    eza
-    ripgrep
-  ];
-
 }

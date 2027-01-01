@@ -104,7 +104,6 @@ let
 in
 {
   home.packages = [
-    pkgs.fd
     pkgs.worktrunk
     dotfilesPackages.microfetch
   ]

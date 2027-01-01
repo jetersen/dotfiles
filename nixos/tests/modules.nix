@@ -213,15 +213,21 @@ let
           c.users.users.joseph.linger
           && c.users.users.joseph.shell == pkgs.bash
           && c.programs.fish.enable
-          && elem pkgs.file c.environment.systemPackages
-          && lib.all (pkg: elem pkg home.home.packages) [
+          && lib.all (pkg: elem pkg c.environment.systemPackages) [
+            pkgs.btop
+            pkgs.bubblewrap
+            pkgs.eza
+            pkgs.fd
+            pkgs.file
             pkgs.gnumake
             pkgs.patchelf
+            pkgs.ripgrep
             pkgs.shellcheck
             pkgs.sqlite
             pkgs.xxd
             pkgs.xvfb-run
           ]
+          && lib.any (pkg: (pkg.name or "") == "host-hygiene") c.environment.systemPackages
           && c.boot.kernel.sysctl."fs.inotify.max_user_watches" >= 1048576
           && c.boot.kernel.sysctl."vm.max_map_count" >= 1048576
           && c.boot.kernel.sysctl."kernel.panic" == 10
@@ -320,7 +326,8 @@ let
           && headlessAgent.systemd.user.slices."virtual-space-".sliceConfig.MemoryMax == "6G"
           && headlessUnits ? virtual-spaced
           && elem "DISPLAY" headlessUnits.virtual-spaced.Service.UnsetEnvironment
-          && lib.any (pkg: (pkg.pname or "") == "virtual-spaces") headlessHome.home.packages
+          && lib.any (pkg: (pkg.pname or "") == "virtual-spaces") headlessAgent.environment.systemPackages
+          && elem pkgs.kopia headlessAgent.environment.systemPackages
           && headlessAgent.disko.devices.lvm_vg.agent-vg.lvs.root.content.format == "ext4"
           && headlessAgent.disko.devices.lvm_vg.agent-vg.lvs.t3.content.format == "xfs"
           && headlessAgent.disko.devices.lvm_vg.agent-vg.lvs.home.content.format == "xfs"
