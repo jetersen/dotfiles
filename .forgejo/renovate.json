@@ -169,7 +169,7 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^nixos\\/hosts\\/rocket\\/runner\\.nix$/"
+        "/^nixos\\/modules\\/forgejo-homelab-runner\\.nix$/"
       ],
       "matchStrings": [
         "(?<depName>forgejo\\.jetersen\\.dev/jetersen/homelab/runner-job):(?<currentValue>[^@]+)@(?<currentDigest>sha256:[a-f0-9]{64})"

@@ -13,8 +13,8 @@
     ./desktop.nix
     ./audio.nix
     ./dictation.nix
-    ./runner.nix
-    ./dotfiles-runner.nix
+    ../../modules/forgejo-homelab-runner.nix
+    ../../modules/forgejo-dotfiles-runner.nix
     ./metrics.nix
   ];
   networking.hostName = "rocket";
@@ -27,6 +27,10 @@
   dotfiles.headlessAgent = {
     netWatchdog.enable = true;
     scopedSudo.enable = true;
+  };
+  dotfiles.forgejoRunners = {
+    homelab.enable = true;
+    dotfiles.enable = true;
   };
   dotfiles.dms.sysmonGpuPciId = "0000:03:00.0";
   systemd.services.tailscaled.serviceConfig.StateDirectory = "tailscale-multi-profile";

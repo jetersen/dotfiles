@@ -368,6 +368,9 @@ let
           && mini.disko.devices.lvm_vg.agent-vg.lvs.t3.content.format == "xfs"
           && mini.disko.devices.lvm_vg.agent-vg.lvs.home.content.format == "xfs"
           && mini.boot.loader.systemd-boot.enable
+          && mini.systemd.services ? homelab-runner
+          && mini.systemd.services ? ci-podman
+          && mini.systemd.services."container@dotfiles".serviceConfig.MemoryMax == "24G"
         )
     ++
       check "Rocket: enable desktop-safe AI host capabilities without breaking desktop power management"
