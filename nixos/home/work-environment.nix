@@ -14,8 +14,6 @@ in
     config.lib.file.mkOutOfStoreSymlink osConfig.sops.secrets.varlock-work-schema.path;
 
   home.packages = [
-    varlock
-    pkgs.bitwarden-cli
     (pkgs.writeShellApplication {
       name = "workenv";
       text = ''

@@ -34,7 +34,10 @@ in
     home-manager.users.joseph = import ../home/joseph.nix;
 
     environment.systemPackages = with pkgs; [
+      # Build, host and media inspection tools.
+      ffmpeg-headless
       gnumake
+      nixfmt
       patchelf
       pkg-config
       shellcheck
@@ -44,7 +47,62 @@ in
       (writeShellScriptBin "host-hygiene" ''
         exec ${dotfilesPackages.session-tools}/bin/session-tools hygiene "$@"
       '')
+
+      # Runtimes, compilers and .NET tooling.
+      dotfilesPackages.dotnet-sdk
+      dotfilesPackages.aspire-cli
+      dotfilesPackages.snitch
+      dotfilesPackages.central-pkg-converter
+      dotfilesPackages.dotnet-counters
+      dotfilesPackages.dotnet-trace
+      dotfilesPackages.dotnet-stack
+      ilspycmd
+      nodejs_24 # Includes npm.
+      pnpm
+      bun
+      python3
+      uv
+      powershell
+      just
+      go
+      rustc
+      cargo
+      rustfmt
+      clippy
+      dotfilesPackages.vite-plus
+      topf
+
+      # Cloud, Kubernetes, container, Git forge and database CLIs.
+      dotfilesPackages.pulumi-cli
+      dotfilesPackages.pulumi-language-dotnet
+      awscli2
+      (google-cloud-sdk.withExtraComponents [ google-cloud-sdk.components.gke-gcloud-auth-plugin ])
+      ssm-session-manager-plugin
+      kubectl
+      kubernetes-helm
+      kustomize
+      fluxcd
+      argocd
+      kargo
+      talosctl
+      kubectx # Includes kubens.
+      yq-go
+      actionlint
+      forgejo-cli
+      gh
+      git-cliff
+      grpcurl
+      dive
+      crane
+      skopeo
+      trivy
+      duckdb
+      sqlcmd
+      postgresql
+      mariadb.client
     ];
+
+    environment.variables.DOTNET_ROOT = "${dotfilesPackages.dotnet-sdk}/share/dotnet";
 
     # Aspire extracts Linux bundles; T3, Playwright and Unity run downloaded Linux binaries.
     # Keep their loader libraries at nix-ld's stable system path so existing

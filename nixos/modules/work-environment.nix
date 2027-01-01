@@ -1,4 +1,10 @@
-{ config, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 let
   private = {
     owner = "joseph";
@@ -58,5 +64,10 @@ in
       '';
     };
   };
+  environment.systemPackages = [
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.varlock
+    pkgs.bitwarden-cli
+  ];
+
   home-manager.users.joseph.imports = [ ../home/work-environment.nix ];
 }

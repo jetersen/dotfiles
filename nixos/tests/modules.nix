@@ -84,14 +84,20 @@ let
       } c.networking.firewall.interfaces.${ts.interfaceName}.allowedUDPPortRanges
       && elem "zswap.enabled=0" c.boot.kernelParams
       && c.zramSwap.enable
+      && !c.documentation.doc.enable
+      && !c.documentation.info.enable
       && !c.documentation.nixos.enable
       && !c.documentation.man.cache.enable
       && !c.services.speechd.enable
       && !(home.xdg.configFile ? "dms/plugins/storageMonitor")
-      && elem pkgs.python3 home.home.packages
+      && elem pkgs.python3 c.environment.systemPackages
+      && !elem pkgs.ansible c.environment.systemPackages
       && !elem pkgs.ansible home.home.packages
+      && !elem pkgs.python3Packages.ansible-core c.environment.systemPackages
       && !elem pkgs.python3Packages.ansible-core home.home.packages
+      && !elem pkgs.dotnet-outdated c.environment.systemPackages
       && !elem pkgs.dotnet-outdated home.home.packages
+      && !elem pkgs.csharpier c.environment.systemPackages
       && !elem pkgs.csharpier home.home.packages
       && !home.programs.java.enable
       && (lib.any (pkg: (pkg.pname or "") == "tabularis") home.home.packages) == hasDesktop
@@ -218,15 +224,25 @@ let
             pkgs.bubblewrap
             pkgs.eza
             pkgs.fd
+            pkgs.ffmpeg-headless
             pkgs.file
+            pkgs.forgejo-cli
+            pkgs.gh
             pkgs.gnumake
+            pkgs.gnupg
+            pkgs.kubectl
+            pkgs.nixfmt
             pkgs.patchelf
+            pkgs.pciutils
+            pkgs.psmisc
             pkgs.ripgrep
             pkgs.shellcheck
             pkgs.sqlite
+            pkgs.usbutils
             pkgs.xxd
             pkgs.xvfb-run
           ]
+          && lib.any (pkg: (pkg.pname or "") == "varlock") c.environment.systemPackages
           && lib.any (pkg: (pkg.name or "") == "host-hygiene") c.environment.systemPackages
           && c.boot.kernel.sysctl."fs.inotify.max_user_watches" >= 1048576
           && c.boot.kernel.sysctl."vm.max_map_count" >= 1048576

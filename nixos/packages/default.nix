@@ -79,15 +79,12 @@ lib.fix (self: {
     version = lib.removePrefix "v" (githubReleaseTag "tabularis-source");
   };
 
-  dotnet-lambda = nugetTool "lambda-tools-source" "dotnet-lambda" "Amazon.Lambda.Tools";
-  dotnet-script = nugetTool "dotnet-script-source" "dotnet-script" "dotnet-script";
   central-pkg-converter =
     nugetTool "central-pkg-converter-source" "central-pkg-converter"
       "centralisedpackageconverter";
   dotnet-counters = nugetTool "dotnet-counters-source" "dotnet-counters" "dotnet-counters";
   dotnet-trace = nugetTool "dotnet-trace-source" "dotnet-trace" "dotnet-trace";
   dotnet-stack = nugetTool "dotnet-stack-source" "dotnet-stack" "dotnet-stack";
-  apicompat = nugetTool "apicompat-source" "apicompat" "microsoft.dotnet.apicompat.tool";
 
   snitch = pkgs.callPackage ./snitch.nix {
     dotnet-sdk_10 = pkgs.dotnetCorePackages.sdk_10_0-bin;

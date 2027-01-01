@@ -13,66 +13,6 @@
   home.packages =
     with pkgs;
     [
-      dotfilesPackages.dotnet-sdk
-      dotfilesPackages.pulumi-cli
-      dotfilesPackages.pulumi-language-dotnet
-      awscli2
-      kubectl
-      (google-cloud-sdk.withExtraComponents [ google-cloud-sdk.components.gke-gcloud-auth-plugin ])
-      nodejs_24 # Includes npm.
-      pnpm
-      python3
-      uv
-      powershell
-      just
-      go
-      rustc
-      cargo
-      rustfmt
-      clippy
-      bun
-      yq-go
-      kargo
-      sqlcmd
-      actionlint
-      git-cliff
-      ssm-session-manager-plugin
-      kubernetes-helm
-      kustomize
-      fluxcd
-      argocd
-      talosctl
-      kubectx # Includes kubens.
-      ilspycmd
-      dotfilesPackages.aspire-cli
-      dotfilesPackages.snitch
-      dotfilesPackages.central-pkg-converter
-      dotfilesPackages.dotnet-counters
-      dotfilesPackages.dotnet-trace
-      dotfilesPackages.dotnet-stack
-      dotfilesPackages.apicompat
-      dotfilesPackages.dotnet-lambda
-      dotfilesPackages.dotnet-script
-      grpcurl
-      dive
-      popeye
-      duckdb
-      glab
-      snowflake-cli
-      postgresql
-      mariadb.client
-      crane
-      skopeo
-      trivy
-      (victorialogs.overrideAttrs (old: {
-        pname = "vlogscli";
-        subPackages = [ "app/vlogscli" ];
-        meta = old.meta // {
-          mainProgram = "vlogscli";
-        };
-      }))
-      dotfilesPackages.vite-plus
-      topf
       (writeShellApplication {
         name = "git-dirty";
         runtimeInputs = [
@@ -93,8 +33,6 @@
       remmina
       dotfilesPackages.freelens
     ];
-
-  home.sessionVariables.DOTNET_ROOT = "${dotfilesPackages.dotnet-sdk}/share/dotnet";
 
   # Prefer runtimes supplied by Nix or the project's development shell.
   xdg.configFile = {

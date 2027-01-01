@@ -18,7 +18,7 @@ buildTool {
   dotnet-runtime = pkgs.dotnetCorePackages.sdk_10_0-bin;
   nativeInstallCheckInputs = [ pkgs.versionCheckHook ];
   doInstallCheck = true;
-  versionCheckProgramArg = if pname == "dotnet-lambda" then "--help" else "--version";
+  versionCheckProgramArg = "--version";
   # Allow these tools' older target frameworks to use the installed stable SDK.
   postInstall = ''
     while IFS= read -r -d "" file; do
@@ -30,15 +30,7 @@ buildTool {
     description = "Nix-managed ${nugetName} global tool";
     homepage = "https://www.nuget.org/packages/${nugetName}";
     license =
-      if
-        builtins.elem nugetName [
-          "Amazon.Lambda.Tools"
-          "centralisedpackageconverter"
-        ]
-      then
-        lib.licenses.asl20
-      else
-        lib.licenses.mit;
+      if nugetName == "centralisedpackageconverter" then lib.licenses.asl20 else lib.licenses.mit;
     mainProgram = pname;
     platforms = lib.platforms.linux;
   };

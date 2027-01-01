@@ -12,18 +12,6 @@
         "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.6-5246849309868032/linux-x64/cli_linux_x64.tar.gz"
       }
     },
-    "apicompat-source": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-BbxtRdJvJy8pyLrz2SXEm9COES7YTiI+1pJ7RxhHXGc=",
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/11.0.101/microsoft.dotnet.apicompat.tool.11.0.101.nupkg"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/11.0.101/microsoft.dotnet.apicompat.tool.11.0.101.nupkg"
-      }
-    },
     "aspire": {
       "inputs": {
         "nixpkgs": [
@@ -245,18 +233,6 @@
         "url": "https://api.nuget.org/v3-flatcontainer/dotnet-counters/11.0.756701/dotnet-counters.11.0.756701.nupkg"
       }
     },
-    "dotnet-script-source": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-93eJfRnuglAQFaLspKQn1uR2nMUGOzfGupeZI9+sbiY=",
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-script/2.0.1/dotnet-script.2.0.1.nupkg"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-script/2.0.1/dotnet-script.2.0.1.nupkg"
-      }
-    },
     "dotnet-stack-source": {
       "flake": false,
       "locked": {
@@ -429,18 +405,6 @@
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
-      }
-    },
-    "lambda-tools-source": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-xxkcp4SJwd6RlL0PaXgW/s9gdJmAXb2QOH4LTrSx25k=",
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.1.2/amazon.lambda.tools.7.1.2.nupkg"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.1.2/amazon.lambda.tools.7.1.2.nupkg"
       }
     },
     "lanzaboote": {
@@ -741,7 +705,6 @@
     "root": {
       "inputs": {
         "antigravity-cli-source": "antigravity-cli-source",
-        "apicompat-source": "apicompat-source",
         "aspire": "aspire",
         "aspire-cli-source": "aspire-cli-source",
         "central-pkg-converter-source": "central-pkg-converter-source",
@@ -752,13 +715,11 @@
         "disko": "disko",
         "dms": "dms",
         "dotnet-counters-source": "dotnet-counters-source",
-        "dotnet-script-source": "dotnet-script-source",
         "dotnet-stack-source": "dotnet-stack-source",
         "dotnet-trace-source": "dotnet-trace-source",
         "dux-files": "dux-files",
         "freelens-source": "freelens-source",
         "home-manager": "home-manager",
-        "lambda-tools-source": "lambda-tools-source",
         "lanzaboote": "lanzaboote",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nix-index-database": "nix-index-database",

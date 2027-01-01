@@ -21,6 +21,8 @@
     automatic = true;
     dates = [ "weekly" ];
   };
+  documentation.doc.enable = false;
+  documentation.info.enable = false;
   documentation.nixos.enable = false;
   documentation.man.cache.enable = false;
   boot.loader = {
@@ -151,15 +153,19 @@
     file
     ghostty.terminfo
     git
+    gnupg
     jq
     kitty.terminfo
     neovim
     openssl
+    pciutils
+    psmisc
     ripgrep
     sops
     sqlite
     ssh-to-age
     unzip
+    usbutils
     xxd
     zip
   ];

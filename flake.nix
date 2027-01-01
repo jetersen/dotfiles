@@ -96,14 +96,6 @@
       url = "git+https://github.com/t3dotgg/tstack.git?rev=b4260d887cf22bd26617cdf86847138577d46414&shallow=1";
       flake = false;
     };
-    lambda-tools-source = {
-      url = "file+https://api.nuget.org/v3-flatcontainer/amazon.lambda.tools/7.1.2/amazon.lambda.tools.7.1.2.nupkg";
-      flake = false;
-    };
-    dotnet-script-source = {
-      url = "file+https://api.nuget.org/v3-flatcontainer/dotnet-script/2.0.1/dotnet-script.2.0.1.nupkg";
-      flake = false;
-    };
     central-pkg-converter-source = {
       url = "file+https://api.nuget.org/v3-flatcontainer/centralisedpackageconverter/1.0.77/centralisedpackageconverter.1.0.77.nupkg";
       flake = false;
@@ -118,10 +110,6 @@
     };
     dotnet-stack-source = {
       url = "file+https://api.nuget.org/v3-flatcontainer/dotnet-stack/11.0.756701/dotnet-stack.11.0.756701.nupkg";
-      flake = false;
-    };
-    apicompat-source = {
-      url = "file+https://api.nuget.org/v3-flatcontainer/microsoft.dotnet.apicompat.tool/11.0.101/microsoft.dotnet.apicompat.tool.11.0.101.nupkg";
       flake = false;
     };
     pulumi-schema-tools-source = {

@@ -11,10 +11,10 @@ assert builtins.all
   (
     host:
     let
-      home = configurations.${host}.config.home-manager.users.joseph;
+      cfg = configurations.${host}.config;
     in
-    builtins.elem sdk home.home.packages
-    && home.home.sessionVariables.DOTNET_ROOT == "${sdk}/share/dotnet"
+    builtins.elem sdk cfg.environment.systemPackages
+    && cfg.environment.variables.DOTNET_ROOT == "${sdk}/share/dotnet"
   )
   [
     "rocket"

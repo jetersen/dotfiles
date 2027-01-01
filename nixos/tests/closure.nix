@@ -11,9 +11,7 @@ let
     "-python3\\.[0-9]+-ansible-(core-)?[0-9]"
   ];
   categoryRegex = lib.concatStringsSep "|" bannedCategories;
-  allowedDotnet = lib.optionalAttrs (profile != "system") {
-    info = pkgs.closureInfo { rootPaths = [ dotnetSdk ]; };
-  };
+  allowedDotnet = pkgs.closureInfo { rootPaths = [ dotnetSdk ]; };
   maxJdkCount = if profile == "system" then 0 else 1;
   profileRoot =
     cfg:
@@ -53,12 +51,7 @@ pkgs.runCommand "closure-guard-${profile}"
 
     # Derive allowed .NET SDK store paths dynamically from packages.dotnet-sdk
     # so version bumps never leave stale hardcoded bans behind.
-    ${
-      if profile == "system" then
-        '': > "$TMPDIR/allowed-dotnet"''
-      else
-        ''grep -E -e "$dotnet_pattern" ${allowedDotnet.info}/store-paths | sort -u > "$TMPDIR/allowed-dotnet"''
-    }
+    grep -E -e "$dotnet_pattern" ${allowedDotnet}/store-paths | sort -u > "$TMPDIR/allowed-dotnet"
 
     check_paths() {
       local label=$1 file=$2
