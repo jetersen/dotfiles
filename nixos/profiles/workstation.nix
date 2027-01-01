@@ -35,6 +35,7 @@ in
 
     environment.systemPackages = with pkgs; [
       # Build, host and media inspection tools.
+      chromium
       ffmpeg-headless
       gnumake
       hyperfine

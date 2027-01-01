@@ -28,6 +28,7 @@ creation_rules:
           - *joseph
           - *framework
           - *mini
+          - *rocket
   - path_regex: ^nixos/secrets/(rocket\.yaml|pc2mqtt-rocket\.json)$
     key_groups:
       - age:

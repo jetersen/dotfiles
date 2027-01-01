@@ -380,7 +380,8 @@ let
     ++
       check "Rocket: enable desktop-safe AI host capabilities without breaking desktop power management"
         (
-          rocket.dotfiles.virtualSpaces.enable
+          rocket.dotfiles.work.enable
+          && rocket.dotfiles.virtualSpaces.enable
           && rocket.environment.etc ? "claude-code/managed-settings.json"
           && rocket.environment.etc ? "codex/managed_config.toml"
           && !(framework.environment.etc ? "claude-code/managed-settings.json")
