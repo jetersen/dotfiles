@@ -114,6 +114,18 @@ lib.fix (self: {
     );
     src = inputs.antigravity-cli-source;
     unpackCmd = ''tar -xzf "$curSrc"'';
+    installPhase = ''
+      runHook preInstall
+      install -Dm755 antigravity "$out/libexec/agy"
+      install -Dm755 ${./antigravity-wrapper.sh} "$out/bin/agy"
+      substituteInPlace "$out/bin/agy" \
+        --replace-fail @runtimeShell@ ${pkgs.runtimeShell} \
+        --replace-fail @agy@ "$out/libexec/agy" \
+        --replace-fail @jq@ ${lib.getExe pkgs.jq} \
+        --replace-fail @coreutils@ ${pkgs.coreutils} \
+        --replace-fail @storeDir@ ${builtins.storeDir}
+      runHook postInstall
+    '';
     passthru = builtins.removeAttrs previous.passthru [
       "sources"
       "updateScript"

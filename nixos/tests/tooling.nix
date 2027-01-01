@@ -25,5 +25,6 @@ pkgs.runCommand "tooling-unit-checks"
     bash ${./desktop-tools.sh} ${../packages/emoji-shortcodes.jq} ${../modules/pc2mqtt-audio.sh}
     cp ${../modules/agent-observability/backup.sh} backup
     bash ${./agent-history.sh}
+    bash ${./antigravity-wrapper.sh} ${../packages/antigravity-wrapper.sh}
     touch "$out"
   ''

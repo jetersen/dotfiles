@@ -75,8 +75,22 @@ in
     run ${lib.getExe configureT3Typography}
   '';
 
-  # Share the same immutable, pinned skill directories across Codex, Claude and Antigravity.
-  home.file =
+  # Share global agent rules and immutable, pinned skill directories across Codex, Claude and Antigravity.
+  home.file = {
+    ".claude/CLAUDE.md" = {
+      source = ../assets/ai/AGENTS.md;
+      force = true;
+    };
+    ".codex/AGENTS.md" = {
+      source = ../assets/ai/AGENTS.md;
+      force = true;
+    };
+    ".gemini/GEMINI.md" = {
+      source = ../assets/ai/AGENTS.md;
+      force = true;
+    };
+  }
+  //
     lib.foldlAttrs
       (
         files: name: source:

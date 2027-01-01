@@ -280,6 +280,19 @@ let
       && elem "worktree-audit" skillNames
       && lib.all matchesAll skillNames
       && !lib.any (lib.hasPrefix ".gemini/skills/") (builtins.attrNames home.home.file)
+      &&
+        lib.all
+          (
+            path:
+            home.home.file.${path}.enable
+            && home.home.file.${path}.force
+            && home.home.file.${path}.source == ../assets/ai/AGENTS.md
+          )
+          [
+            ".claude/CLAUDE.md"
+            ".codex/AGENTS.md"
+            ".gemini/GEMINI.md"
+          ]
     );
 
   failures =
