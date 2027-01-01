@@ -157,23 +157,23 @@ in
           users = [ "joseph" ];
           commands = [
             {
-              command = "${pkgs.systemd}/bin/systemctl start nixos-upgrade.service";
+              command = "/run/current-system/sw/bin/systemctl start nixos-upgrade.service";
               options = [ "NOPASSWD" ];
             }
             {
-              command = "${pkgs.systemd}/bin/systemctl status nixos-upgrade.service";
+              command = "/run/current-system/sw/bin/systemctl status nixos-upgrade.service";
               options = [ "NOPASSWD" ];
             }
             {
-              command = "${pkgs.systemd}/bin/systemctl restart tailscaled.service";
+              command = "/run/current-system/sw/bin/systemctl restart tailscaled.service";
               options = [ "NOPASSWD" ];
             }
             {
-              command = "${pkgs.systemd}/bin/resolvectl";
+              command = "/run/current-system/sw/bin/resolvectl";
               options = [ "NOPASSWD" ];
             }
             {
-              command = "${pkgs.systemd}/bin/journalctl";
+              command = "/run/current-system/sw/bin/journalctl";
               options = [ "NOPASSWD" ];
             }
           ];
