@@ -7,7 +7,6 @@
 }:
 let
   personalEmail = "me@jetersen.dev";
-  gitEditor = if osConfig.dotfiles.desktop.enable then "zeditor --wait" else "nvim";
 in
 {
   # The private key is provisioned from Proton Pass outside the Nix store.
@@ -62,7 +61,7 @@ in
       };
       core = {
         autocrlf = "input";
-        editor = gitEditor;
+        editor = "nvim";
         excludesFile = "~/.config/git/gitignore";
       };
       init.defaultBranch = "main";
@@ -104,7 +103,7 @@ in
     extensions = [ pkgs.gh-stack ];
     settings = {
       git_protocol = "ssh";
-      editor = gitEditor;
+      editor = "nvim";
     };
   };
 }
