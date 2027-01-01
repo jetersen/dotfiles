@@ -39,6 +39,7 @@ in
       gnumake
       hyperfine
       imagemagick
+      nixd
       nixfmt
       patchelf
       pkg-config
@@ -79,14 +80,18 @@ in
           requests
         ]
       ))
+      pyright
+      ruff
       uv
       powershell
       just
       go
+      gopls
       rustc
       cargo
       rustfmt
       clippy
+      rust-analyzer
       dotfilesPackages.vite-plus
       topf
 
