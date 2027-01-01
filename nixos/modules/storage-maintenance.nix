@@ -6,6 +6,7 @@
   ...
 }:
 let
+  hasBtrfs = lib.any (fs: fs.fsType == "btrfs") (lib.attrValues config.fileSystems);
   btrfsFilesystems = config.services.btrfs.autoScrub.fileSystems;
   balanceScript = pkgs.writeShellScript "btrfs-filtered-balance" ''
     set -eu
@@ -16,17 +17,15 @@ let
 in
 {
   services.btrfs.autoScrub = {
-    enable = true;
+    enable = hasBtrfs;
     interval = "monthly";
     limit = "100M";
   };
 
   # Persistent timers can catch up after boot; don't start a scrub on battery.
   # The upstream module deduplicates subvolumes and cancels scrubs before sleep.
-  systemd.services = {
+  systemd.services = lib.optionalAttrs hasBtrfs {
     "btrfs-scrub@".unitConfig.ConditionACPower = true;
-  }
-  // lib.optionalAttrs (btrfsFilesystems != [ ]) {
     btrfs-balance = {
       description = "Reclaim fragmented Btrfs chunks with bounded filtered balance";
       after = [
@@ -43,7 +42,7 @@ in
     };
   };
 
-  systemd.timers = lib.optionalAttrs (btrfsFilesystems != [ ]) {
+  systemd.timers = lib.optionalAttrs hasBtrfs {
     btrfs-balance = {
       description = "Monthly filtered Btrfs chunk balance";
       wantedBy = [ "timers.target" ];

@@ -69,7 +69,7 @@ in
       ''
         export HOME="$TMPDIR"
         cd ${src}
-        deadnix --fail --exclude nixos/hosts/framework/hardware-configuration.nix nixos/hosts/rocket/hardware-configuration.nix -- .
+        deadnix --fail --exclude nixos/hosts/framework/hardware-configuration.nix nixos/hosts/mini/hardware-configuration.nix nixos/hosts/rocket/hardware-configuration.nix -- .
         statix check .
         mapfile -t nix_files < <(find . -name '*.nix' ! -name 'hardware-configuration.nix' | sort)
         nixfmt --check "''${nix_files[@]}"

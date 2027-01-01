@@ -14,6 +14,7 @@ let
     builtins.filter (name: name != "installer") (builtins.attrNames configurations)
   );
   framework = configurations.framework.config;
+  mini = configurations.mini.config;
   rocket = configurations.rocket.config;
   rocketUnits = rocket.home-manager.users.joseph.systemd.user.services;
   socket = "/run/user/${toString rocket.users.users.joseph.uid}/pipewire-0";
@@ -101,11 +102,11 @@ let
       && !elem pkgs.csharpier home.home.packages
       && !home.programs.java.enable
       && (lib.any (pkg: (pkg.pname or "") == "tabularis") home.home.packages) == hasDesktop
-      && c.systemd.services."btrfs-scrub@".unitConfig.ConditionACPower == true
       && (
         !hasBtrfs
         || (
-          c.systemd.timers ? btrfs-balance
+          c.systemd.services."btrfs-scrub@".unitConfig.ConditionACPower == true
+          && c.systemd.timers ? btrfs-balance
           && c.systemd.timers.btrfs-balance.timerConfig.OnCalendar != c.services.btrfs.autoScrub.interval
           && c.systemd.services.btrfs-balance.unitConfig.ConditionACPower == true
         )
@@ -351,6 +352,22 @@ let
           && headlessAgent.fileSystems ? "/home/joseph/.t3/runtime"
           && elem "BACKUP_S3_PREFIX=agents/agent-fixture/" headlessUnits.agent-backup.Service.Environment
           && elem "BACKUP_HOST=agent-fixture" headlessUnits.agent-backup.Service.Environment
+        )
+    ++
+      check "Mini: run as headless work agent host with virtual-spaces, GPU render nodes and agent-disk"
+        (
+          !mini.dotfiles.desktop.enable
+          && mini.dotfiles.work.enable
+          && !mini.dotfiles.pc2mqtt.enable
+          && mini.dotfiles.headlessAgent.enable
+          && mini.dotfiles.virtualSpaces.enable
+          && mini.dotfiles.agentObservability.enable
+          && mini.hardware.graphics.enable
+          && elem "--accept-routes=false" mini.services.tailscale.extraSetFlags
+          && mini.disko.devices.lvm_vg.agent-vg.lvs.root.content.format == "ext4"
+          && mini.disko.devices.lvm_vg.agent-vg.lvs.t3.content.format == "xfs"
+          && mini.disko.devices.lvm_vg.agent-vg.lvs.home.content.format == "xfs"
+          && mini.boot.loader.systemd-boot.enable
         )
     ++
       check "Rocket: enable desktop-safe AI host capabilities without breaking desktop power management"

@@ -72,6 +72,7 @@ pkgs.runCommand "deployment-graph"
     ];
   }
   ''
+    export DOTFILES_HOSTS=framework,rocket
     export RUNNER_TEMP=$PWD CI_GCROOTS=$PWD/roots MODE=ok
     workstation-deploy graph
     for host in framework rocket; do

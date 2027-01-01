@@ -277,6 +277,7 @@
         work = import ./nixos/profiles/work.nix;
         gaming = import ./nixos/profiles/gaming.nix;
         framework = import ./nixos/hosts/framework;
+        mini = import ./nixos/hosts/mini;
         rocket = import ./nixos/hosts/rocket;
       };
 
@@ -290,6 +291,11 @@
           system = "x86_64-linux";
           specialArgs = { inherit inputs pkgsUnstable; };
           modules = [ inputs.self.nixosModules.framework ];
+        };
+        mini = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = { inherit inputs pkgsUnstable; };
+          modules = [ inputs.self.nixosModules.mini ];
         };
         installer = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";

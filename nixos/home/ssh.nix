@@ -10,7 +10,7 @@
     enableDefaultConfig = false;
     includes = [ "local.config" ];
     settings = {
-      "framework rocket worklaptop".User = config.home.username;
+      "framework mini rocket worklaptop".User = config.home.username;
       truenasadmin = {
         HostName = "truenas";
         HostKeyAlias = "truenas";
