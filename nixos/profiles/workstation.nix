@@ -51,8 +51,13 @@ in
         exec ${dotfilesPackages.session-tools}/bin/session-tools hygiene "$@"
       '')
 
-      # Runtimes, compilers and .NET tooling.
+      # Runtimes, compilers, LSPs and .NET tooling.
       dotfilesPackages.dotnet-sdk
+      (csharp-ls.override {
+        dotnetCorePackages = dotnetCorePackages // {
+          sdk_10_0 = dotfilesPackages.dotnet-sdk;
+        };
+      })
       dotfilesPackages.aspire-cli
       dotfilesPackages.snitch
       dotfilesPackages.central-pkg-converter
@@ -61,9 +66,19 @@ in
       dotfilesPackages.dotnet-stack
       ilspycmd
       nodejs_24 # Includes npm.
+      typescript
+      typescript-language-server
       pnpm
       bun
-      python3
+      (python3.withPackages (
+        ps: with ps; [
+          boto3
+          jsonschema
+          pillow
+          pyyaml
+          requests
+        ]
+      ))
       uv
       powershell
       just
@@ -76,11 +91,13 @@ in
       topf
 
       # Cloud, Kubernetes, container, Git forge and database CLIs.
+      android-tools
       dotfilesPackages.pulumi-cli
       dotfilesPackages.pulumi-language-dotnet
       awscli2
       (google-cloud-sdk.withExtraComponents [ google-cloud-sdk.components.gke-gcloud-auth-plugin ])
       ssm-session-manager-plugin
+      chart-testing
       kubectl
       kubeconform
       kubernetes-helm

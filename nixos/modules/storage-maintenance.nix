@@ -14,8 +14,37 @@ let
       ${pkgs.btrfs-progs}/bin/btrfs balance start -dusage=20 -dlimit=20 -musage=20 -mlimit=10 "$fs"
     done
   '';
+  worktreePruneScript = pkgs.writeShellScript "git-worktree-prune" ''
+    set -eu
+    git_root="$HOME/git"
+    [ -d "$git_root" ] || exit 0
+    for repo in "$git_root"/*; do
+      [ -d "$repo/.git" ] || continue
+      ${pkgs.git}/bin/git -C "$repo" worktree prune || true
+    done
+  '';
 in
 {
+  home-manager.users.joseph = {
+    systemd.user.services.git-worktree-prune = {
+      Unit.Description = "Prune stale Git worktree registrations under ~/git";
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${worktreePruneScript}";
+        Nice = 10;
+      };
+    };
+    systemd.user.timers.git-worktree-prune = {
+      Unit.Description = "Weekly stale Git worktree cleanup";
+      Timer = {
+        OnCalendar = "weekly";
+        Persistent = true;
+        RandomizedDelaySec = "1h";
+      };
+      Install.WantedBy = [ "timers.target" ];
+    };
+  };
+
   services.btrfs.autoScrub = {
     enable = hasBtrfs;
     interval = "monthly";

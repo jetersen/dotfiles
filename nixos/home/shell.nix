@@ -22,6 +22,11 @@ let
     cc = "claude --dangerously-skip-permissions";
     cx = "codex --dangerously-bypass-approvals-and-sandbox";
   };
+  agentShellGuard = ''
+    if [[ -n ''${CLAUDECODE:-''${CODEX_THREAD_ID:-''${T3_THREAD_ID:-''${T3_ENVIRONMENT_ID:-}}}} || ! -t 1 ]]; then
+      unalias cc cx d dc g l ll ls vi vim rimraf 2>/dev/null || true
+    fi
+  '';
   shellHelpers = [
     (pkgs.writeShellApplication {
       name = "open";
@@ -127,19 +132,28 @@ in
       if [[ $TERM == alacritty && -t 1 ]]; then
         ${lib.getExe dotfilesPackages.microfetch}
       fi
+      ${agentShellGuard}
     '';
   };
   programs.zsh = {
     enable = true;
     shellAliases = aliases;
-    initContent = ''
-      export CDPATH="$HOME/git"
-      source ${./shell/bash.sh}
-      eval "$(${lib.getExe pkgs.worktrunk} config shell init zsh)"
-      if [[ $TERM == alacritty && -t 1 ]]; then
-        ${lib.getExe dotfilesPackages.microfetch}
-      fi
-    '';
+    initContent = lib.mkMerge [
+      ''
+        export CDPATH="$HOME/git"
+        source ${./shell/bash.sh}
+        eval "$(${lib.getExe pkgs.worktrunk} config shell init zsh)"
+        if [[ $TERM == alacritty && -t 1 ]]; then
+          ${lib.getExe dotfilesPackages.microfetch}
+        fi
+      ''
+      (lib.mkAfter ''
+        if [[ -n ''${CLAUDECODE:-''${CODEX_THREAD_ID:-''${T3_THREAD_ID:-''${T3_ENVIRONMENT_ID:-}}}} || ! -t 1 ]]; then
+          setopt no_nomatch
+          unalias cc cx d dc g l ll ls vi vim rimraf 2>/dev/null || true
+        fi
+      '')
+    ];
   };
   programs.fish = {
     enable = true;

@@ -91,7 +91,9 @@ let
       && !c.documentation.man.cache.enable
       && !c.services.speechd.enable
       && !(home.xdg.configFile ? "dms/plugins/storageMonitor")
-      && elem pkgs.python3 c.environment.systemPackages
+      && lib.any (pkg: lib.hasPrefix "python3-" (pkg.name or "")) c.environment.systemPackages
+      && c.services.envfs.enable
+      && home.systemd.user.timers ? git-worktree-prune
       && !elem pkgs.ansible c.environment.systemPackages
       && !elem pkgs.ansible home.home.packages
       && !elem pkgs.python3Packages.ansible-core c.environment.systemPackages

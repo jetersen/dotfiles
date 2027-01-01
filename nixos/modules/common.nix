@@ -100,6 +100,7 @@
     enable = true;
     settings.Resolve.LLMNR = "false";
   };
+  services.envfs.enable = true;
   services.fwupd.enable = true;
   services.fstrim.enable = true;
 
