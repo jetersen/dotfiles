@@ -83,7 +83,7 @@ add_sandbox_rules() {
   )
   local rules=() p
   for p in "${paths[@]}"; do
-    [ -e "$p" ] || continue
+    [ -e "$p" ] || [ -L "$p" ] || continue
     case "$p" in
       [!/]* | *[\(\)]* | *[[:cntrl:]]*) continue ;;
     esac

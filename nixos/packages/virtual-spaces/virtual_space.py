@@ -18,6 +18,7 @@ then sweeps residual processes and stops virtual-space-N.slice.
 import contextlib
 import ctypes
 import errno
+import functools
 import glob
 import itertools
 import json
@@ -349,6 +350,21 @@ def taken(n: int) -> bool:
     return os.path.exists(f"{CACHE_DIR}/spaces/{n}")
 
 
+@functools.lru_cache(maxsize=1)
+def xvnc_supports_rendernode() -> bool:
+    try:
+        res = subprocess.run(
+            ["Xvnc", "-help"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except Exception:
+        return False
+    return "-rendernode" in (res.stdout + res.stderr)
+
+
 class Spaces:
     def __init__(self) -> None:
         self.live: dict[int, str] = {}
@@ -380,7 +396,7 @@ class Spaces:
         os.makedirs(f"{folder}/chrome/Default")
         with open(f"{folder}/chrome/Default/Preferences", "w") as f:
             json.dump({"download": {"default_directory": f"{HOME}/Downloads/screen-{n}"}}, f)
-        gpu = sorted(glob.glob("/dev/dri/renderD*"))[:1]
+        gpu = sorted(glob.glob("/dev/dri/renderD*"))[:1] if xvnc_supports_rendernode() else []
         x_unit = f"virtual-space-{n}-x-{os.urandom(4).hex()}.service"
         in_space(
             n,
@@ -404,10 +420,19 @@ class Spaces:
             *(["-rendernode", gpu[0]] if gpu else []),
             options=(f"--unit={x_unit}",),
         )
-        for _ in range(100):
+        for i in range(100):
             if os.path.exists(x_socket(n)):
                 break
+            if i >= 5 and i % 5 == 0:
+                failed = subprocess.run(
+                    ["systemctl", "--user", "is-failed", "--quiet", x_unit],
+                    check=False,
+                )
+                if failed.returncode == 0:
+                    break
             time.sleep(0.1)
+        if not os.path.exists(x_socket(n)):
+            raise RuntimeError(f"Xvnc failed to start display {display(n)}")
         threading.Thread(target=keep_awake, args=(port(n),), daemon=True).start()
         after_x = (f"--property=After={x_unit}",)
         ob_args = ["openbox", *(["--config-file", OPENBOX_RC] if OPENBOX_RC else [])]

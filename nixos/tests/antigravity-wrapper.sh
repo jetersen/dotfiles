@@ -23,14 +23,16 @@ sed \
 chmod +x "$wrapper"
 
 # 1. Standalone invocation updates ~/.gemini/antigravity-cli/settings.json and preserves auth.
+ln -s "$TMPDIR/nonexistent-profile" "$HOME/.nix-profile"
 mkdir -p "$HOME/.gemini/antigravity-cli"
 printf '{"auth":{"type":"oauth-personal"},"permissions":{"allow":["read_file(/custom)"]}}\n' \
   >"$HOME/.gemini/antigravity-cli/settings.json"
 "$wrapper" --version
-jq -e --arg r "read_file($store_dir)" '
+jq -e --arg r "read_file($store_dir)" --arg p "read_file($HOME/.nix-profile)" '
   .auth.type == "oauth-personal"
   and (.permissions.allow | index("read_file(/custom)") != null)
   and (.permissions.allow | index($r) != null)
+  and (.permissions.allow | index($p) != null)
 ' "$HOME/.gemini/antigravity-cli/settings.json" >/dev/null
 test "$(cat "$TMPDIR/agy-args")" = "--version"
 

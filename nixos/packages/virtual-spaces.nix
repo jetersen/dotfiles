@@ -82,15 +82,17 @@ stdenvNoCC.mkDerivation {
           ${lib.getExe bash} -c 'printf "%s" "''${DISPLAY:-}"' </dev/null
         )
         test -z "$nested_display"
-        # Verify explicit VIRTUAL_SPACES_DISPLAY is exported once per session.
+        # Verify explicit VIRTUAL_SPACES_DISPLAY overrides inherited desktop DISPLAY/WAYLAND_DISPLAY.
         explicit_display=$(
           VIRTUAL_SPACES_AGENT=codex \
           CODEX_THREAD_ID=codex-session \
+          DISPLAY=:0 \
+          WAYLAND_DISPLAY=wayland-1 \
           VIRTUAL_SPACES_DISPLAY=:105 \
           BASH_ENV="$out/lib/virtual-spaces/agent-shell.sh" \
-          ${lib.getExe bash} -c 'printf "%s" "''${DISPLAY:-}"' </dev/null
+          ${lib.getExe bash} -c 'printf "%s|%s" "''${DISPLAY:-}" "''${WAYLAND_DISPLAY:-}"' </dev/null
         )
-        test "$explicit_display" = ":105"
+        test "$explicit_display" = ":105|"
         "$out/bin/virtual-space" --help >/dev/null
         printf '%s\n%s\n' \
           '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \

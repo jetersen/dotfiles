@@ -14,17 +14,19 @@ if [[ $_vs_key =~ ^[a-zA-Z0-9-]{1,64}$ ]]; then
   if [[ -n ${VIRTUAL_SPACES_DISPLAY:-} ]]; then
     if [[ ${VIRTUAL_SPACES_SCREEN:-} != "$_vs_key $VIRTUAL_SPACES_DISPLAY" ]]; then
       export DISPLAY="$VIRTUAL_SPACES_DISPLAY" VIRTUAL_SPACES_SCREEN="$_vs_key $VIRTUAL_SPACES_DISPLAY"
+      unset WAYLAND_DISPLAY
     fi
   elif [[ -n ${VIRTUAL_SPACES_SCREEN:-} && ${DISPLAY:-} == "${VIRTUAL_SPACES_SCREEN#* }" &&
     ${VIRTUAL_SPACES_SCREEN% *} != "$_vs_key" ]]; then
-    unset DISPLAY
+    unset DISPLAY VIRTUAL_SPACES_SCREEN
   fi
-  if [[ -z ${DISPLAY:-} && -z ${VIRTUAL_SPACES_DISPLAY:-} && -O /tmp/virtual-spaces && ! -L /tmp/virtual-spaces &&
+  if [[ -z ${VIRTUAL_SPACES_DISPLAY:-} && -O /tmp/virtual-spaces && ! -L /tmp/virtual-spaces &&
     -r /tmp/virtual-spaces/by-key/$_vs_key ]] &&
     read -r _vs_display <"/tmp/virtual-spaces/by-key/$_vs_key" &&
     [[ ${VIRTUAL_SPACES_SCREEN:-} != "$_vs_key $_vs_display" ]] &&
     [[ $_vs_display =~ ^:1[0-9][0-9]$ && -S /tmp/.X11-unix/X${_vs_display#:} ]]; then
     export DISPLAY="$_vs_display" VIRTUAL_SPACES_SCREEN="$_vs_key $_vs_display"
+    unset WAYLAND_DISPLAY
   fi
 fi
 unset _vs_key _vs_display
