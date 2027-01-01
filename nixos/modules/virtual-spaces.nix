@@ -8,6 +8,8 @@
 let
   cfg = config.dotfiles.virtualSpaces;
   tailscaleBinDir = "${config.services.tailscale.package}/bin";
+  virtualSpacesPkg = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.virtual-spaces;
+  agentShellHook = "${virtualSpacesPkg}/lib/virtual-spaces/agent-shell.sh";
 in
 {
   options.dotfiles.virtualSpaces = {
@@ -50,9 +52,37 @@ in
       };
     };
 
-    environment.systemPackages = [
-      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.virtual-spaces
-    ];
+    environment.systemPackages = [ virtualSpacesPkg ];
+
+    # Auto-inject each agent session's private virtual-spaces DISPLAY into its
+    # shell commands without mutating user settings files.
+    environment.etc = {
+      "claude-code/managed-settings.json".text = builtins.toJSON {
+        env = {
+          BASH_ENV = agentShellHook;
+          VIRTUAL_SPACES_AGENT = "claude";
+        };
+        hooks.SessionStart = [
+          {
+            hooks = [
+              {
+                type = "command";
+                command = ''case "$CLAUDE_ENV_FILE" in */session-env/*/sessionstart-hook-*.sh) echo '. ${agentShellHook}' >> "$CLAUDE_ENV_FILE" ;; esac'';
+              }
+            ];
+          }
+        ];
+      };
+      "codex/managed_config.toml".text = ''
+        # A snapshot can restore the initial DISPLAY after BASH_ENV runs.
+        [features]
+        shell_snapshot = false
+
+        [shell_environment_policy.set]
+        BASH_ENV = "${agentShellHook}"
+        VIRTUAL_SPACES_AGENT = "codex"
+      '';
+    };
 
     home-manager.users.joseph =
       {

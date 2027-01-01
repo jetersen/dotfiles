@@ -48,6 +48,7 @@ stdenvNoCC.mkDerivation {
     install -Dm755 virtual_space.py "$out/lib/virtual-spaces/virtual_space.py"
     install -Dm755 desktop_mcp.py "$out/lib/virtual-spaces/desktop_mcp.py"
     install -Dm644 wait_button.py "$out/lib/virtual-spaces/wait_button.py"
+    install -Dm644 agent-shell.sh "$out/lib/virtual-spaces/agent-shell.sh"
     install -Dm644 openbox-rc.xml "$out/share/virtual-spaces/openbox-rc.xml"
 
     makeWrapper ${lib.getExe python3} "$out/bin/virtual-space" \
@@ -70,6 +71,26 @@ stdenvNoCC.mkDerivation {
           "$out/lib/virtual-spaces/virtual_space.py" \
           "$out/lib/virtual-spaces/desktop_mcp.py" \
           "$out/lib/virtual-spaces/wait_button.py"
+        ${lib.getExe bash} -n "$out/lib/virtual-spaces/agent-shell.sh"
+        # Verify agent-shell.sh unsets an outer agent's screen for a nested subagent.
+        nested_display=$(
+          VIRTUAL_SPACES_AGENT=claude \
+          CLAUDE_CODE_SESSION_ID=inner-session \
+          VIRTUAL_SPACES_SCREEN="outer-session :101" \
+          DISPLAY=:101 \
+          BASH_ENV="$out/lib/virtual-spaces/agent-shell.sh" \
+          ${lib.getExe bash} -c 'printf "%s" "''${DISPLAY:-}"' </dev/null
+        )
+        test -z "$nested_display"
+        # Verify explicit VIRTUAL_SPACES_DISPLAY is exported once per session.
+        explicit_display=$(
+          VIRTUAL_SPACES_AGENT=codex \
+          CODEX_THREAD_ID=codex-session \
+          VIRTUAL_SPACES_DISPLAY=:105 \
+          BASH_ENV="$out/lib/virtual-spaces/agent-shell.sh" \
+          ${lib.getExe bash} -c 'printf "%s" "''${DISPLAY:-}"' </dev/null
+        )
+        test "$explicit_display" = ":105"
         "$out/bin/virtual-space" --help >/dev/null
         printf '%s\n%s\n' \
           '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \

@@ -37,6 +37,7 @@ in
       # Build, host and media inspection tools.
       ffmpeg-headless
       gnumake
+      hyperfine
       nixfmt
       patchelf
       pkg-config

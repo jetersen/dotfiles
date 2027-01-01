@@ -231,6 +231,7 @@ let
             pkgs.gh
             pkgs.gnumake
             pkgs.gnupg
+            pkgs.hyperfine
             pkgs.kubectl
             pkgs.nixfmt
             pkgs.patchelf
@@ -371,11 +372,17 @@ let
           && mini.systemd.services ? homelab-runner
           && mini.systemd.services ? ci-podman
           && mini.systemd.services."container@dotfiles".serviceConfig.MemoryMax == "24G"
+          && mini.environment.etc ? "claude-code/managed-settings.json"
+          && mini.environment.etc ? "codex/managed_config.toml"
         )
     ++
       check "Rocket: enable desktop-safe AI host capabilities without breaking desktop power management"
         (
           rocket.dotfiles.virtualSpaces.enable
+          && rocket.environment.etc ? "claude-code/managed-settings.json"
+          && rocket.environment.etc ? "codex/managed_config.toml"
+          && !(framework.environment.etc ? "claude-code/managed-settings.json")
+          && !(framework.environment.etc ? "codex/managed_config.toml")
           && rocketUnits ? virtual-spaced
           && elem "DISPLAY" rocketUnits.virtual-spaced.Service.UnsetEnvironment
           && rocket.systemd.timers ? net-watchdog
