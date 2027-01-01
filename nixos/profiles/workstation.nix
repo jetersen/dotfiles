@@ -38,6 +38,7 @@ in
       ffmpeg-headless
       gnumake
       hyperfine
+      imagemagick
       nixfmt
       patchelf
       pkg-config
@@ -81,6 +82,7 @@ in
       (google-cloud-sdk.withExtraComponents [ google-cloud-sdk.components.gke-gcloud-auth-plugin ])
       ssm-session-manager-plugin
       kubectl
+      kubeconform
       kubernetes-helm
       kustomize
       fluxcd
@@ -119,14 +121,18 @@ in
         cups
         dbus
         expat
+        fontconfig
+        gdk-pixbuf
         glib
         gtk3
+        harfbuzz
         libGL
         libdrm
         libgbm
         libx11
         libxcb
         libxcomposite
+        libxcursor
         libxdamage
         libxext
         libxfixes
