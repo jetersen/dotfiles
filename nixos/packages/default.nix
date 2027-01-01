@@ -193,6 +193,7 @@ lib.fix (self: {
     description = "Check for idle T3 Code server";
     mainProgram = "agent-idle-update";
   };
+  glkvm = pkgs.callPackage ./glkvm.nix { };
 
   pulumi-cli = pkgs.callPackage ./pulumi-cli.nix { };
   pulumi-language-dotnet =

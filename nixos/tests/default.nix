@@ -118,6 +118,7 @@ in
   };
   dotnet-sdk = import ./dotnet.nix { inherit pkgs inputs configurations; };
   native-session-tools = inputs.self.packages.x86_64-linux.session-tools;
+  glkvm = inputs.self.packages.x86_64-linux.glkvm;
   virtual-spaces = inputs.self.packages.x86_64-linux.virtual-spaces;
   module-contracts = import ./modules.nix {
     inherit pkgs inputs configurations;

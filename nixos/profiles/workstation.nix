@@ -43,6 +43,7 @@ in
       shellcheck
       stdenv.cc # Linker for Rust and cgo outside project development shells.
       xvfb-run
+      dotfilesPackages.glkvm
       dotfilesPackages.workstation-tools
       (writeShellScriptBin "host-hygiene" ''
         exec ${dotfilesPackages.session-tools}/bin/session-tools hygiene "$@"
