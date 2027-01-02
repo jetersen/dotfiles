@@ -80,6 +80,25 @@ in
         done < <(find . -name '*.fish' | sort)
         touch "$out"
       '';
+  sync-homelab =
+    pkgs.runCommand "sync-homelab"
+      {
+        nativeBuildInputs = [
+          pkgs.gitMinimal
+          pkgs.shellcheck
+        ];
+      }
+      ''
+        export HOME="$TMPDIR"
+        mkdir scripts tests
+        cp ${../../scripts/sync-homelab} scripts/sync-homelab
+        cp ${../../tests/sync-homelab.sh} tests/sync-homelab.sh
+        shellcheck scripts/sync-homelab tests/sync-homelab.sh
+        chmod +w scripts/sync-homelab
+        patchShebangs scripts
+        bash tests/sync-homelab.sh
+        touch "$out"
+      '';
   dms-ui-dependency = sharedUiDependency "dms" inputs.dms;
   greeter-ui-dependency = sharedUiDependency "greeter" inputs.dank-greeter;
   files-ui-dependency = sharedUiDependency "files" inputs.dux-files;

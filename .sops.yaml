@@ -34,3 +34,13 @@ creation_rules:
       - age:
           - *joseph
           - *rocket
+  - path_regex: kubernetes/apps/.*/(app|backup)/nas-storage\.sops\.yaml
+    encrypted_regex: ^nfs$
+    age: *joseph
+  # Kubernetes Secret manifests: encrypt only the payload, so kustomize and Flux
+  # can still read apiVersion/kind/metadata.
+  - path_regex: kubernetes/(apps|cluster)/.*\.sops\.yaml
+    encrypted_regex: ^(data|stringData)$
+    age: *joseph
+  - path_regex: .*.sops.yaml
+    age: *joseph

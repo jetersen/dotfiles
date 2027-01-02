@@ -6,7 +6,7 @@ use reqwest::blocking::Client;
 use serde_json::Value;
 use std::{fs, io::Read, path::Path, time::Duration};
 
-const API: &str = "https://forgejo.jetersen.dev/api/v1/repos/jetersen/dotfiles/actions";
+const API: &str = "https://forgejo.jetersen.dev/api/v1/repos/jetersen/iac/actions";
 
 fn from_log(log: &str, rev: &str, host: &str) -> Result<Option<String>> {
   let prefix = format!("deployment-v1 {rev} {host} ");

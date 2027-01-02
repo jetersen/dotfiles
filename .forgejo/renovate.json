@@ -5,6 +5,17 @@
     ":semanticCommits",
     "local>jetersen/homelab//.renovate/forgejo.json"
   ],
+  "ignorePaths": [
+    ".homelab/**",
+    ".ci/**",
+    ".renovate/**",
+    "kubernetes/**",
+    "infrastructure/**",
+    "package.json",
+    "package-lock.json",
+    "global.json",
+    "requirements-dev.txt"
+  ],
   "timezone": "Europe/Copenhagen",
   "schedule": [
     "before 6am"
@@ -169,7 +180,7 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^nixos\\/modules\\/forgejo-homelab-runner\\.nix$/"
+        "/^nixos\\/system\\/forgejo-homelab-runner\\.nix$/"
       ],
       "matchStrings": [
         "(?<depName>forgejo\\.jetersen\\.dev/jetersen/homelab/runner-job):(?<currentValue>[^@]+)@(?<currentDigest>sha256:[a-f0-9]{64})"

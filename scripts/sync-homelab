@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# Keep the Forgejo deployment repository on its original linear history.
+set -euo pipefail
+
+fail() { echo "sync-homelab: $*" >&2; exit 1; }
+
+# Both repositories use these paths unchanged. Everything else in the
+# deployment repository is kept under .homelab/ to isolate its settings.
+shared=(
+  kubernetes infrastructure .agents .ci .env.schema .renovate CONTRIBUTING.md
+  Homelab.slnx NETWORKING.md biome.json global.json package-lock.json package.json
+  requirements-dev.txt ruff.toml skills-lock.json
+)
+
+# Work on Git objects so ignored files and local edits never enter a deployment.
+unshared() {
+  local entry name
+  git ls-tree -z "$1" | while IFS= read -r -d '' entry; do
+    for name in "${shared[@]}" "${@:2}"; do
+      [[ ${entry#*$'\t'} != "$name" ]] || continue 2
+    done
+    printf '%s\0' "$entry"
+  done
+}
+
+project() {
+  local dir duplicates
+  for dir in kubernetes infrastructure; do
+    [[ $(git cat-file -t "$1:$dir") == tree ]] || fail "Missing $dir/ in $1."
+  done
+  # .homelab/.claude/skills/varlock uses the local .agents symlink.
+  duplicates=$(git ls-tree "$1:.homelab" -- "${shared[@]}")
+  [[ -z $duplicates || $duplicates == "120000 blob $(printf '../.agents' | git hash-object --stdin)"$'\t.agents' ]] ||
+    fail "Shared path duplicated in .homelab."
+  {
+    unshared "$1:.homelab"
+    git ls-tree -z "$1" -- "${shared[@]}"
+  } | git mktree -z
+}
+
+import_tree() {
+  local config
+  config=$({
+    unshared "$2"
+    git ls-tree -z "$1:.homelab" -- .agents
+  } | git mktree -z)
+  {
+    unshared "$1" .homelab
+    git ls-tree -z "$2" -- "${shared[@]}"
+    printf '040000 tree %s\t.homelab\0' "$config"
+  } | git mktree -z
+}
+
+# Replay only commits touching the projection. Stable metadata, including
+# Renovate's original author and committer, gives every clone the same IDs.
+copy_commit() {
+  local -a identity
+  mapfile -t identity < <(git show --no-show-signature -s --format='%an%n%ae%n%aI%n%cn%n%ce%n%cI' "$1")
+  {
+    git show --no-show-signature -s --format=format:%B "$1"
+    if [[ $4 == import ]]; then printf '\n\nHomelab-Upstream: %s\n' "$1"; fi
+  } | GIT_AUTHOR_NAME=${identity[0]} GIT_AUTHOR_EMAIL=${identity[1]} GIT_AUTHOR_DATE=${identity[2]} \
+      GIT_COMMITTER_NAME=${identity[3]} GIT_COMMITTER_EMAIL=${identity[4]} GIT_COMMITTER_DATE=${identity[5]} \
+      git -c i18n.commitEncoding=UTF-8 commit-tree --no-gpg-sign "$2" -p "$3"
+}
+
+cd "$(git rev-parse --show-toplevel)"
+endpoint=git@forgejo.jetersen.dev:jetersen/homelab.git
+(( $# <= 1 )) || fail "usage: scripts/sync-homelab [check|push|pull]"
+mode=${1:-check}
+source=HEAD
+case "$mode" in
+  check) ;;
+  push)
+    git fetch --no-tags --no-recurse-submodules origin refs/heads/main:refs/remotes/origin/main
+    source=refs/remotes/origin/main
+    ;;
+  pull)
+    [[ $(git branch --show-current) == main ]] || fail "Switch to main before pulling."
+    [[ -z $(git status --porcelain --untracked-files=normal) ]] || fail "Pull requires a clean checkout."
+    ;;
+  *) fail "usage: scripts/sync-homelab [check|push|pull]" ;;
+esac
+
+git fetch --no-tags --no-recurse-submodules "$endpoint" refs/heads/main:refs/remotes/homelab/main
+upstream=$(git rev-parse refs/remotes/homelab/main)
+revision=$(git rev-parse "$source")
+base=$(git log -1 --no-show-signature --first-parent --format=%H --grep='^Homelab-Upstream: ' "$revision")
+[[ -n $base ]] || fail "No Homelab-Upstream trailer on $source."
+split=$(git show --no-show-signature -s --format='%(trailers:key=Homelab-Upstream,valueonly)' "$base")
+[[ $split =~ ^[0-9a-f]{40}$ ]] || fail "Invalid Homelab-Upstream trailer."
+git merge-base --is-ancestor "$split" "$upstream" ||
+  fail "Homelab no longer contains the recorded upstream $split."
+[[ $(project "$base") == "$(git rev-parse "$split^{tree}")" ]] || fail "Import tree mismatch at $base."
+[[ -z $(git rev-list --merges "$base..$revision") ]] || fail "iac contains merges."
+for commit in $(git rev-list --reverse "$base..$revision" -- .homelab "${shared[@]}"); do
+  tree=$(project "$commit")
+  [[ $tree != "$(git rev-parse "$split^{tree}")" ]] || continue
+  split=$(copy_commit "$commit" "$tree" "$split" export)
+done
+[[ $(project "$revision") == "$(git rev-parse "$split^{tree}")" ]] || fail "Split tree mismatch."
+
+if [[ $split == "$upstream" ]]; then
+  echo "Homelab is up to date at $upstream."
+elif git merge-base --is-ancestor "$upstream" "$split"; then
+  [[ $mode != pull ]] || fail "Local Homelab changes are ahead. Publish iac main first."
+  echo "Homelab can fast-forward from $upstream to $split."
+  if [[ $mode == push ]]; then git push "$endpoint" "$split:refs/heads/main"; fi
+elif git merge-base --is-ancestor "$split" "$upstream"; then
+  [[ $mode == pull ]] || fail "Homelab is ahead. Run scripts/sync-homelab pull on main."
+  [[ -z $(git rev-list --merges "$split..$upstream") ]] || fail "Upstream contains merges."
+  for next in $(git rev-list --reverse "$split..$upstream"); do
+    tree=$(import_tree "$revision" "$next")
+    revision=$(copy_commit "$next" "$tree" "$revision" import)
+    [[ $(project "$revision") == "$(git rev-parse "$next^{tree}")" ]] || fail "Import tree mismatch."
+  done
+  git merge --ff-only --no-overwrite-ignore "$revision"
+else
+  fail "Homelab and $source diverged. Reconcile both histories before publishing."
+fi

@@ -21,7 +21,7 @@ let
 in
 {
   options.dotfiles.forgejoRunners.dotfiles = {
-    enable = lib.mkEnableOption "Forgejo systemd-nspawn NixOS CI runner for jetersen/dotfiles";
+    enable = lib.mkEnableOption "Forgejo systemd-nspawn NixOS CI runner for jetersen/iac";
     memoryHigh = lib.mkOption {
       type = lib.types.str;
       default = "8G";

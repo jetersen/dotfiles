@@ -33,7 +33,7 @@ in
     includes = [
       { path = "~/.config/git/aliases"; }
       {
-        condition = "gitdir:~/git/dotfiles/.git";
+        condition = "gitdir:~/git/iac/.git";
         contents.hook.dotfiles = {
           event = "pre-push";
           command = lib.getExe (

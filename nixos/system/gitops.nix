@@ -38,7 +38,7 @@ in
 
   system.autoUpgrade = {
     enable = true;
-    flake = "git+https://forgejo.jetersen.dev/jetersen/dotfiles.git?ref=main#${config.networking.hostName}";
+    flake = "git+https://forgejo.jetersen.dev/jetersen/iac.git?ref=main#${config.networking.hostName}";
     upgrade = false;
     flags = [ "--no-write-lock-file" ];
     operation = "switch";
@@ -67,7 +67,7 @@ in
     path = [ pkgs.gitMinimal ];
     script = lib.mkForce ''
       ${deploy} upgrade \
-        --flake ${lib.escapeShellArg "git+https://forgejo.jetersen.dev/jetersen/dotfiles.git?ref=main"} \
+        --flake ${lib.escapeShellArg "git+https://forgejo.jetersen.dev/jetersen/iac.git?ref=main"} \
         --host ${lib.escapeShellArg config.networking.hostName} \
         --rebuild ${config.system.build.nixos-rebuild}/bin/nixos-rebuild \
         ${lib.concatMapStringsSep " " (

@@ -42,7 +42,7 @@ let
       name = "dotfile";
       runtimeInputs = [ pkgs.xdg-utils ];
       text = ''
-        exec xdg-open https://forgejo.jetersen.dev/jetersen/dotfiles
+        exec xdg-open https://forgejo.jetersen.dev/jetersen/iac
       '';
     })
     (pkgs.writeShellApplication {

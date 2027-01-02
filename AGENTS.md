@@ -1,9 +1,15 @@
-# Dotfiles
+# iac
 
 - Use the existing checkout. Default to `main` and fast-forward it from
   `origin/main` before editing. Create branches or worktrees only on request.
 - Use Conventional Commits. Push linear history to Forgejo's `origin/main`.
   Forgejo mirrors to GitHub. All hosts follow `main`.
+- Use [Homelab guidance](.homelab/AGENTS.md) for Kubernetes, infrastructure
+  and Homelab tooling. Read it before editing these areas. On clean main,
+  run `scripts/sync-homelab pull` before Homelab changes. Check the committed
+  result with `scripts/sync-homelab check`. After pushing to `origin/main`,
+  publish those changes with `scripts/sync-homelab push`. Keep the Homelab
+  deployment workflows under `.homelab/.forgejo/workflows/`.
 - Update dependencies and lock files without asking, including when a stale pin
   blocks an unrelated build or deployment. Refresh the affected inputs, verify
   the changes and push.

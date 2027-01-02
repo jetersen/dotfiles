@@ -1,5 +1,5 @@
 {
-  description = "Joseph's NixOS systems";
+  description = "Infrastructure and NixOS systems";
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";

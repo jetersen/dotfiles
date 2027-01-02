@@ -1,6 +1,36 @@
-# Dotfiles
+# iac
 
-NixOS and Home Manager configuration for my workstations.
+This repository manages my workstations and homelab.
+
+| Area | Start here |
+| --- | --- |
+| NixOS and Home Manager | [Hosts](nixos/hosts/), [features](nixos/modules/), [packages](nixos/packages/) and [patches](nixos/patches/) |
+| Kubernetes | [Cluster bootstrap](kubernetes/README.md), [Talos](kubernetes/talos/README.md) and [apps](kubernetes/apps/) |
+| Pulumi | [TrueNAS](infrastructure/truenas/) and [backups](infrastructure/backup/) |
+| DNSControl | [DNS](infrastructure/dns/) and [networking](NETWORKING.md) |
+| Automation | [Forgejo](infrastructure/forgejo/), [Renovate](infrastructure/renovate/) and [CI](.ci/README.md) |
+
+The [flake](flake.nix) discovers every Nix file in [nixos/modules](nixos/modules/).
+Each Dendritic feature can contribute to the same host, Home Manager profile
+or package set. Keep reusable implementations in [system](nixos/system/) and
+[home](nixos/home/). Register machines in [hosts.nix](nixos/modules/hosts.nix).
+
+## Publishing Homelab changes
+
+Work in this checkout. The [Homelab deployment repository](https://forgejo.jetersen.dev/jetersen/homelab)
+retains its Flux registry, runners, credentials, release tags and existing PRs.
+Its [Forgejo workflows](.homelab/.forgejo/workflows/) run there. The
+[sync script](scripts/sync-homelab) maps the shared paths and its separate
+settings back to their original locations.
+
+1. Start on a clean `main` with `git pull --ff-only origin main` and
+   `scripts/sync-homelab pull` to include upstream changes such as Renovate merges.
+2. Commit changes and run `scripts/sync-homelab check` to check the deployment history.
+3. Run `git push origin main`, then `scripts/sync-homelab push` to publish
+   the Homelab files from the pushed revision. A NixOS-only change creates no
+   Homelab commit. Diverged histories stop the sync.
+
+Run `bash tests/sync-homelab.sh` to test both directions using local repositories.
 
 ## Installation
 
@@ -67,8 +97,8 @@ patches and test the watcher and audit tool.
 
 ## Automatic deployment
 
-For pushes to `origin/main` from `~/git/dotfiles`, Home Manager adds a Git
-hook alongside Git LFS. It checks the outgoing diff, evaluates both systems
+For pushes to `origin/main` from `~/git/iac`, Home Manager adds a Git
+hook alongside Git LFS. It checks the outgoing diff, evaluates the systems
 and builds the Nix checks for the exact commit. Documentation-only pushes
 skip the local Nix step. Run `nix build --no-link --no-update-lock-file .#preflight`
 to check the current tree before committing.
