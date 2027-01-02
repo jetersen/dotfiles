@@ -82,10 +82,10 @@ Run `nix build --no-link .#agent-idle-update .#microfetch .#session-tools .#work
 Rust code. These builds run rustfmt, Clippy with warnings denied, cargo-machete
 and the native tests.
 
-The Codex CLI and its local app server use the same Nix package. Closing a
-terminal leaves the server running. During upgrades, active turns and queued
-work keep the previous server running until the next idle check. Compare
-versions with `codex app-server daemon version`.
+[Home Manager](nixos/home/codex.nix) installs the Nix-packaged Codex CLI and
+disables daemon auto-start. Standalone Codex runs in-process. [T3 Code](nixos/home/t3code.nix)
+launches its own Codex app server over stdio. The `t3code-idle-update` timer
+applies staged updates to the T3 Code server when it is idle.
 
 Home Manager shares [agent skills](nixos/assets/skills) across Codex, Claude and Antigravity.
 Renovate tracks [tstack](https://github.com/t3dotgg/tstack) and

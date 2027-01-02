@@ -6,6 +6,7 @@
   ...
 }:
 let
+  flakeUrl = "git+https://forgejo.jetersen.dev/jetersen/iac.git?ref=main";
   pc2mqttEnabled = config.dotfiles.pc2mqtt.enable;
   pc2mqtt = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pc2mqtt;
   pending = "/var/lib/pc2mqtt/upgrade-pending";
@@ -38,10 +39,8 @@ in
 
   system.autoUpgrade = {
     enable = true;
-    flake = "git+https://forgejo.jetersen.dev/jetersen/iac.git?ref=main#${config.networking.hostName}";
+    flake = "${flakeUrl}#${config.networking.hostName}";
     upgrade = false;
-    flags = [ "--no-write-lock-file" ];
-    operation = "switch";
     allowReboot = false;
     dates = "daily";
     persistent = true;
@@ -67,7 +66,7 @@ in
     path = [ pkgs.gitMinimal ];
     script = lib.mkForce ''
       ${deploy} upgrade \
-        --flake ${lib.escapeShellArg "git+https://forgejo.jetersen.dev/jetersen/iac.git?ref=main"} \
+        --flake ${lib.escapeShellArg flakeUrl} \
         --host ${lib.escapeShellArg config.networking.hostName} \
         --rebuild ${config.system.build.nixos-rebuild}/bin/nixos-rebuild \
         ${lib.concatMapStringsSep " " (

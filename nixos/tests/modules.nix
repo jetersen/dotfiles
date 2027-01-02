@@ -157,7 +157,9 @@ let
       c.system.autoUpgrade.enable
       && !c.system.autoUpgrade.allowReboot
       && !c.system.autoUpgrade.upgrade
-      && lib.hasSuffix "ref=main#${host}" c.system.autoUpgrade.flake
+      &&
+        c.system.autoUpgrade.flake == "git+https://forgejo.jetersen.dev/jetersen/iac.git?ref=main#${host}"
+      && lib.hasInfix "--flake ${lib.escapeShellArg (lib.removeSuffix "#${host}" c.system.autoUpgrade.flake)}" upgrade.script
       && lib.hasInfix "--host ${host}" upgrade.script
       && lib.hasInfix "max-jobs = 0" upgrade.environment.NIX_CONFIG
       && lib.hasInfix "narinfo-cache-negative-ttl = 0" upgrade.environment.NIX_CONFIG

@@ -1,6 +1,5 @@
 # Unified patches retain a leading space on empty context lines.
 nixos/patches/lanzaboote/*.patch whitespace=-blank-at-eol
-nixos/patches/music-assistant/*.patch whitespace=-blank-at-eol
 nixos/patches/tstack/*.patch whitespace=-blank-at-eol
 nixos/patches/pstack/*.patch whitespace=-blank-at-eol
 # Unified diff context includes a leading space before Go tabs and blank lines.
