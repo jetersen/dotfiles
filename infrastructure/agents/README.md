@@ -3,8 +3,8 @@
 Kubernetes receiver, privacy filters, alert rules, and storage configuration live
 in [agent-telemetry](../../kubernetes/cluster/agent-telemetry/).
 
-NixOS/Home Manager owns the host services and packages. See the dotfiles
-[agent session setup and recovery guide](https://github.com/jetersen/dotfiles/blob/main/docs/agent-sessions.md).
+NixOS/Home Manager owns the host services and packages. See the
+[agent session setup and recovery guide](https://github.com/jetersen/iac/blob/main/docs/agent-sessions.md).
 
 Configure existing OTLP clients with
 `uv run configure_clients.py --endpoint COLLECTOR_URL`. Existing processes retain

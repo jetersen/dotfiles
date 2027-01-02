@@ -59,7 +59,7 @@ After image publication, [image retention](image-retention.mjs) keeps the newest
 three stable releases of each workload image, `main` and `keep-*` tags, and versions
 under 30 days old. It protects version and digest pins in Kubernetes manifests and
 running CI containers, including child manifests of retained OCI indexes.
-Cleanup also reads the Rocket runner pin from `dotfiles/main` and stops if its
+Cleanup also reads the Rocket runner pin from `iac/main` and stops if its
 digest is unavailable.
 Publication refreshes its checkout before planning cleanup. Cleanup still refuses
 stale checkouts and changing inventories. The native Forgejo Flux

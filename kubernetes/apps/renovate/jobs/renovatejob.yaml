@@ -12,7 +12,7 @@ spec:
     endpoint: https://forgejo.jetersen.dev/api/v1
   discoveryFilters:
     - jetersen/homelab
-    - jetersen/dotfiles
+    - jetersen/iac
     - jetersen/music-assistant
     - jetersen/pc2mqtt
   skipForks: false

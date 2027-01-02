@@ -244,7 +244,7 @@ export async function configuredPins(base, owner, repo, request = fetch) {
   const registry = new URL(base).host;
   const repository = `${owner}/${repo}`;
   const response = await request(
-    new URL(`/${owner}/dotfiles/raw/branch/main/nixos/hosts/rocket/runner.nix`, base),
+    new URL(`/${owner}/iac/raw/branch/main/nixos/system/forgejo-homelab-runner.nix`, base),
     { signal: AbortSignal.timeout(15000) },
   );
   if (!response.ok) {

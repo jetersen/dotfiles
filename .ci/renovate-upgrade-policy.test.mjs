@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
@@ -617,8 +618,10 @@ test("multiple Flux patches with identical minor provenance share one matrix", (
   ]);
 });
 
+const forgejo = existsSync(".homelab/.forgejo") ? ".homelab/.forgejo" : ".forgejo";
+
 test("Music Assistant deployment updates require a published private CI tag", async () => {
-  const config = JSON.parse(await readFile(".forgejo/renovate.json", "utf8"));
+  const config = JSON.parse(await readFile(`${forgejo}/renovate.json`, "utf8"));
   const image = "forgejo.jetersen.dev/jetersen/music-assistant";
   const rule = config.packageRules.find((entry) => entry.matchPackageNames?.includes(image));
   assert.deepEqual(rule.matchDatasources, ["docker"]);
@@ -641,7 +644,7 @@ test("Music Assistant deployment updates require a published private CI tag", as
 });
 
 test("Renovate tracks Pulumi CLI in setup-pulumi and uses cron schedules", async () => {
-  const config = JSON.parse(await readFile(".forgejo/renovate.json", "utf8"));
+  const config = JSON.parse(await readFile(`${forgejo}/renovate.json`, "utf8"));
   const manager = config.customManagers.find((entry) => entry.depNameTemplate === "pulumi/pulumi");
   assert.ok(manager, "missing pulumi/pulumi custom manager");
   const target = ".ci/actions/setup-pulumi/action.yaml";

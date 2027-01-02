@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { parse, stringify } from "yaml";
 
+const forgejo = existsSync(".homelab/.forgejo") ? ".homelab/.forgejo" : ".forgejo";
 const checks = {
   runner: ["check-runner.yaml", "Runner image"],
   csharp: ["check-style-csharp.yaml", "C# validation"],
@@ -42,7 +44,7 @@ const jobs = {
   },
 };
 for (const [id, [file, name]] of Object.entries(checks)) {
-  const source = parse(await readFile(`.forgejo/workflows/${file}`, "utf8"));
+  const source = parse(await readFile(`${forgejo}/workflows/${file}`, "utf8"));
   assert.equal(Object.keys(source.jobs).length, 1, `${file} must define one check`);
   const job = Object.values(source.jobs)[0];
   // Deployment steps belong only to the standalone main/manual workflows.
@@ -83,7 +85,7 @@ const generated =
     },
     { lineWidth: 0 },
   );
-const path = ".forgejo/workflows/pr-checks.yaml";
+const path = `${forgejo}/workflows/pr-checks.yaml`;
 if (process.argv.includes("--check")) {
   assert.equal(await readFile(path, "utf8"), generated, "Run node .ci/generate-pr-checks.mjs");
 } else {

@@ -14,7 +14,9 @@
       "biome.json",
       "infrastructure/dns/*.json",
       "!!.agents",
-      "!!.codex"
+      "!!.codex",
+      "!!.homelab",
+      "!!nixos"
     ]
   },
   "formatter": {

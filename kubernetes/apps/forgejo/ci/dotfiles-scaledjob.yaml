@@ -69,7 +69,7 @@ spec:
               - |
                 until docker --host=tcp://forgejo-ci-docker:2375 info > /dev/null 2>&1; do sleep 2; done
                 # The persistent Rocket runner polls during this fallback window.
-                echo 'Giving Rocket 5 seconds to claim eligible dotfiles jobs'
+                echo 'Giving Rocket 5 seconds to claim eligible iac jobs'
                 sleep 5
                 /runner/forgejo-runner --config /config/dotfiles-runner.yaml one-job --url https://forgejo.jetersen.dev --uuid "$(cat /registration/uuid)" --token-url file:/registration/token &
                 runner=$!
@@ -142,7 +142,7 @@ spec:
       metadata:
         address: https://forgejo.jetersen.dev
         owner: jetersen
-        repo: dotfiles
+        repo: iac
         labels: dotfiles-nix,linux-docker,runner-kubernetes
       authenticationRef:
         name: forgejo-ci-dotfiles

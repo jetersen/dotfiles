@@ -89,7 +89,13 @@ test("refuses cleanup when the Rocket runner pin is unavailable or incomplete", 
     new Response('image = "registry.invalid/owner/homelab/runner-job:1.0.0";'),
   ]) {
     await assert.rejects(
-      configuredPins("https://registry.invalid", "owner", "homelab", async () => response),
+      configuredPins("https://registry.invalid", "owner", "homelab", async (url) => {
+        assert.equal(
+          url.pathname,
+          "/owner/iac/raw/branch/main/nixos/system/forgejo-homelab-runner.nix",
+        );
+        return response;
+      }),
       /Rocket runner/,
     );
   }

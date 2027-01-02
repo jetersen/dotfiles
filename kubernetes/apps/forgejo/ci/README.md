@@ -6,20 +6,20 @@ image with rootless Podman. Use `runner-rocket` for image builds and
 Use `[linux-docker, runner-kubernetes]` when a job needs the shared Docker
 backend or cluster network access.
 The [ScaledJob](scaledjob.yaml)
-and [dotfiles ScaledJob](dotfiles-scaledjob.yaml) define polling, concurrency,
+and [iac ScaledJob](dotfiles-scaledjob.yaml) define polling, concurrency,
 job lifetime, and rollout behavior;
 [runner.yaml](runner.yaml) and [dotfiles-runner.yaml](dotfiles-runner.yaml) define
 the executors.
 
-Use `dotfiles-nix` for dotfiles builds. The dedicated Rocket runner executes
+Use `dotfiles-nix` for NixOS builds in `jetersen/iac`. The dedicated Rocket runner executes
 jobs inside a NixOS container. The Kubernetes fallback uses a privileged Docker
 job for the Nix sandbox. Keep the workflow serialized because fallback jobs
 share a writable Nix store. Restrict both executors to trusted workflows.
 
-Dotfiles workers wait five seconds before claiming a job so the persistent Rocket
+The iac workers wait five seconds before claiming a job so the persistent Rocket
 runner gets the first opportunity. This is a preference, not strict runner
 priority; Kubernetes can claim an unclaimed job after the delay. Kubernetes-only
-dotfiles checks also incur the delay.
+iac checks also incur the delay.
 
 Keep each KEDA label query in sync with its runner configuration. Forgejo returns a
 waiting job when every label requested by the job is present in the query, so this
