@@ -45,13 +45,13 @@ spec:
               Content-Type: application/json
         inbox-alerts:
           http:
-            url: http://gotify.monitoring.svc.cluster.local:8080/message
+            url: https://gotify.svc.jetersen.dev/message
             headers:
               X-Gotify-Key: '{{ env "GOTIFY_ALERTS_TOKEN" }}'
               Content-Type: application/json
         inbox-activity:
           http:
-            url: http://gotify.monitoring.svc.cluster.local:8080/message
+            url: https://gotify.svc.jetersen.dev/message
             headers:
               X-Gotify-Key: '{{ env "GOTIFY_ACTIVITY_TOKEN" }}'
               Content-Type: application/json

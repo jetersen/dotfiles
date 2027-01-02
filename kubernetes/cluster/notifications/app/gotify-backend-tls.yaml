@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/backendtlspolicy_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: gotify
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: gotify
+      sectionName: https
+  validation:
+    hostname: gotify.svc.jetersen.dev
+    wellKnownCACertificates: System

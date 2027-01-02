@@ -31,7 +31,7 @@ spec:
               TZ: Europe/Copenhagen
               GOTIFY_SERVER_PORT: '8080'
               GOTIFY_SERVER_SSL_ENABLED: 'true'
-              # Envoy and the health probes still use HTTP on 8080.
+              # Keep the old listener for health checks during the HTTPS migration.
               GOTIFY_SERVER_SSL_REDIRECTTOHTTPS: 'false'
               GOTIFY_SERVER_SSL_PORT: '8443'
               GOTIFY_SERVER_SSL_CERTFILE: /etc/gotify/tls/tls.crt
@@ -87,7 +87,7 @@ spec:
         rules:
         - backendRefs:
           - identifier: app
-            port: 8080
+            port: 443
           timeouts:
             request: 0s
             backendRequest: 0s

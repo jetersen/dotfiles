@@ -4,6 +4,7 @@ namespace: monitoring
 resources:
   - lvm-storage.yaml
   - gotify-certificate.yaml
+  - gotify-backend-tls.yaml
   - gotify.yaml
   - gotify-auth.sops.yaml
   - chaski.yaml

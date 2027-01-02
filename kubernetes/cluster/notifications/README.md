@@ -39,9 +39,15 @@ Reload scripts or restart Home Assistant after changing the package. Update its
 - [Alert routing and intervals](../victoria-metrics/app/helmrelease.yaml)
 - [Chaski formatting, destinations, and activity filters](app/chaski.yaml)
 - [Flux event sources and authentication](events/)
-- [Gotify persistence](app/gotify.yaml)
+- [Gotify HTTPS and persistence](app/gotify.yaml)
 - [Home Assistant delivery](../../apps/home-assistant/home-assistant/notifications.yaml)
 - [Grafana dashboards](../grafana/app/)
+
+Chaski calls `https://gotify.svc.jetersen.dev` directly. [CoreDNS](../coredns/app/configmap.yaml)
+resolves that name to the Gotify Service inside the cluster. The [certificate](app/gotify-certificate.yaml)
+uses DNS-01 and requires no public address record. [Envoy](app/gotify-backend-tls.yaml)
+checks the same certificate when proxying the inbox. Gotify reloads renewed
+certificates through a pod restart, briefly interrupting the single replica.
 
 Chaski has bounded retries and no durable queue. Retries can duplicate inbox
 entries; Gotify only archives delivered messages. All components run in the
