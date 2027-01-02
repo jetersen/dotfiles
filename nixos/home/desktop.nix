@@ -29,50 +29,22 @@
   # Dux cycles through this flat directory. Keep the image binaries outside dotfiles.
   home.file."Pictures/Wallpapers".source =
     let
-      omarchy =
-        theme: file: hash:
+      github =
+        source: file: hash:
         pkgs.fetchurl {
-          url = "https://raw.githubusercontent.com/basecamp/omarchy/f4378f0de5b44d331ee943746a97872b718a6c18/themes/${theme}/backgrounds/${file}";
-          inherit hash;
-        };
-      landscape =
-        file: hash:
-        pkgs.fetchurl {
-          url = "https://raw.githubusercontent.com/zhichaoh/catppuccin-wallpapers/1023077979591cdeca76aae94e0359da1707a60e/landscapes/${file}";
+          url = "https://raw.githubusercontent.com/${source}${file}";
           inherit hash;
         };
     in
-    pkgs.linkFarm "wallpapers" {
-      "sunset-lake.png" =
-        omarchy "tokyo-night" "1-sunset-lake.png"
-          "sha256-Bt+5/OAp7DWttA6jk5KWd3wrFA0SMrWhaXsVBS1XU2I=";
-      "pawel-czerwinski.jpg" =
-        omarchy "tokyo-night" "2-pawel-czerwinski.jpg"
-          "sha256-acxN1KQHwH9VRgD549BP7AKTuMiF3dhR/lg+/C6ty1I=";
-      "milad-fakurian.jpg" =
-        omarchy "tokyo-night" "3-milad-fakurian.jpg"
-          "sha256-KGjGdDS84QmkhjpH838wJZb+Nt8zQwtQi3TIAMNo8lo=";
-      "waves.png" =
-        omarchy "catppuccin" "2-waves.png"
-          "sha256-VjGQ35WJvrLVEX1A2wLGSSMqtrw8Py622Xqfs1haDP0=";
-      "blue-eye.png" =
-        omarchy "catppuccin" "3-blue-eye.png"
-          "sha256-qVBE3eTe5GtQgW8TA4dTDc8js71CXqqSndMhzmP18Hw=";
-      "cosmic.jpg" =
-        omarchy "ethereal" "1-cosmic.jpg"
-          "sha256-DbAgl8jd06jAKdGLGORZStKJKLL6ZOveeTSZetd/m9A=";
-
-      "clearnight.jpg" = landscape "Clearnight.jpg" "sha256-scfoYBzVdRH4NytizwI938JFbfayeIdsne0FYCdsnfk=";
-      "cloudsnight.jpg" =
-        landscape "Cloudsnight.jpg" "sha256-jBv9iKBVQbgd1cmv+ubiJQH7qydRJZTShmwzEiJJcDA=";
-      "rainnight.jpg" = landscape "Rainnight.jpg" "sha256-rv5A1MY2NMg3whMXD3eHcL0AnUnosTuRPUbLxEOqV4I=";
-      "evening-sky.png" =
-        landscape "evening-sky.png" "sha256-ZYA0yj704yzbNy+o2Kf+XZliKd4uzUbScW0pMw4/aE0=";
-      "shaded-landscape.png" =
-        landscape "shaded_landscape.png" "sha256-EZmkN1HxI00/uS7PYU+/NN4sBzNNP901WJEET1G92to=";
-      "tropic-island-night.jpg" =
-        landscape "tropic_island_night.jpg" "sha256-Fm800h7CbEHqcPDL7oKSBSIpGBhEWLFS6ioV5qM0SVw=";
-    };
+    pkgs.linkFarm "wallpapers" (
+      import ./wallpapers.nix {
+        omarchy = github "basecamp/omarchy/f4378f0de5b44d331ee943746a97872b718a6c18/themes/";
+        catppuccin = github "zhichaoh/catppuccin-wallpapers/1023077979591cdeca76aae94e0359da1707a60e/landscapes/";
+        orangci = github "orangci/walls/f61033f92cc24c60aebd306e113eb2aacd498c0f/";
+        wallpaperBank = github "JaKooLit/Wallpaper-Bank/c5e1780c29adca428dc4ca2d970bd1a6a09f18f3/wallpapers/";
+        aesthetic = github "D3Ext/aesthetic-wallpapers/e34f05935c5b768f4c016b0893924d18ec1dba61/images/";
+      }
+    );
 
   # Dux hides non-default NoDisplay handlers from its Open With suggestions.
   xdg.desktopEntries."dev.duxlabs.shell.notepad" = {
