@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -12,7 +12,10 @@ function check(t, tool, installed, pinned = "2.3.4", outputText = undefined) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const bin = join(root, "bin");
   mkdirSync(bin);
-  symlinkSync("/usr/bin/awk", join(bin, "awk"));
+  symlinkSync(
+    execFileSync("sh", ["-c", "command -v awk"], { encoding: "utf8" }).trim(),
+    join(bin, "awk"),
+  );
   if (installed) {
     const output = outputText ?? `${tool} ${installed}`;
     writeFileSync(
