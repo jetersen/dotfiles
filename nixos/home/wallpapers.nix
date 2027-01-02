@@ -62,12 +62,8 @@
     wallpaperBank "Dynamic-Wallpapers/Dark/Dessert-Dark.png" "sha256-S9BZ75dGfJcjtWZ/2cbVikvzkeJImr1PDpO1YIoYjdY=";
   "eclipse-valley.jpeg" =
     wallpaperBank "Fantasy%20-%20Mountain%20Sky.jpeg" "sha256-ZCocQbbvYCj/T0doaHOaamI8n3GQTztNTO1CVzyRlGQ=";
-  "glacier-pass.png" =
-    wallpaperBank "Fantasy-IcyMountain.png" "sha256-VIocjzl6k2DmlH1JTjIM62QkdLz8vNwcvNDhkVVeoG8=";
   "lookout-tower.png" =
     wallpaperBank "Tower-Night.png" "sha256-l5bR2ZkpvhNnhI9cne7en72E9XvEN54GAf4hAjSPYvk=";
-  "moonlit-peaks.png" =
-    wallpaperBank "Fantasy-Landscape3.png" "sha256-lxoroElpdblnYl2uf47UXWwj3D8Se/59eU9aKMyO87Q=";
   "moonlit-waterfall.jpg" =
     wallpaperBank "StaryNightMoon.jpg" "sha256-bxvmFJ9lr+y5xdq+yHCzEOGxBndhjWxbaDhpEjFJNqo=";
   "mount-fuji.png" =
@@ -90,14 +86,10 @@
     wallpaperBank "Purple-sea-moon-stars.png" "sha256-43zZvFRKaJ885kU3Cqo4l3Z7N1Cuk0z3cGIvHKLtXTM=";
   "snow-valley.png" =
     wallpaperBank "Fantasy-Snow-Valley.png" "sha256-sk7/LnyvEak2L1mweczqNyPpy4knhvn+Ehwzb6IwLk8=";
-  "space-nebula.png" =
-    wallpaperBank "Space-Nebula.png" "sha256-tvIxwEV5M/EpL9MAFq3jrwdjHnqIkq1qZs92dfdEQIQ=";
   "violet-coast.png" =
     wallpaperBank "Dynamic-Wallpapers/Dark/Beach-Dark.png" "sha256-+A7fhuSBFrQ9vrgvSFLDxWihrWgDCLgeVoeLpjBnJD4=";
 
   "aurora.png" = aesthetic "aurora_v02.png" "sha256-WFKWj7pIWgHEeTp6XyYoOA9WPfMI33Tww0aIkQ0fzIo=";
-  "crescent-summit.jpg" =
-    aesthetic "minimal_landscape.jpg" "sha256-12MJwUIlodH9TmCNefLvSPlpbESUvRXCRc6nB7CnCys=";
   "neon-lights.jpg" =
     aesthetic "neon-lights.jpg" "sha256-aS8I7BJZTJWc200Hfy9YvO1fkx7/L01xrzanJbjyzZs=";
   "neon-portal.jpg" =
