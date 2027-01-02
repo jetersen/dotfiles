@@ -68,8 +68,6 @@ in
     wallpaperBank "Tower-Night.png" "sha256-l5bR2ZkpvhNnhI9cne7en72E9XvEN54GAf4hAjSPYvk=";
   "moonlit-waterfall.jpg" =
     wallpaperBank "StaryNightMoon.jpg" "sha256-bxvmFJ9lr+y5xdq+yHCzEOGxBndhjWxbaDhpEjFJNqo=";
-  "mount-fuji.png" =
-    wallpaperBank "Dynamic-Wallpapers/Dark/Fuji-Dark.png" "sha256-DmffQt6U0MsfXSVJzNpOYcLNH3KsSfDhwQMPXpNJjjU=";
   "mountain-halo.jpeg" =
     wallpaperBank "purple-circle-mountain.jpeg" "sha256-pTbBJzYGoRpoqBnPHHEihRMDFbdv93i+nx3qZMKAGrQ=";
   "mountain-lake.jpeg" =
