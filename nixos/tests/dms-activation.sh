@@ -37,6 +37,10 @@ repeat() {
 }
 activate
 jq -e --arg folder "$wallpapers" '.wallpaperPath == ($folder + "/clearnight.jpg")' "$session"
+jq -e '.currentThemeCategory == "registry" and .currentThemeName == "custom"
+  and (.customThemeFile | endswith("dms/themes/catppuccin/theme.json"))
+  and .registryThemeVariants.catppuccin.dark.accent == "mauve"
+  and .matugenScheme == "scheme-fidelity"' "$settings"
 jq -e '(.appIdSubstitutions | length > 1) and any(.barConfigs[0].leftWidgets[];
   .id? == "workspaceSwitcher" and .workspaceIndicatorStyle == "dots" and
   .showWorkspaceApps and .showOccupiedWorkspacesOnly) and
@@ -63,6 +67,15 @@ jq -e --arg folder "$wallpapers" '
 ' "$session"
 jq --arg path "$wallpapers/pawel-czerwinski.jpg" '.wallpaperPath = $path' "$session" > "$HOME/rotated"
 mv "$HOME/rotated" "$session"
+repeat
+echo '{"currentThemeCategory":"dynamic","currentThemeName":"dynamic","matugenSpec":"dms",
+       "matugenScheme":"scheme-expressive","customThemeFile":"/local/theme.json",
+       "registryThemeVariants":{"catppuccin":{"dark":{"accent":"blue"}}}}' > "$settings"
+activate
+jq -e '.currentThemeCategory == "dynamic" and .currentThemeName == "dynamic"
+  and .matugenScheme == "scheme-expressive" and .matugenSpec == "dms"
+  and .customThemeFile == "/local/theme.json"
+  and .registryThemeVariants.catppuccin.dark.accent == "blue"' "$settings"
 repeat
 cat > "$settings" <<'JSON'
 {"localSetting":{"keep":true},"motionDuration":2,"animationSpeed":0,"cornerRadius":12,"updaterHideWidget":true,
@@ -94,7 +107,7 @@ done
 jq -e '.localSetting.keep and .motionDuration == -1 and .radiusStrength == 0
   and .windSpeedUnit == "kmh" and .screenshotAnnotate == true
   and (has("animationSpeed") | not) and (has("cornerRadius") | not) and (has("updaterHideWidget") | not)
-  and (.customThemeFile | endswith("dms/themes/catppuccin/theme.json"))
+  and (has("currentThemeCategory") or has("currentThemeName") or has("matugenScheme") | not)
   and .barConfigs[0].screenPreferences == ["DP-1"] and .barConfigs[0].local == 17
   and .barConfigs[1] == {"id":"side","custom":42} and any(.appIdSubstitutions[]; .pattern=="my-app")
   and any(.notificationRules[]; .pattern=="custom-app")

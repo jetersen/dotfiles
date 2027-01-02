@@ -1,5 +1,9 @@
 . as $current
-| $overlay[0] as $managed
+# Seed Catppuccin on first use. Dux omits settings that match its own defaults,
+# so a missing theme or Matugen key in an existing file is also a user choice.
+| ($overlay[0] | if $current == {} then . else
+    del(.currentThemeCategory, .currentThemeName, .customThemeFile, .registryThemeVariants, .matugenScheme)
+  end) as $managed
 | del(.animationSpeed, .modalAnimationSpeed, .popoutAnimationSpeed, .syncComponentAnimationSpeeds, .cornerRadius, .updaterHideWidget)
 | . * $managed
 | .barConfigs = (
