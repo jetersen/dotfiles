@@ -1,0 +1,54 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  packageRules: [
+    {
+      description: "Keep Kubernetes and TrueNAS Technitium images aligned",
+      groupName: "Technitium",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["technitium/dns-server", "docker.io/technitium/dns-server"],
+    },
+    {
+      description: "Keep Flux charts and distribution updates together within the live compatibility gate",
+      groupName: "Flux",
+      matchDatasources: ["docker", "github-releases"],
+      matchPackageNames: ["/flux-operator/", "/flux-instance/", "controlplaneio-fluxcd/distribution"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
+    {
+      description: "Talos Group",
+      groupName: "Talos",
+      matchPackageNames: ["/siderolabs/talos/", "/siderolabs/installer/"],
+      matchDatasources: ["docker", "github-releases", "github-tags"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
+    {
+      description: "Kubernetes Group",
+      groupName: "Kubernetes",
+      matchPackageNames: [
+        "kubernetes/kubernetes",
+        "ghcr.io/siderolabs/kubelet",
+      ],
+      matchDatasources: ["docker", "github-releases"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
+    {
+      description: "VictoriaMetrics Group",
+      groupName: "VictoriaMetrics",
+      matchPackageNames: [
+        "/victoria-metrics/",
+        "/victoria-logs/",
+        "/victoria-logs-collector/",
+      ],
+      matchDatasources: ["docker"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
+  ],
+}

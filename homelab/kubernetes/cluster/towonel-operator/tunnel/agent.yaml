@@ -1,0 +1,28 @@
+apiVersion: towonel.io/v1alpha1
+kind: TowonelAgent
+metadata:
+  labels:
+    app.kubernetes.io/name: towonel-tunnel
+  name: towonel-system-homelab-b679ec58
+  namespace: towonel-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  mode: Managed
+  tunnelRef:
+    name: homelab
+    namespace: towonel-system
+  workload:
+    resources:
+      requests:
+        cpu: 10m
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: towonel-system-homelab-b679ec58
+  namespace: towonel-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+# Node autodiscovery is disabled; the connector does not need API credentials.
+automountServiceAccountToken: false

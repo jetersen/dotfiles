@@ -1,0 +1,96 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: forgejo-ci-docker
+spec:
+  selector:
+    app.kubernetes.io/name: forgejo-ci-docker
+  ports:
+    - name: docker
+      port: 2375
+      targetPort: 2375
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: forgejo-ci-docker
+spec:
+  serviceName: forgejo-ci-docker
+  replicas: 1
+  updateStrategy:
+    type: OnDelete
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: forgejo-ci-docker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: forgejo-ci-docker
+    spec:
+      serviceAccountName: forgejo-ci
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: docker
+          image: docker.io/library/docker:29.10.2-dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c
+          command:
+            - /bin/sh
+            - /config/docker-entrypoint.sh
+          env:
+            - name: DOCKER_TLS_CERTDIR
+              value: ""
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+            runAsNonRoot: false
+            privileged: true
+          startupProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - test -e /tmp/cache-ready && docker --host=tcp://127.0.0.1:2375 info
+            periodSeconds: 2
+            failureThreshold: 60
+          resources:
+            requests:
+              cpu: 100m
+              memory: 1Gi
+            limits:
+              # Include nested builds while leaving headroom for cluster services.
+              memory: 6Gi
+          volumeMounts:
+            - name: docker-data
+              mountPath: /var/lib/docker
+            - name: config
+              mountPath: /config
+              readOnly: true
+          readinessProbe:
+            exec:
+              command:
+                - docker
+                - --host=tcp://127.0.0.1:2375
+                - info
+            periodSeconds: 5
+            timeoutSeconds: 3
+      volumes:
+        - name: config
+          configMap:
+            name: forgejo-ci-config
+  volumeClaimTemplates:
+    # Initial size only: templates are immutable. Resize ordinal zero in docker-storage.yaml.
+    - metadata:
+        name: docker-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: openebs-lvm-thin
+        resources:
+          requests:
+            storage: 96Gi

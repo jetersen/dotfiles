@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external/siderolabs/talos/config.schema.json
+# Keep etcd peer and client addresses on the LAN when tailscale0 appears.
+# Talos defaults listenSubnets to advertisedSubnets when omitted.
+cluster:
+  etcd:
+    advertisedSubnets:
+      - 192.168.1.0/24

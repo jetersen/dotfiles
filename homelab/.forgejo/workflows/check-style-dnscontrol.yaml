@@ -1,0 +1,26 @@
+name: Code style (dnscontrol)
+on:
+  push:
+    branches: [main]
+    paths: ['infrastructure/dns/compat/**', 'infrastructure/dns/install.sh', 'infrastructure/dns/sync-compat-deps.py', '.ci/actions/check-go/**', '.editorconfig', '.forgejo/workflows/check-style-dnscontrol.yaml']
+  workflow_dispatch:
+concurrency:
+  group: code-style-dnscontrol-${{ forgejo.ref }}
+  cancel-in-progress: true
+jobs:
+  dnscontrol:
+    runs-on: linux-docker
+    timeout-minutes: 10
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check DNSControl replace directives
+        run: python3 infrastructure/dns/sync-compat-deps.py --check
+      - uses: ./.ci/actions/check-go
+        with:
+          directory: infrastructure/dns/compat
+      - name: Check compatibility build
+        run: |
+          bash infrastructure/dns/install.sh "$RUNNER_TEMP/dnscontrol-tools"
+          "$RUNNER_TEMP/dnscontrol-tools/dnscontrol" check --config infrastructure/dns/dnsconfig.js

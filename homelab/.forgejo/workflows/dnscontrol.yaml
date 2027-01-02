@@ -1,0 +1,55 @@
+name: DNSControl
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: dnscontrol
+  cancel-in-progress: false
+on:
+  push:
+    branches: [main]
+    paths: [infrastructure/dns/**, kubernetes/**, package.json, package-lock.json, biome.json, .forgejo/workflows/dnscontrol.yaml]
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: DNS runner
+        type: choice
+        default: runner-rocket
+        options: [runner-rocket, runner-kubernetes]
+      apply:
+        description: Apply the previewed DNS changes
+        type: boolean
+        default: false
+jobs:
+  reconcile:
+    runs-on: ${{ inputs.runner == 'runner-kubernetes' && 'runner-kubernetes' || 'runner-rocket' }}
+    timeout-minutes: 15
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts
+      - name: Check JavaScript style
+        run: npm run check:javascript
+      - name: Test DNS configuration and credentials
+        run: node --test infrastructure/dns/*.test.mjs
+      - uses: ./infrastructure/dns
+        with:
+          directory: ${{ runner.temp }}/dnscontrol-tools
+      - name: Validate all DNS views
+        run: |
+          "$RUNNER_TEMP/dnscontrol-tools/dnscontrol" check --config infrastructure/dns/dnsconfig.js
+      - name: Reconcile all DNS views
+        if: forgejo.ref == 'refs/heads/main' && forgejo.event_name != 'pull_request' && vars.DNSCONTROL_ENABLED == 'true'
+        env:
+          CF_API_TOKEN: ${{ secrets.DNSCONTROL_CF_API_TOKEN }}
+          UNIFI_API_KEY: ${{ secrets.DNSCONTROL_UNIFI_API_KEY }}
+          TECHNITIUM_TSIG_SECRET: ${{ secrets.DNSCONTROL_TECHNITIUM_TSIG_SECRET }}
+          APPLY_DNS: ${{ forgejo.event_name == 'push' || inputs.apply }}
+        run: |
+          set -euo pipefail
+          command=preview
+          if [ "$APPLY_DNS" = true ]; then command=push; fi
+          "$RUNNER_TEMP/dnscontrol-tools/dnscontrol" "$command" \
+            --config infrastructure/dns/dnsconfig.js \
+            --creds "!$PWD/infrastructure/dns/creds.mjs" --no-populate

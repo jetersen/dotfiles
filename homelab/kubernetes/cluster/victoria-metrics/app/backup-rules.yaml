@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmrule_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: application-backups
+spec:
+  groups:
+  - name: homelab.backups
+    rules:
+    - alert: ApplicationBackupFailed
+      expr: min by (namespace, policy) (kopiur_snapshotpolicy_last_backup_success) == 0
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: Latest Kopiur backup failed for {{ $labels.namespace }}/{{ $labels.policy }}
+    - alert: ApplicationBackupStale
+      expr: "(\n  time() - kopiur_policy_last_backup_success_timestamp_seconds > 108000\n  or\n  (label_replace(time() - homelab_kopiur_schedule_created, \"policy\", \"$1\", \"name\", \"(.*)\") > 108000\n   unless on (namespace, policy) kopiur_policy_last_backup_success_timestamp_seconds)\n)\nand on (namespace, policy)\n  label_replace(homelab_kopiur_schedule_suspended == 0, \"policy\", \"$1\", \"name\", \"(.*)\")"
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: No recent Kopiur backup for {{ $labels.namespace }}/{{ $labels.policy }}
+    - alert: ForgejoStopped
+      expr: max(kube_deployment_spec_replicas{namespace="forgejo",deployment="forgejo"}) == 0
+      for: 15m
+      labels:
+        severity: critical
+      annotations:
+        summary: Forgejo has been scaled to zero for 15 minutes
+        description: Check the failed backup job before resuming Forgejo. To resume,
+          remove the deployment's backup.jetersen.dev/forgejo-pause annotation
+          and scale Forgejo back to one replica.
+    - alert: BackupRepositoryUnavailable
+      expr: max by (namespace, name) (kopiur_resource_phase{kind="Repository",phase=~"Degraded|Failed"}) == 1
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: Kopiur repository {{ $labels.namespace }}/{{ $labels.name }} is unavailable
+    - alert: BackupMaintenanceFailed
+      expr: homelab_kopiur_maintenance_full_failures > 0 or homelab_kopiur_maintenance_quick_failures > 0
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: Kopiur maintenance failed for {{ $labels.namespace }}/{{ $labels.name }}
+    - alert: BackupMaintenanceStale
+      expr: '(time() - homelab_kopiur_maintenance_full_last_success_timestamp_seconds > 777600)
+
+        and on (namespace, name) (time() - homelab_kopiur_maintenance_created > 777600)'
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: No recent full Kopiur maintenance for {{ $labels.namespace }}/{{ $labels.name }}
+    - alert: BackupReplicationStale
+      expr: time() - homelab_kopiur_replication_last_success_timestamp_seconds > 108000
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: No successful offsite replication within 30 hours for {{ $labels.namespace }}/{{ $labels.name }}
+    - alert: BackupMonitoringMissing
+      expr: |
+        absent(homelab_kopiur_schedule_created{namespace="home-assistant",name="home-assistant-backup"})
+        or absent(homelab_kopiur_schedule_created{namespace="home-assistant",name="zigbee2mqtt-backup"})
+        or absent(homelab_kopiur_schedule_created{namespace="media",name="sonarr-backup"})
+        or absent(homelab_kopiur_schedule_created{namespace="forgejo",name="forgejo-backup"})
+        or absent(homelab_kopiur_schedule_created{namespace="photoprism",name="photoprism-state"})
+        or absent(homelab_kopiur_schedule_created{namespace="photoprism",name="photoprism-originals"})
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: A Kopiur backup schedule or its metrics are missing

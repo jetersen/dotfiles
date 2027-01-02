@@ -1,0 +1,30 @@
+name: Code style (csharp)
+on:
+  push:
+    branches: [main]
+    paths: ['**/*.cs', '**/*.csproj', '**/*.props', '**/*.targets', '**/global.json', '**/packages.lock.json', '**/NuGet.Config', '*.slnx', 'infrastructure/truenas/restore-provider.py', '.editorconfig', '.forgejo/workflows/check-style-csharp.yaml']
+  workflow_dispatch:
+concurrency:
+  group: code-style-csharp-${{ forgejo.ref }}
+  cancel-in-progress: true
+jobs:
+  csharp:
+    runs-on: linux-docker
+    timeout-minutes: 10
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # SDK upgrades must validate before the rebuilt runner is deployed.
+      - uses: https://github.com/actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Restore projects
+        run: |
+          python3 infrastructure/truenas/restore-provider.py
+          dotnet restore Homelab.slnx --locked-mode
+      - run: npm run check:csharp
+      - name: Validate C# changes
+        run: |
+          dotnet build infrastructure/truenas/Homelab.TrueNas.csproj --no-restore
+          dotnet run --project infrastructure/backup/tests/Backup.Tests.csproj --no-restore

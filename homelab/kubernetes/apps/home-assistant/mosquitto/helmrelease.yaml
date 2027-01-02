@@ -1,0 +1,180 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mosquitto
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  values:
+    mqttClients:
+      rocket: 63fbeebb-f107-4903-ab36-6104b9d802b0
+      framework: fbce0afd-c66f-4a56-b8aa-0e1561ac1837
+    defaultPodOptions:
+      imagePullSecrets:
+        - name: dhi-registry-auth
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 1883
+        runAsGroup: 1883
+        runAsNonRoot: true
+        fsGroup: 1883
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      mosquitto:
+        # A single broker owns the persisted message store.
+        strategy: Recreate
+        annotations:
+          secret.reloader.stakater.com/reload: mqtt-auth
+        initContainers:
+          password-file:
+            image:
+              repository: docker.io/library/busybox
+              tag: 1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+            command:
+              - sh
+              - -ec
+              - |
+                umask 077
+                cp /mqtt-auth/passwd /mosquitto/secrets/passwd
+                cp /mosquitto/config/acl /mosquitto/secrets/acl
+                chmod 0600 /mosquitto/secrets/passwd /mosquitto/secrets/acl
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 32Mi
+        containers:
+          app:
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+            probes:
+              startup:
+                enabled: true
+                type: TCP
+                port: 1883
+                spec:
+                  periodSeconds: 2
+                  failureThreshold: 30
+              readiness:
+                enabled: true
+                type: TCP
+                port: 1883
+            resources:
+              requests:
+                cpu: 5m
+            image:
+              repository: dhi.io/eclipse-mosquitto
+              tag: 2.1.4-debian13@sha256:f95fd12b6538fcb88e739c40fe143f47a33ff114093ed220ad7739b638bcbd0c
+    service:
+      app:
+        controller: mosquitto
+        type: ClusterIP
+        ports:
+          mqtt: { port: 1883, protocol: TCP, targetPort: 1883 }
+          websocket: { port: 9001, protocol: TCP, targetPort: 9001 }
+    persistence:
+      config:
+        type: configMap
+        name: mosquitto
+        advancedMounts:
+          mosquitto:
+            app:
+              - path: /mosquitto/config
+            password-file:
+              - path: /mosquitto/config
+                readOnly: true
+      data:
+        existingClaim: mosquitto-lvm
+        type: persistentVolumeClaim
+        advancedMounts:
+          mosquitto:
+            app:
+              - path: /mosquitto/data
+      passwd:
+        # Secret projections remain root-owned; copy as the broker UID at startup.
+        type: secret
+        name: mqtt-auth
+        defaultMode: 288 # 0440; fsGroup permits the non-root init container to read it.
+        advancedMounts:
+          mosquitto:
+            password-file:
+              - path: /mqtt-auth
+                readOnly: true
+      private-passwd:
+        type: emptyDir
+        medium: Memory
+        advancedMounts:
+          mosquitto:
+            password-file:
+              - path: /mosquitto/secrets
+            app:
+              - path: /mosquitto/secrets
+                readOnly: true
+    configMaps:
+      config:
+        data:
+          mosquitto.conf: |
+            persistence true
+            persistence_location /mosquitto/data
+            log_dest stdout
+            allow_anonymous false
+            password_file /mosquitto/secrets/passwd
+            acl_file /mosquitto/secrets/acl
+            listener 1883
+            listener 9001
+            protocol websockets
+          acl: |
+            user mqtt
+            topic readwrite #
+
+            user home-assistant
+            topic readwrite #
+            topic deny +/button/update/command
+
+            user nixos-deploy-ci
+            topic write framework/button/update/command
+            topic write rocket/button/update/command
+
+            {{ range $host, $deviceId := .Values.mqttClients }}
+            user pc2mqtt-{{ $host }}
+            topic write {{ $host }}/state
+            topic write {{ $host }}/binary_sensor/availability
+            topic write {{ $host }}/deployment/state
+            topic write {{ $host }}/storage/state
+            topic write homeassistant/sensor/{{ $deviceId }}/{{ $host }}_storage_free/config
+            topic write homeassistant/binary_sensor/{{ $deviceId }}/{{ $host }}_storage_low/config
+            topic write {{ $host }}/audio/volume/state
+            topic write homeassistant/number/{{ $deviceId }}/{{ $host }}_speaker_volume/config
+            topic read {{ $host }}/audio/volume/set
+            topic read {{ $host }}/audio/volume/limit
+            topic read {{ $host }}/audio/volume/get
+            topic read {{ $host }}/audio/music/set
+            {{ if eq $host "rocket" }}
+            topic read {{ $host }}/audio/music/launch
+            topic write {{ $host }}/audio/music/launch/state
+            {{ end }}
+            topic write homeassistant/binary_sensor/{{ $deviceId }}/{{ $host }}_sensor_power/config
+            topic write homeassistant/sensor/{{ $deviceId }}/{{ $host }}_deployment/config
+            topic write homeassistant/sensor/{{ $deviceId }}/{{ $host }}_deployed_revision/config
+            topic write homeassistant/binary_sensor/{{ $deviceId }}/{{ $host }}_reboot_required/config
+            topic write homeassistant/button/{{ $deviceId }}/{{ $host }}_button_shutdown/config
+            topic write homeassistant/button/{{ $deviceId }}/{{ $host }}_button_reboot/config
+            topic read {{ $host }}/button/shutdown/command
+            topic read {{ $host }}/button/reboot/command
+            topic read {{ $host }}/button/update/command
+            {{ end }}

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-action.json
+name: Set up Pulumi
+description: Install the pinned Pulumi CLI for TrueNAS workflows
+runs:
+  using: composite
+  steps:
+    - uses: https://github.com/pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
+      with:
+        pulumi-version: 3.283.0

@@ -1,0 +1,22 @@
+name: Check Renovate operator
+on:
+  push:
+    branches: [main]
+    paths: ['infrastructure/renovate/operator/**', 'infrastructure/renovate/worker/sync-source.py', 'kubernetes/apps/renovate/app/source.yaml', '.forgejo/workflows/check-renovate-operator.yaml']
+jobs:
+  check:
+    runs-on: runner-rocket
+    timeout-minutes: 30
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 infrastructure/renovate/worker/sync-source.py operator --check
+      - run: bash .ci/setup-podman.sh
+        if: forgejo.event_name == 'pull_request'
+      - name: Apply the operator patch, run Go tests and build the candidate image
+        if: forgejo.event_name == 'pull_request'
+        run: |
+          image="renovate-operator:validate-${GITHUB_SHA}-${GITHUB_RUN_ID}"
+          trap 'podman-remote image rm "$image" > /dev/null 2>&1 || true' EXIT
+          podman-remote build --format oci --ignorefile infrastructure/renovate/operator/Dockerfile.dockerignore -f infrastructure/renovate/operator/Dockerfile -t "$image" .

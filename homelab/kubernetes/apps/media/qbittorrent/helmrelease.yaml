@@ -1,0 +1,205 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# qBittorrent starts after the native VPN sidecar passes its startup probe.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: qbittorrent
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  values:
+    defaultPodOptions:
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+        - 127.0.0.1
+      securityContext:
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      qbittorrent:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: ghcr.io/home-operations/qbittorrent
+              tag: 5.3.2@sha256:521b3d7d413eef94113ae9fde15c7589fc83480754a279d2da87d45b4d8b53f3
+            env:
+              TZ: Europe/Copenhagen
+            # Set per container: the VPN sidecar needs root to manage its firewall.
+            securityContext: &nonroot
+              runAsUser: 568
+              runAsGroup: 568
+              runAsNonRoot: true
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+            probes:
+              liveness:
+                enabled: true
+                type: TCP
+              readiness:
+                enabled: true
+                type: TCP
+              startup:
+                enabled: true
+                type: TCP
+                spec:
+                  failureThreshold: 60
+                  periodSeconds: 10
+            resources:
+              requests:
+                cpu: 25m
+                memory: 256Mi
+              limits:
+                memory: 2Gi
+        initContainers:
+          config:
+            resources:
+              requests:
+                cpu: 10m
+            image:
+              repository: docker.io/library/busybox
+              tag: 1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+            command:
+              - sh
+              - -ec
+              - |
+                mkdir -p /config/qBittorrent
+                if [ ! -f /config/qBittorrent/qBittorrent.conf ]; then
+                  cp /defaults/qBittorrent.conf /config/qBittorrent/qBittorrent.conf
+                fi
+            securityContext: *nonroot
+          vpn:
+            restartPolicy: Always
+            image:
+              repository: docker.io/qmcgaw/gluetun
+              tag: v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6
+            env:
+              TZ: Europe/Copenhagen
+              # The supplied Proton config pins an endpoint; use it directly.
+              VPN_SERVICE_PROVIDER: custom
+              VPN_TYPE: wireguard
+              WIREGUARD_IMPLEMENTATION: kernelspace
+              VPN_PORT_FORWARDING: 'on'
+              VPN_PORT_FORWARDING_PROVIDER: protonvpn
+              FIREWALL_INPUT_PORTS: '8080'
+              # Return traffic to Envoy pods and the node must stay on the cluster network.
+              FIREWALL_OUTBOUND_SUBNETS: 172.22.0.0/16,192.168.1.10/32
+              VPN_PORT_FORWARDING_UP_COMMAND: '/bin/sh /hooks/port-forward.sh {{ "{{PORT}}" }} tun0'
+              VPN_PORT_FORWARDING_DOWN_COMMAND: /bin/sh /hooks/port-forward.sh 0 lo
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                add:
+                - NET_ADMIN
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                    - /gluetun-entrypoint
+                    - healthcheck
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                    - /gluetun-entrypoint
+                    - healthcheck
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+            resources:
+              requests:
+                cpu: 25m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+    service:
+      app:
+        controller: qbittorrent
+        ports:
+          http:
+            port: 8080
+    route:
+      app:
+        hostnames:
+        - qbittorrent.jetersen.dev
+        parentRefs:
+        - name: envoy-proxy
+          namespace: kube-system
+          sectionName: https
+        rules:
+        - backendRefs:
+          - identifier: app
+            port: 8080
+    persistence:
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          qbittorrent:
+            app:
+            - path: /tmp
+      config:
+        existingClaim: qbittorrent-lvm
+        type: persistentVolumeClaim
+        advancedMounts:
+          qbittorrent:
+            app:
+            - path: /config
+            config:
+            - path: /config
+      data:
+        type: persistentVolumeClaim
+        existingClaim: media-data
+        advancedMounts:
+          qbittorrent:
+            app:
+            - path: /data
+      wireguard:
+        type: secret
+        name: qbittorrent-wireguard
+        defaultMode: 256
+        advancedMounts:
+          qbittorrent:
+            vpn:
+            - path: /gluetun/wireguard
+              readOnly: true
+      defaults:
+        type: configMap
+        name: qbittorrent-defaults
+        advancedMounts:
+          qbittorrent:
+            config:
+            - path: /defaults
+              readOnly: true
+            vpn:
+            - path: /hooks
+              readOnly: true
+      vpn-state:
+        type: emptyDir
+        advancedMounts:
+          qbittorrent:
+            vpn:
+            - path: /gluetun
+      tun:
+        type: hostPath
+        hostPath: /dev/net/tun
+        hostPathType: CharDevice
+        advancedMounts:
+          qbittorrent:
+            vpn:
+            - path: /dev/net/tun

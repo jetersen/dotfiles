@@ -1,0 +1,8 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: kromgo
+spec:
+  ref:
+    tag: 0.16.4
+  url: oci://ghcr.io/home-operations/charts/kromgo

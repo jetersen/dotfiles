@@ -1,0 +1,144 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: forgejo
+spec:
+  releaseName: forgejo
+  chartRef:
+    kind: OCIRepository
+    name: forgejo
+  values:
+    replicaCount: 1
+    strategy:
+      type: Recreate
+    image:
+      registry: code.forgejo.org
+      repository: forgejo/forgejo
+      tag: 17.0.5-rootless
+      rootless: true
+    serviceAccount:
+      create: true
+      automountServiceAccountToken: false
+    podSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      runAsNonRoot: true
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+    containerSecurityContext:
+      readOnlyRootFilesystem: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      runAsNonRoot: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: [ALL]
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 2Gi
+    persistence:
+      enabled: true
+      create: false
+      claimName: forgejo-local-lvm
+    extraVolumes:
+      - name: nas
+        persistentVolumeClaim:
+          claimName: forgejo-nas
+    extraVolumeMounts:
+      - name: nas
+        mountPath: /mnt/nas
+    httpRoute:
+      enabled: true
+      hostnames: [forgejo.jetersen.dev]
+      parentRefs:
+        - name: envoy-proxy
+          namespace: kube-system
+          sectionName: https
+      matches:
+        timeouts:
+          request: 0s
+          backendRequest: 0s
+    service:
+      ssh:
+        port: 22
+    tcpRoute:
+      enabled: true
+      parentRefs:
+        - name: envoy-proxy
+          namespace: kube-system
+          sectionName: forgejo-ssh
+    gitea:
+      oauth:
+        - name: GitHub
+          provider: github
+          existingSecret: forgejo-github-oauth
+          scopes: user:email
+      admin:
+        existingSecret: forgejo-admin
+        email: me@jetersen.dev
+        passwordMode: initialOnlyRequireReset
+      config:
+        APP_NAME: Forgejo
+        RUN_MODE: prod
+        actions:
+          LOG_RETENTION_DAYS: 90
+        server:
+          DOMAIN: forgejo.jetersen.dev
+          ROOT_URL: https://forgejo.jetersen.dev/
+          APP_DATA_PATH: /data/gitea
+          SSH_DOMAIN: forgejo.jetersen.dev
+          SSH_PORT: 22
+          SSH_LISTEN_PORT: 2222
+          LFS_START_SERVER: true
+          OFFLINE_MODE: true
+        database:
+          DB_TYPE: sqlite3
+          PATH: /data/gitea/forgejo.db
+          SQLITE_JOURNAL_MODE: WAL
+        cache:
+          ADAPTER: twoqueue
+          HOST: '{"size":100,"recent_ratio":0.25,"ghost_ratio":0.5}'
+        session:
+          PROVIDER: db
+          COOKIE_SECURE: true
+        oauth2_client:
+          ENABLE_AUTO_REGISTRATION: false
+          ACCOUNT_LINKING: login
+        openid:
+          ENABLE_OPENID_SIGNIN: false
+          ENABLE_OPENID_SIGNUP: false
+        queue:
+          TYPE: level
+          DATADIR: /data/gitea/queues
+        indexer:
+          ISSUE_INDEXER_PATH: /data/gitea/indexers/issues.bleve
+          REPO_INDEXER_PATH: /data/gitea/indexers/repos.bleve
+        repository:
+          ROOT: /mnt/nas/repositories
+          DEFAULT_BRANCH: main
+          ENABLE_PUSH_CREATE_USER: true
+        repository.pull-request:
+          # Strict fast-forward preserves the tested commit and its committer.
+          DEFAULT_MERGE_STYLE: fast-forward-only
+          DEFAULT_UPDATE_STYLE: rebase
+        repository.signing:
+          DEFAULT_TRUST_MODEL: committer
+        storage:
+          STORAGE_TYPE: local
+          PATH: /mnt/nas
+        security:
+          INSTALL_LOCK: true
+          LOGIN_REMEMBER_DAYS: 365
+        service:
+          DISABLE_REGISTRATION: true
+          REQUIRE_SIGNIN_VIEW: false
+        webhook:
+          ALLOWED_HOST_LIST: external,webhook-receiver.flux-system.svc.cluster.local,webhook.jetersen.dev,renovate-webhook.jetersen.dev
+        log:
+          MODE: console

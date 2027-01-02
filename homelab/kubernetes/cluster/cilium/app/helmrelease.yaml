@@ -1,0 +1,108 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cilium
+  namespace: kube-system
+spec:
+  chartRef:
+    name: cilium
+    kind: OCIRepository
+  values:
+    # Match the LAN underlay instead of auto-detecting the Tailscale TUN MTU.
+    MTU: 1500
+    cni:
+      exclusive: false
+      resources:
+        limits:
+          cpu: null
+    resources:
+      requests:
+        cpu: 100m
+    initResources:
+      requests:
+        cpu: 10m
+    autoDirectNodeRoutes: true
+    bpf:
+      # Use host routing for correct MTU handling when forwarding into Tailscale TUN.
+      hostLegacyRouting: true
+      masquerade: true
+      # Preserve service load-balancing behavior independently of Gateway API.
+      lbAlgorithmAnnotation: true
+      # Permit only the IoT tag used by Home Assistant's Multus attachment.
+      vlanBypass: [20]
+    bgp:
+      enabled: false
+    endpointRoutes:
+      enabled: true
+    # No L7 policies use the embedded Envoy proxy.
+    l7Proxy: false
+    envoy:
+      enabled: false
+    envoyConfig:
+      enabled: false
+    hubble:
+      enabled: false
+    ipam:
+      mode: kubernetes
+    egressGateway:
+      enabled: false
+    # Envoy Gateway owns the application's Gateway; this controller is unused.
+    gatewayAPI:
+      enabled: false
+    socketLB:
+      hostNamespaceOnly: true
+    tls:
+      secretsNamespace:
+        create: false
+        name: kube-system
+    ipv4NativeRoutingCIDR: 172.22.0.0/16
+    ipv6:
+      enabled: true
+    ipv6NativeRoutingCIDR: 2a13:e747:b7be:2200::/56
+    enableIPv6Masquerade: false
+    kubeProxyReplacement: true
+    kubeProxyReplacementHealthzBindAddr: 0.0.0.0:10256
+    l2announcements:
+      enabled: true
+    loadBalancer:
+      algorithm: maglev
+      mode: dsr
+    localRedirectPolicy: true
+    operator:
+      enabled: true
+      replicas: 1
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+      resources:
+        requests:
+          cpu: 10m
+    rollOutCiliumPods: true
+    routingMode: native
+    securityContext:
+      capabilities:
+        ciliumAgent:
+          - CHOWN
+          - KILL
+          - NET_ADMIN
+          - NET_RAW
+          - IPC_LOCK
+          - SYS_ADMIN
+          - SYS_RESOURCE
+          - DAC_OVERRIDE
+          - FOWNER
+          - SETGID
+          - SETUID
+        cleanCiliumState:
+          - NET_ADMIN
+          - SYS_ADMIN
+          - SYS_RESOURCE
+    cgroup:
+      autoMount:
+        enabled: false
+      hostRoot: /sys/fs/cgroup
+    k8sServiceHost: localhost
+    k8sServicePort: 7445

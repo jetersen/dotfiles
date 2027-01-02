@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-logs
+spec:
+  releaseName: victoria-logs-single
+  chartRef:
+    kind: OCIRepository
+    name: victoria-logs-single
+  values:
+    serviceAccount:
+      create: true
+      automountToken: false
+    server:
+      vmServiceScrape:
+        enabled: true
+      retentionPeriod: 90d
+      persistentVolume:
+        enabled: true
+        existingClaim: server-volume-victoria-logs-single-server-0-lvm
+      resources:
+        requests:
+          cpu: 20m
+          memory: 256Mi
+        limits:
+          memory: 1Gi

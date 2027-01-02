@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmprobe_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: nas-tcp
+spec:
+  jobName: nas-tcp
+  module: tcp_connect
+  interval: 2m
+  scrapeTimeout: 10s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      targets:
+      - 192.168.1.2:443
+      - 192.168.1.2:2049
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmprobe_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: technitium-dns
+spec:
+  jobName: technitium-dns
+  module: dns_udp
+  interval: 2m
+  scrapeTimeout: 10s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      targets:
+      - technitium-dns.technitium.svc.cluster.local:53
+      - 192.168.1.21:53
+      - 192.168.1.2:53
+      - 192.168.1.1:53
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmprobe_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: dns-recursion-udp
+spec:
+  jobName: dns-recursion-udp
+  module: dns_recursion_udp
+  interval: 2m
+  scrapeTimeout: 10s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      targets:
+      - 192.168.1.21:53
+      - 192.168.1.2:53
+      - 192.168.1.1:53
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmprobe_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: dns-recursion-tcp
+spec:
+  jobName: dns-recursion-tcp
+  module: dns_recursion_tcp
+  interval: 2m
+  scrapeTimeout: 10s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      targets:
+      - 192.168.1.21:53
+      - 192.168.1.2:53
+      - 192.168.1.1:53

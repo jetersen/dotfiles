@@ -1,0 +1,71 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kromgo
+spec:
+  releaseName: kromgo
+  chartRef:
+    kind: OCIRepository
+    name: kromgo
+  values:
+    fullnameOverride: kromgo
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+    config:
+      prometheus: http://vmsingle-vm.monitoring.svc.cluster.local:8428
+      gallery:
+        enabled: false
+      cache:
+        enabled: false
+      badges:
+        - id: node
+          query: >-
+            (max by (os_image, kubelet_version) (timestamp(kube_node_info{node="talos01"}) and on(node) (kube_node_status_condition{node="talos01",condition="Ready",status="true"}
+            == 1))) and on() (count(max by (os_image, kubelet_version) (timestamp(kube_node_info{node="talos01"})
+            and on(node) (kube_node_status_condition{node="talos01",condition="Ready",status="true"} == 1))) ==
+            1)
+        - id: cilium
+          query: >-
+            (max by (image_spec) (timestamp(kube_pod_container_info{namespace="kube-system",container="cilium-agent"})
+            and on(namespace,pod,container) (kube_pod_container_status_ready{namespace="kube-system",container="cilium-agent"}
+            == 1))) and on() (count(max by (image_spec) (timestamp(kube_pod_container_info{namespace="kube-system",container="cilium-agent"})
+            and on(namespace,pod,container) (kube_pod_container_status_ready{namespace="kube-system",container="cilium-agent"}
+            == 1))) == 1)
+        - id: envoy
+          query: >-
+            (max by (image_spec) (timestamp(kube_pod_container_info{namespace="kube-system",container="envoy-gateway"})
+            and on(namespace,pod,container) (kube_pod_container_status_ready{namespace="kube-system",container="envoy-gateway"}
+            == 1))) and on() (count(max by (image_spec) (timestamp(kube_pod_container_info{namespace="kube-system",container="envoy-gateway"})
+            and on(namespace,pod,container) (kube_pod_container_status_ready{namespace="kube-system",container="envoy-gateway"}
+            == 1))) == 1)
+        - id: flux
+          query: >-
+            (max by (revision) (timestamp(flux_instance_info{name="flux",exported_namespace="flux-system",ready="True"})))
+            and on() (count(max by (revision) (timestamp(flux_instance_info{name="flux",exported_namespace="flux-system",ready="True"})))
+            == 1)
+        - id: flux-operator
+          query: >-
+            (max by (image_spec) (timestamp(kube_pod_container_info{namespace="flux-system",container="manager",pod=~"flux-operator-[a-z0-9]+-[a-z0-9]+"})
+            and on(namespace,pod,container) (kube_pod_container_status_ready{namespace="flux-system",container="manager"}
+            == 1))) and on() (count(max by (image_spec) (timestamp(kube_pod_container_info{namespace="flux-system",container="manager",pod=~"flux-operator-[a-z0-9]+-[a-z0-9]+"})
+            and on(namespace,pod,container) (kube_pod_container_status_ready{namespace="flux-system",container="manager"}
+            == 1))) == 1)
+        - id: cert-manager
+          query: >-
+            (max by (image_spec) (timestamp(kube_pod_container_info{namespace="cert-manager",container="cert-manager-controller"})
+            and on(namespace,pod,container) (kube_pod_container_status_ready{namespace="cert-manager",container="cert-manager-controller"}
+            == 1))) and on() (count(max by (image_spec) (timestamp(kube_pod_container_info{namespace="cert-manager",container="cert-manager-controller"})
+            and on(namespace,pod,container) (kube_pod_container_status_ready{namespace="cert-manager",container="cert-manager-controller"}
+            == 1))) == 1)
+    httpRoute:
+      enabled: true
+      hostnames:
+        - upgrade-versions.jetersen.dev
+      parentRefs:
+        - name: envoy-proxy
+          namespace: kube-system
+          sectionName: https

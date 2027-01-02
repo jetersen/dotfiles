@@ -1,0 +1,138 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: technitium
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  values:
+    defaultPodOptions:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+        # Retain privileged-port protection despite the runtime's default of 0.
+        sysctls:
+          - name: net.ipv4.ip_unprivileged_port_start
+            value: "1024"
+    controllers:
+      technitium:
+        strategy: Recreate
+        pod:
+          terminationGracePeriodSeconds: 10
+        containers:
+          app:
+            image:
+              repository: docker.io/technitium/dns-server
+              tag: 15.6.2@sha256:eb48ac5c135f4ab936b536f74f853d53e15ab39ef37fdbc9598a089b90d9f245
+            env:
+              DNS_SERVER_DOMAIN: dns.technitium.lan.jetersen.dev
+              DNS_SERVER_ADMIN_PASSWORD_FILE: /run/secrets/admin/password
+              DNS_SERVER_WEB_SERVICE_HTTP_PORT: "5380"
+              DNS_SERVER_WEB_SERVICE_HTTPS_PORT: "53443"
+              DNS_SERVER_WEB_SERVICE_ENABLE_HTTPS: "false"
+              DNS_SERVER_WEB_SERVICE_HTTP_TO_TLS_REDIRECT: "false"
+              DNS_SERVER_RECURSION: UseSpecifiedNetworkACL
+              # Include the delegated LAN IPv6 prefix; private-only recursion rejects it.
+              # Update this prefix together with UniFi IPv6 DNS after ISP renumbering.
+              DNS_SERVER_RECURSION_NETWORK_ACL: >-
+                10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10,
+                169.254.0.0/16, fc00::/7, fe80::/10, 2a13:e747:b7be:9100::/64
+              DNS_SERVER_FORWARDERS: tls://security.cloudflare-dns.com (1.1.1.2), tls://security.cloudflare-dns.com (1.0.0.2)
+              DNS_SERVER_FORWARDER_PROTOCOL: Tls
+              DNS_SERVER_ENABLE_BLOCKING: "true"
+              DNS_SERVER_LOG_USING_LOCAL_TIME: "true"
+              DNS_SERVER_BLOCK_LIST_URLS: >-
+                https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt,
+                https://adguardteam.github.io/HostlistsRegistry/assets/filter_2.txt,
+                https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/fakenews-gambling/hosts,
+                https://v.firebog.net/hosts/Easylist.txt,
+                https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket: { port: 1053 }
+                  initialDelaySeconds: 30
+                  periodSeconds: 30
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket: { port: 1053 }
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+            resources:
+              requests: { cpu: 50m, memory: 128Mi }
+              limits: { memory: 512Mi }
+    service:
+      dns:
+        controller: technitium
+        type: LoadBalancer
+        externalTrafficPolicy: Cluster
+        ipFamilyPolicy: RequireDualStack
+        ipFamilies: [IPv4, IPv6]
+        annotations:
+          lbipam.cilium.io/ips: 192.168.1.21,fde2:b84e:c4cd:1::1001
+        ports:
+          # Configure Technitium's persisted DNS endpoints for port 1053.
+          dns-tcp: { port: 53, protocol: TCP, targetPort: 1053 }
+          dns-udp: { port: 53, protocol: UDP, targetPort: 1053 }
+          https-cluster: { port: 53443, protocol: TCP, targetPort: 53443 }
+      app:
+        controller: technitium
+        ports:
+          http: { port: 5380, targetPort: 5380 }
+    route:
+      app:
+        hostnames: [dns.jetersen.dev]
+        parentRefs:
+          - name: envoy-proxy
+            namespace: kube-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: 5380
+    persistence:
+      config:
+        existingClaim: technitium-lvm
+        type: persistentVolumeClaim
+        advancedMounts:
+          technitium:
+            app:
+              - path: /etc/dns
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          technitium:
+            app:
+              - path: /tmp
+      logs:
+        type: emptyDir
+        advancedMounts:
+          technitium:
+            app:
+              - path: /var/log/technitium
+      admin:
+        type: secret
+        name: technitium-auth
+        advancedMounts:
+          technitium:
+            app:
+              - path: /run/secrets/admin
+                readOnly: true

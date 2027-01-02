@@ -1,0 +1,26 @@
+log:
+  level: info
+runner:
+  capacity: 1
+  timeout: 90m
+  shutdown_timeout: 1m
+  labels:
+    - dotfiles-nix:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.25.0@sha256:90d78dc9c5dbb2f068ebbf410918acf74f31e20248d95fd94a88d46d98eb3b13
+    - linux-docker:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.25.0@sha256:90d78dc9c5dbb2f068ebbf410918acf74f31e20248d95fd94a88d46d98eb3b13
+    - runner-kubernetes:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.25.0@sha256:90d78dc9c5dbb2f068ebbf410918acf74f31e20248d95fd94a88d46d98eb3b13
+  envs:
+    DOCKER_HOST: tcp://docker:2375
+cache:
+  enabled: false
+container:
+  docker_host: tcp://forgejo-ci-docker:2375
+  options: --add-host=docker:host-gateway --dns-option=ndots:1 --dns-search=.
+  # Nix's bootstrap sandbox probe needs an unmasked /proc. Runner 13 loses the
+  # empty mask lists from systempaths=unconfined while merging Docker options.
+  privileged: true
+  valid_volumes:
+    - dotfiles-nix-cache
+  force_pull: true
+# Docker execution still stages action sources in the runner's writable directory.
+host:
+  workdir_parent: /data/workspace

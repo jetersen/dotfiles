@@ -1,0 +1,217 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/repository_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Repository
+metadata:
+  name: sonarr-backup
+spec:
+  backend:
+    filesystem:
+      path: /mnt/nas-repository
+      volume:
+        pvc:
+          name: sonarr-nas-backup
+  encryption:
+    passwordSecretRef:
+      name: sonarr-kopia-nas
+      key: KOPIA_PASSWORD
+  mode: ReadWrite
+  moverDefaults:
+    securityContext:
+      runAsUser: 0
+      runAsGroup: 0
+      runAsNonRoot: false
+    cache:
+      capacity: 1Gi
+  maintenance:
+    enabled: true
+    mover:
+      cache:
+        mode: Persistent
+    takeoverPolicy: Force
+    schedule:
+      quick:
+        cron: 20 4 * * *
+        jitter: 0s
+      full:
+        cron: 20 4 * * 0
+        jitter: 0s
+      timezone: Etc/UTC
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/repository_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Repository
+metadata:
+  name: sonarr-offsite
+spec:
+  backend:
+    s3:
+      bucket: jetersen-homelab-kopia
+      prefix: applications/sonarr/
+      endpoint: s3.de.io.cloud.ovh.net
+      region: de
+      auth:
+        secretRef:
+          name: sonarr-kopia
+  encryption:
+    passwordSecretRef:
+      name: sonarr-kopia
+      key: KOPIA_PASSWORD
+  mode: ReadOnly
+  moverDefaults:
+    securityContext:
+      runAsUser: 0
+      runAsGroup: 0
+      runAsNonRoot: false
+    cache:
+      capacity: 1Gi
+  maintenance:
+    enabled: false
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/snapshotpolicy_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: sonarr-backup
+spec:
+  repository:
+    kind: Repository
+    name: sonarr-backup
+  identity:
+    username: sonarr
+    hostname: homelab
+  sources:
+    - pvc:
+        name: sonarr-backup-exports-lvm
+      sourcePathOverride: /data
+  copyMethod: Direct
+  defaultDeletionPolicy: Delete
+  adoption: Ignore
+  retention:
+    keepLatest: 3
+    keepHourly: 0
+    keepDaily: 0
+    keepWeekly: 0
+    keepMonthly: 0
+    keepAnnual: 0
+  files:
+    ignoreRules: []
+    ignoreCacheDirs: false
+  extraArgs:
+    - --inherit=false
+    - --clear-ignore
+    - --clear-dot-ignore
+    - --keep-latest=2147483647
+    - --keep-hourly=0
+    - --keep-daily=0
+    - --keep-weekly=0
+    - --keep-monthly=0
+    - --keep-annual=0
+  errorHandling:
+    failFast: true
+  hooks:
+    beforeSnapshot:
+      - runJob:
+          timeout: 5m
+          jobSpec:
+            backoffLimit: 0
+            activeDeadlineSeconds: 240
+            template:
+              spec:
+                automountServiceAccountToken: false
+                restartPolicy: Never
+                securityContext:
+                  runAsUser: 0
+                  runAsGroup: 0
+                  seccompProfile:
+                    type: RuntimeDefault
+                containers:
+                  - name: export
+                    image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.3@sha256:2cd2ca623b67bf5e6b5a04b9c648f3b74833cec2efe034c0d889df20b2c7468a
+                    args:
+                      - sonarr
+                    securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                        drop:
+                          - ALL
+                    resources:
+                      requests:
+                        cpu: 50m
+                        memory: 64Mi
+                      limits:
+                        memory: 512Mi
+                    volumeMounts:
+                      - name: config
+                        mountPath: /config
+                        readOnly: true
+                      - name: exports
+                        mountPath: /exports
+                      - name: temporary
+                        mountPath: /tmp
+                volumes:
+                  - name: config
+                    persistentVolumeClaim:
+                      claimName: sonarr-lvm
+                  - name: exports
+                    persistentVolumeClaim:
+                      claimName: sonarr-backup-exports-lvm
+                  - name: temporary
+                    emptyDir:
+                      medium: Memory
+                      sizeLimit: 256Mi
+                imagePullSecrets:
+                  - name: homelab-oci-auth
+            ttlSecondsAfterFinished: 1200
+  verification:
+    verifyFilesPercent: 100
+    quick:
+      schedule:
+        cron: 0 9 * * 0
+        jitter: 0s
+    successExpr: stats.files > 0 && stats.errors == 0
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/snapshotschedule_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: sonarr-backup
+spec:
+  policyRef:
+    name: sonarr-backup
+  schedule:
+    cron: 10 3 * * *
+    timezone: Etc/UTC
+    concurrencyPolicy: Forbid
+    startingDeadlineSeconds: 3600
+  failedJobsHistoryLimit: 2
+  deletion:
+    onScheduleDelete: Retain
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/repositoryreplication_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: RepositoryReplication
+metadata:
+  name: sonarr-offsite
+spec:
+  sourceRef:
+    kind: Repository
+    name: sonarr-backup
+  destination:
+    s3:
+      bucket: jetersen-homelab-kopia
+      prefix: applications/sonarr/
+      endpoint: s3.de.io.cloud.ovh.net
+      region: de
+      auth:
+        secretRef:
+          name: sonarr-kopia
+  schedule:
+    cron: 45 5 * * *
+    timezone: Etc/UTC
+    jitter: 0s
+  sync:
+    parallel: 4
+    deleteExtra: true
+    mustExist: true
+    update: true

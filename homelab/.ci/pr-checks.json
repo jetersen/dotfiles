@@ -1,0 +1,91 @@
+{
+  "runner": [
+    "infrastructure/forgejo/runner/Dockerfile*",
+    "infrastructure/dns/install.sh",
+    "infrastructure/dns/compat/**",
+    "package*.json",
+    "requirements-dev.txt",
+    ".ci/check-runner.sh",
+    ".ci/setup-podman.sh",
+    ".forgejo/workflows/check-runner.yaml"
+  ],
+  "csharp": [
+    "**/*.cs",
+    "**/*.csproj",
+    "**/*.props",
+    "**/*.targets",
+    "**/global.json",
+    "**/packages.lock.json",
+    "**/NuGet.Config",
+    "*.slnx",
+    "infrastructure/truenas/restore-provider.py",
+    ".editorconfig",
+    ".forgejo/workflows/check-style-csharp.yaml"
+  ],
+  "go": [
+    "infrastructure/backup/image/**",
+    ".ci/actions/check-go/**",
+    ".forgejo/workflows/check-go.yaml"
+  ],
+  "dnscontrol": [
+    "infrastructure/dns/compat/**",
+    "infrastructure/dns/install.sh",
+    "infrastructure/dns/sync-compat-deps.py",
+    ".ci/actions/check-go/**",
+    ".editorconfig",
+    ".forgejo/workflows/check-style-dnscontrol.yaml"
+  ],
+  "javascript": [
+    "**/*.js",
+    "**/*.mjs",
+    "**/*.cjs",
+    "biome.json",
+    ".ci/actions/setup-tool/check.sh",
+    ".editorconfig",
+    ".forgejo/workflows/check-style-javascript.yaml",
+    ".forgejo/renovate.json"
+  ],
+  "python": [
+    "**/*.py",
+    "infrastructure/android-tv/**",
+    "ruff.toml",
+    ".editorconfig",
+    ".forgejo/workflows/check-style-python.yaml"
+  ],
+  "operator": [
+    ".ci/setup-podman.sh",
+    ".forgejo/workflows/check-renovate-operator.yaml",
+    "infrastructure/renovate/operator/**",
+    "infrastructure/renovate/worker/sync-source.py",
+    "kubernetes/apps/renovate/app/source.yaml"
+  ],
+  "upgrade_policy": [
+    ".ci/setup-podman.sh",
+    "infrastructure/renovate/**",
+    ".ci/renovate-upgrade-policy*.mjs",
+    ".forgejo/workflows/check-upgrade-policy.yaml",
+    ".renovate/groups.json5",
+    ".renovate/autoMerge.json5"
+  ],
+  "flux": [
+    "kubernetes/apps/**",
+    "kubernetes/cluster/**",
+    "kubernetes/components/**",
+    "kubernetes/flux/**",
+    ".forgejo/workflows/check-flux.yaml",
+    ".ci/actions/setup-tool/**"
+  ],
+  "dns": [
+    "infrastructure/dns/**",
+    "kubernetes/**",
+    "package.json",
+    "package-lock.json",
+    "biome.json",
+    ".forgejo/workflows/dnscontrol.yaml"
+  ],
+  "truenas": [
+    "infrastructure/truenas/**",
+    ".forgejo/workflows/truenas.yaml",
+    ".ci/actions/setup-pulumi/**"
+  ]
+}

@@ -1,0 +1,325 @@
+input_boolean:
+  co2_ventilation_demand:
+    name: CO2 ventilation demand
+    icon: mdi:fan
+  humidity_ventilation_demand:
+    name: Humidity ventilation demand
+    icon: mdi:water-percent
+
+input_select:
+  ventilation_fan_mode:
+    name: Ventilation fan mode
+    icon: mdi:fan
+    options:
+      - Auto
+      - Always on
+      - Always off
+
+input_datetime:
+  co2_ventilation_deadline:
+    name: CO2 ventilation deadline
+    has_date: true
+    has_time: true
+  co2_ventilation_next_allowed:
+    name: CO2 ventilation next allowed
+    has_date: true
+    has_time: true
+
+timer:
+  ventilation_fan_manual_run:
+    name: Fan manual run
+    icon: mdi:timer-outline
+    duration: "01:00:00"
+    restore: true
+
+script:
+  ventilation_fan_add_hour:
+    alias: Fan +1 hour
+    icon: mdi:timer-plus-outline
+    description: Add one hour of manual ventilation, then resume automatic control.
+    mode: queued
+    sequence:
+      - variables:
+          duration: >-
+            {{ 3600 +
+               ([0, as_timestamp(state_attr('timer.ventilation_fan_manual_run', 'finishes_at'), 0)
+                    - as_timestamp(now())] | max | round(0, 'ceil') | int
+                if is_state('timer.ventilation_fan_manual_run', 'active') else 0) }}
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.ventilation_fan_mode
+        data:
+          option: Auto
+      - action: timer.start
+        target:
+          entity_id: timer.ventilation_fan_manual_run
+        data:
+          duration: "{{ duration }}"
+
+template:
+  - button:
+      - name: Fan +1 hour
+        unique_id: ventilation_fan_add_hour
+        default_entity_id: button.ventilation_fan_add_hour
+        icon: mdi:timer-plus-outline
+        press:
+          - action: script.ventilation_fan_add_hour
+    sensor:
+      - name: Utility fan reason
+        unique_id: utility_fan_reason
+        default_entity_id: sensor.utility_fan_reason
+        icon: mdi:fan-auto
+        availability: >-
+          {{ states('switch.utility_fan_plug') in ['on', 'off'] }}
+        state: >-
+          {% if is_state('switch.utility_fan_plug', 'off') %}
+            Off
+          {% elif is_state('input_select.ventilation_fan_mode', 'Always off') %}
+            On despite Always off
+          {% elif is_state('input_select.ventilation_fan_mode', 'Always on') %}
+            Always on
+          {% elif is_state('input_select.ventilation_fan_mode', 'Auto') %}
+            {% set reasons = namespace(items=[]) %}
+            {% if is_state('timer.ventilation_fan_manual_run', 'active') %}
+              {% set reasons.items = reasons.items + ['Timed manual run'] %}
+            {% endif %}
+            {% if is_state('input_boolean.co2_ventilation_demand', 'on') %}
+              {% set reasons.items = reasons.items + ['CO2 ventilation'] %}
+            {% endif %}
+            {% if is_state('input_boolean.humidity_ventilation_demand', 'on') %}
+              {% set reasons.items = reasons.items + ['Bathroom humidity / run-on'] %}
+            {% endif %}
+            {{ reasons.items | join(' + ') if reasons.items else 'On (reason unknown)' }}
+          {% else %}
+            On (control state unavailable)
+          {% endif %}
+        attributes:
+          mode: "{{ states('input_select.ventilation_fan_mode') }}"
+          co2_demand: "{{ states('input_boolean.co2_ventilation_demand') }}"
+          humidity_demand: "{{ states('input_boolean.humidity_ventilation_demand') }}"
+          manual_timer: "{{ states('timer.ventilation_fan_manual_run') }}"
+          manual_run_finishes_at: >-
+            {{ state_attr('timer.ventilation_fan_manual_run', 'finishes_at') }}
+          bathroom_humidity: "{{ states('sensor.bathroom_sensor_humidity') }}"
+          humidity_change_per_minute: "{{ states('sensor.humidity_derivative_sensor') }}"
+    binary_sensor:
+      - name: CO2 ventilation high
+        unique_id: co2_ventilation_high
+        availability: &co2_available >-
+          {%- set value = states('sensor.apollo_air_1_2c778c_co2') -%}
+          {{ is_number(value) and value | float(0) > 0 }}
+        state: >-
+          {{ states('sensor.apollo_air_1_2c778c_co2') | float(0) > 1000 }}
+        delay_on: "00:10:00"
+      - name: CO2 ventilation low
+        unique_id: co2_ventilation_low
+        availability: *co2_available
+        state: >-
+          {{ states('sensor.apollo_air_1_2c778c_co2') | float(0) < 800 }}
+        delay_on: "00:10:00"
+
+automation:
+  - id: co2_ventilation_demand
+    alias: CO2 ventilation demand
+    description: Request bounded CO2 ventilation in Auto mode without notifications.
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id:
+          - binary_sensor.co2_ventilation_high
+          - binary_sensor.co2_ventilation_low
+        to: "on"
+      - trigger: state
+        entity_id: binary_sensor.co2_ventilation_high
+        to: unavailable
+        for: "00:05:00"
+        id: sensor_lost
+      - trigger: state
+        entity_id: input_select.ventilation_fan_mode
+        to: null
+      - trigger: time
+        at: input_datetime.co2_ventilation_deadline
+      - trigger: time
+        at: input_datetime.co2_ventilation_next_allowed
+      - trigger: homeassistant
+        event: start
+        id: startup
+    actions:
+      # Let restored helpers and integrations settle before reconciling demand.
+      - if: "{{ trigger is defined and trigger.id == 'startup' }}"
+        then:
+          - delay: "00:00:10"
+      - variables:
+          co2_valid: *co2_available
+          deadline: >-
+            {{ state_attr('input_datetime.co2_ventilation_deadline', 'timestamp') | float(0) }}
+          next_allowed: >-
+            {{ state_attr('input_datetime.co2_ventilation_next_allowed', 'timestamp') | float(0) }}
+          co2_unavailable: >-
+            {{ not co2_valid and
+               ((trigger is defined and trigger.id == 'sensor_lost') or
+                (as_timestamp(now()) -
+                 as_timestamp(states.binary_sensor.co2_ventilation_high.last_changed)) >= 300) }}
+      - choose:
+          - alias: Release CO2 demand after recovery, timeout, or sensor loss
+            conditions:
+              - condition: state
+                entity_id: input_boolean.co2_ventilation_demand
+                state: "on"
+              - condition: template
+                value_template: >-
+                  {{ not is_state('input_select.ventilation_fan_mode', 'Auto') or
+                     is_state('binary_sensor.co2_ventilation_low', 'on') or
+                     as_timestamp(now()) >= deadline | float(0) or
+                     co2_unavailable }}
+            sequence:
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.co2_ventilation_next_allowed
+                data:
+                  timestamp: >-
+                    {{ as_timestamp(now()) +
+                       (3600 if is_state('input_select.ventilation_fan_mode', 'Auto') and
+                        as_timestamp(now()) >= deadline | float(0) else 0) }}
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.co2_ventilation_demand
+          - alias: Start a bounded ventilation cycle after sustained high CO2
+            conditions:
+              - condition: state
+                entity_id: input_select.ventilation_fan_mode
+                state: Auto
+              - condition: state
+                entity_id: input_boolean.co2_ventilation_demand
+                state: "off"
+              - condition: state
+                entity_id: binary_sensor.co2_ventilation_high
+                state: "on"
+              - condition: template
+                value_template: >-
+                  {{ co2_valid and
+                     states('sensor.apollo_air_1_2c778c_co2') | float(0) > 1000 and
+                     as_timestamp(now()) >= next_allowed | float(0) }}
+            sequence:
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.co2_ventilation_deadline
+                data:
+                  timestamp: "{{ as_timestamp(now()) + 3600 }}"
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.co2_ventilation_demand
+  - id: ventilation_fan_override
+    alias: Ventilation fan control
+    description: Combine independent humidity, CO2, and manual demand without restarting humidity cycles.
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id:
+          - input_select.ventilation_fan_mode
+          - input_boolean.co2_ventilation_demand
+          - input_boolean.humidity_ventilation_demand
+          - timer.ventilation_fan_manual_run
+        to: null
+      - trigger: state
+        entity_id: switch.utility_fan_plug
+        to: null
+        id: switch_state
+      - trigger: homeassistant
+        event: start
+        id: startup
+    actions:
+      - if: "{{ trigger is defined and trigger.id == 'startup' }}"
+        then:
+          - delay: "00:00:10"
+      # Wait for restored demand and the physical switch before reconciling.
+      - condition: template
+        value_template: >-
+          {{ states('input_select.ventilation_fan_mode') in ['Auto', 'Always on', 'Always off'] and
+             states('switch.utility_fan_plug') in ['on', 'off'] and
+             (not is_state('input_select.ventilation_fan_mode', 'Auto') or
+              (states('input_boolean.co2_ventilation_demand') in ['on', 'off'] and
+               states('input_boolean.humidity_ventilation_demand') in ['on', 'off'] and
+               states('timer.ventilation_fan_manual_run') in ['idle', 'active', 'paused'])) }}
+      - variables:
+          fan_required: >-
+            {{ is_state('input_select.ventilation_fan_mode', 'Always on') or
+               (is_state('input_select.ventilation_fan_mode', 'Auto') and
+                (is_state('input_boolean.humidity_ventilation_demand', 'on') or
+                 is_state('input_boolean.co2_ventilation_demand', 'on') or
+                 is_state('timer.ventilation_fan_manual_run', 'active'))) }}
+          manual_switch_on: >-
+            {{ not fan_required and
+               is_state('input_select.ventilation_fan_mode', 'Auto') and
+               trigger is defined and
+               trigger.id is defined and
+               trigger.id == 'switch_state' and
+               trigger.from_state is defined and
+               trigger.from_state is not none and
+               trigger.to_state is defined and
+               trigger.to_state is not none and
+               trigger.from_state.state == 'off' and
+               trigger.to_state.state == 'on' }}
+          manual_switch_off: >-
+            {{ is_state('input_select.ventilation_fan_mode', 'Auto') and
+               is_state('timer.ventilation_fan_manual_run', 'active') and
+               trigger is defined and
+               trigger.id is defined and
+               trigger.id == 'switch_state' and
+               trigger.from_state is defined and
+               trigger.from_state is not none and
+               trigger.to_state is defined and
+               trigger.to_state is not none and
+               trigger.from_state.state == 'on' and
+               trigger.to_state.state == 'off' }}
+      - choose:
+          - alias: Treat a manual plug turn-on in Auto mode as Fan +1 hour
+            conditions:
+              - condition: template
+                value_template: "{{ manual_switch_on }}"
+            sequence:
+              - action: script.turn_on
+                target:
+                  entity_id: script.ventilation_fan_add_hour
+          - alias: Cancel timed manual run on manual plug turn-off in Auto mode
+            conditions:
+              - condition: template
+                value_template: "{{ manual_switch_off }}"
+            sequence:
+              - action: timer.cancel
+                target:
+                  entity_id: timer.ventilation_fan_manual_run
+        default:
+          - condition: template
+            value_template: >-
+              {{ is_state('switch.utility_fan_plug', 'off' if fan_required else 'on') }}
+          - action: "{{ 'switch.turn_on' if fan_required else 'switch.turn_off' }}"
+            target:
+              entity_id: switch.utility_fan_plug
+  - id: ventilation_fan_retry
+    alias: Ventilation fan retry
+    description: Retry a missed shutoff only while the fan is on without a known demand.
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: sensor.utility_fan_reason
+        to: null
+      - trigger: homeassistant
+        event: start
+    actions:
+      # A command sent during bridge startup can be lost without a state change.
+      # Restart mode cancels the pending delay when the reason changes.
+      - repeat:
+          while:
+            - condition: state
+              entity_id: sensor.utility_fan_reason
+              state: On (reason unknown)
+          sequence:
+            - delay: "00:01:00"
+            - condition: state
+              entity_id: sensor.utility_fan_reason
+              state: On (reason unknown)
+            - action: automation.trigger
+              target:
+                entity_id: automation.ventilation_fan_override

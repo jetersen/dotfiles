@@ -1,0 +1,91 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-logs-collector
+spec:
+  releaseName: victoria-logs-collector
+  chartRef:
+    kind: OCIRepository
+    name: victoria-logs-collector
+  values:
+    # Talos logs stay under /var/log; its root-only /var/lib blocks non-root access.
+    defaultVolumes:
+      - name: varlog
+        hostPath:
+          path: /var/log
+    defaultVolumeMounts:
+      - name: varlog
+        mountPath: /var/log
+        readOnly: true
+    podSecurityContext:
+      # Talos container logs are root:root with mode 0640.
+      supplementalGroups: [0]
+      seccompProfile:
+        type: RuntimeDefault
+    securityContext:
+      runAsUser: 65532
+      runAsGroup: 65532
+      runAsNonRoot: true
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: [ALL]
+    remoteWrite:
+      - url: http://victoria-logs-single-server.monitoring.svc.cluster.local:9428
+        format: native
+        maxDiskUsagePerURL: 2GiB
+    msgField:
+      - message
+      - msg
+      - log
+      - x-envoy-origin-path
+      - :authority
+    tolerations:
+      - operator: Exists
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+  # hostPath volumes do not receive fsGroup ownership changes.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: apps
+              version: v1
+              kind: DaemonSet
+              name: victoria-logs-collector
+            patch: |-
+              apiVersion: apps/v1
+              kind: DaemonSet
+              metadata:
+                name: victoria-logs-collector
+              spec:
+                template:
+                  spec:
+                    initContainers:
+                      - name: buffer-permissions
+                        image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+                        command: [chown, -Rh, '65532:65532', /var/lib/vl-collector]
+                        securityContext:
+                          runAsUser: 0
+                          runAsGroup: 0
+                          runAsNonRoot: false
+                          allowPrivilegeEscalation: false
+                          readOnlyRootFilesystem: true
+                          capabilities:
+                            drop: [ALL]
+                            add: [CHOWN]
+                        resources:
+                          requests:
+                            cpu: 10m
+                            memory: 16Mi
+                          limits:
+                            memory: 32Mi
+                        volumeMounts:
+                          - name: vl-collector-data
+                            mountPath: /var/lib/vl-collector

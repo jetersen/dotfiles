@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/source.toolkit.fluxcd.io/ocirepository_v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: forgejo
+spec:
+  ref:
+    tag: 17.3.5
+  url: oci://code.forgejo.org/forgejo-helm/forgejo

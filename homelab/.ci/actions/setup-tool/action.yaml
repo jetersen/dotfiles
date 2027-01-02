@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-action.json
+name: Set up runner tool
+description: Reuse the bundled tool or install the version pinned in the runner Dockerfile
+inputs:
+  tool:
+    description: flux, flate, or git-cliff
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: bundled
+      shell: bash
+      env:
+        TOOL: ${{ inputs.tool }}
+      run: bash "$GITHUB_ACTION_PATH/check.sh"
+    - uses: https://github.com/fluxcd/flux2/action@efb8df68d7ecc2ad693d86f8472d27f6b65236ac # v2.10.2
+      if: inputs.tool == 'flux' && steps.bundled.outputs.installed != 'true'
+      with:
+        version: ${{ steps.bundled.outputs.version }}
+    - uses: https://github.com/home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
+      if: inputs.tool == 'flate' && steps.bundled.outputs.installed != 'true'
+      with:
+        version: ${{ steps.bundled.outputs.version }}
+        base: ""
+    - uses: https://github.com/taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
+      if: inputs.tool == 'git-cliff' && steps.bundled.outputs.installed != 'true'
+      with:
+        tool: git-cliff@${{ steps.bundled.outputs.version }}
+        fallback: none

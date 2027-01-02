@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.config.k8s.io/kustomization_v1beta1.json
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - forgejo.yaml
+  - forgejo-runners.yaml
+  - keda.yaml
+  - cert-manager.yaml
+  - home-assistant.yaml
+  - homepage.yaml
+  - kopiur-system.yaml
+  - media.yaml
+  - monitoring.yaml
+  - nix-cache.yaml
+  - openspeedtest.yaml
+  - photoprism.yaml
+  - searxng.yaml
+  - system-upgrade.yaml
+  - technitium.yaml
+  - towonel-system.yaml
+  - renovate.yaml

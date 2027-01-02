@@ -1,0 +1,2 @@
+# Unified diff context includes a leading space before Go tabs and blank lines.
+infrastructure/renovate/operator/pending-events.patch whitespace=-space-before-tab,-blank-at-eol

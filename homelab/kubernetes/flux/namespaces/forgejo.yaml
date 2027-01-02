@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/namespace_v1.json
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: forgejo
+  labels:
+    name: forgejo
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

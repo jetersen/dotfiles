@@ -1,0 +1,22 @@
+name: Code style (python)
+on:
+  push:
+    branches: [main]
+    paths: ['**/*.py', 'infrastructure/android-tv/**', 'ruff.toml', '.editorconfig', '.forgejo/workflows/check-style-python.yaml']
+  workflow_dispatch:
+concurrency:
+  group: code-style-python-${{ forgejo.ref }}
+  cancel-in-progress: true
+jobs:
+  python:
+    runs-on: linux-docker
+    timeout-minutes: 5
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm run check:python
+      - run: python3 -m unittest discover -s infrastructure/android-tv -p 'test_*.py'
+      - run: python3 -m unittest discover -s infrastructure/dns -p 'test_*.py'
+      - run: python3 -m unittest discover -s infrastructure/truenas -p 'test_*.py'
+      - run: python3 -m unittest discover -s kubernetes/cluster/tuppr/app -p 'test_*.py'

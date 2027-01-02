@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "flux": {
+      "type": "http",
+      "url": "https://flux-mcp.jetersen.dev/mcp"
+    }
+  }
+}

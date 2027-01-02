@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/namespace_v1.json
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: media
+  annotations:
+    kopiur.home-operations.com/privileged-movers: "true"
+  labels:
+    name: media
+    # qBittorrent needs NET_ADMIN for its pod-local WireGuard tunnel.
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: baseline
+    pod-security.kubernetes.io/warn: baseline

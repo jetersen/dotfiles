@@ -1,0 +1,121 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: media-storage
+  namespace: flux-system
+  labels:
+    homelab.jetersen.dev/flux-defaults: enabled
+spec:
+  targetNamespace: media
+  path: ./kubernetes/apps/media/storage
+  wait: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: sonarr
+  namespace: flux-system
+  labels:
+    homelab.jetersen.dev/flux-defaults: enabled
+spec:
+  targetNamespace: media
+  path: ./kubernetes/apps/media/sonarr
+  wait: true
+  dependsOn:
+    - name: openebs-lvm
+    - name: media-storage
+    - name: app-template
+    - name: technitium
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: radarr
+  namespace: flux-system
+  labels:
+    homelab.jetersen.dev/flux-defaults: enabled
+spec:
+  targetNamespace: media
+  path: ./kubernetes/apps/media/radarr
+  wait: true
+  dependsOn:
+    - name: openebs-lvm
+    - name: media-storage
+    - name: app-template
+    - name: technitium
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: prowlarr
+  namespace: flux-system
+  labels:
+    homelab.jetersen.dev/flux-defaults: enabled
+spec:
+  targetNamespace: media
+  path: ./kubernetes/apps/media/prowlarr
+  wait: true
+  dependsOn:
+    - name: openebs-lvm
+    - name: media-storage
+    - name: app-template
+    - name: technitium
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: qbittorrent
+  namespace: flux-system
+  labels:
+    homelab.jetersen.dev/flux-defaults: enabled
+spec:
+  targetNamespace: media
+  path: ./kubernetes/apps/media/qbittorrent
+  wait: true
+  dependsOn:
+    - name: openebs-lvm
+    - name: media-storage
+    - name: app-template
+    - name: technitium
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: jellyfin
+  namespace: flux-system
+  labels:
+    homelab.jetersen.dev/flux-defaults: enabled
+spec:
+  targetNamespace: media
+  path: ./kubernetes/apps/media/jellyfin
+  wait: true
+  dependsOn:
+    - name: openebs-lvm
+    - name: intel-gpu-plugin
+    - name: media-storage
+    - name: app-template
+    - name: technitium
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: media-backup
+  namespace: flux-system
+  labels:
+    homelab.jetersen.dev/flux-defaults: enabled
+    homelab.jetersen.dev/flux-wait: disabled
+spec:
+  targetNamespace: media
+  path: ./kubernetes/apps/media/backup
+  dependsOn:
+    - name: openebs-lvm
+    - name: kopiur
+    - name: sonarr

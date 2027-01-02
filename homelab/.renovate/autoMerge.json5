@@ -1,0 +1,47 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  // Use platform-native auto-merge for eligible updates, including images and charts.
+  ignoreUnstable: true,
+  automerge: true,
+  minimumReleaseAge: "3 days",
+  minimumReleaseAgeBehaviour: "timestamp-required",
+  packageRules: [
+    {
+      description: "Apply the release age delay to Docker images when the registry provides timestamps",
+      matchDatasources: ["docker"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+    },
+    {
+      description: "Keep digest refreshes and pins moving when the underlying ref has no timestamp",
+      matchUpdateTypes: ["digest", "pinDigest"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+    },
+    {
+      description: "Require manual merge for TrueNAS catalog releases published without timestamps",
+      matchDatasources: ["custom.truenas-app"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+      automerge: false,
+    },
+    {
+      description: "Prefer the newest eligible release instead of competing version PRs",
+      matchPackageNames: ["*"],
+      separateMajorMinor: false,
+      separateMinorPatch: false,
+      separateMultipleMajor: false,
+      separateMultipleMinor: false,
+    },
+    {
+      description: "Separate operating-system, Kubernetes, and Flux patches from reviewed minor upgrades",
+      matchPackageNames: ["siderolabs/talos", "ghcr.io/siderolabs/talos", "kubernetes/kubernetes", "ghcr.io/siderolabs/kubelet", "controlplaneio-fluxcd/distribution"],
+      separateMajorMinor: true,
+      separateMinorPatch: true,
+    },
+    {
+      description: "Talos, Kubernetes, and Flux minor or major upgrades need explicit review",
+      matchPackageNames: ["siderolabs/talos", "ghcr.io/siderolabs/talos", "kubernetes/kubernetes", "ghcr.io/siderolabs/kubelet", "controlplaneio-fluxcd/distribution"],
+      matchUpdateTypes: ["major", "minor"],
+      dependencyDashboardApproval: true,
+      automerge: false,
+    },
+  ],
+}

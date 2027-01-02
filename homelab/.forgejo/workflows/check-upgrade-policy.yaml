@@ -1,0 +1,28 @@
+name: Check upgrade policy
+on:
+  push:
+    branches: [main]
+    paths: ['.ci/renovate-upgrade-policy*.mjs', '.renovate/groups.json5', '.renovate/autoMerge.json5', 'infrastructure/renovate/**', '.forgejo/workflows/check-upgrade-policy.yaml']
+jobs:
+  check:
+    runs-on: runner-rocket
+    timeout-minutes: 20
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node --test .ci/renovate-upgrade-policy.test.mjs infrastructure/renovate/worker/*.test.*
+      - run: bash .ci/setup-podman.sh
+      - name: Validate patched worker against the candidate release
+        if: forgejo.event_name == 'pull_request'
+        run: |
+          image="renovate-worker:validate-${GITHUB_SHA}-${GITHUB_RUN_ID}"
+          trap 'podman-remote image rm "$image" > /dev/null 2>&1 || true' EXIT
+          podman-remote build --format oci --ignorefile infrastructure/renovate/worker/Dockerfile.dockerignore -f infrastructure/renovate/worker/Dockerfile -t "$image" .
+          podman-remote run --pull=never --rm -i --network none --cap-drop ALL --security-opt no-new-privileges \
+            -e RENOVATE_SOURCE_PATH=/usr/local/renovate \
+            -e RENOVATE_POLICY_PATH=/opt/renovate/renovate-upgrade-policy.mjs \
+            --entrypoint bash "$image" -c '
+              cat > /tmp/upgrade-policy.integration.test.mjs
+              exec /usr/local/renovate/node --test /tmp/upgrade-policy.integration.test.mjs
+            ' < infrastructure/renovate/worker/upgrade-policy.integration.test.mjs

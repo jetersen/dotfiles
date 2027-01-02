@@ -1,0 +1,75 @@
+name: Flux validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - kubernetes/apps/**
+      - kubernetes/cluster/**
+      - kubernetes/components/**
+      - kubernetes/flux/**
+      - .forgejo/workflows/check-flux.yaml
+      - .ci/actions/setup-tool/**
+      - "!**/*.md"
+      - "!**/test_*.py"
+      - "!**/bootstrap*.fish"
+      - "!kubernetes/cluster/grafana/app/dashboards/generate.py"
+  workflow_dispatch:
+concurrency:
+  group: check-flux-${{ forgejo.ref }}
+  cancel-in-progress: true
+jobs:
+  flux:
+    runs-on: linux-docker
+    timeout-minutes: 10
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.ci/actions/setup-tool
+        with:
+          tool: flate
+      - name: Validate and diff Flux manifests
+        shell: bash
+        env:
+          BASE_SHA: ${{ forgejo.event.pull_request.base.sha }}
+          FLATE_ALLOW_MISSING_KINDS: Secret
+        run: |
+          set -euo pipefail
+          cache_dir="$RUNNER_TEMP/flate-cache"
+          if [[ -n "${BASE_SHA:-}" ]]; then
+            base_ref=$(git merge-base "$BASE_SHA" HEAD)
+            flate test --no-progress --path ./kubernetes --base "$base_ref" --cache-dir "$cache_dir"
+            brief=$(flate diff --no-progress --path ./kubernetes --base "$base_ref" --cache-dir "$cache_dir" -o brief)
+            diff_file="$RUNNER_TEMP/flate-diff.txt"
+            flate diff --no-progress --path ./kubernetes --base "$base_ref" --cache-dir "$cache_dir" -o gitea > "$diff_file"
+            if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+              {
+                echo "### Flux validation"
+                if [[ -n "$brief" ]]; then
+                  echo ""
+                  printf '%s\n' "$brief"
+                fi
+                if [[ -s "$diff_file" ]]; then
+                  lines=$(wc -l < "$diff_file")
+                  echo ""
+                  echo "<details>"
+                  echo "<summary>Rendered Flux diff ($lines lines)</summary>"
+                  echo ""
+                  echo '```diff'
+                  head -n 500 "$diff_file"
+                  echo '```'
+                  if (( lines > 500 )); then
+                    echo ""
+                    echo "_Truncated to 500 of $lines lines; run \`flate diff --path ./kubernetes --base origin/main\` locally for the full diff._"
+                  fi
+                  echo "</details>"
+                else
+                  echo ""
+                  echo "No rendered manifest changes."
+                fi
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            flate test --no-progress --path ./kubernetes --cache-dir "$cache_dir"
+          fi

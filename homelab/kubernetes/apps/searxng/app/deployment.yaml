@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/apps/deployment_v1.json
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: searxng
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: searxng
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: searxng
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 977
+        runAsGroup: 977
+        fsGroup: 977
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: searxng
+          image: ghcr.io/searxng/searxng:2026.12.29-520f91eae@sha256:3acf92d20ca26cbeb1763c996aab1d231721b33bd7b2ff46320609b880edc9f6
+          env:
+            - name: TZ
+              value: Europe/Copenhagen
+            - name: SEARXNG_BASE_URL
+              value: https://search.jetersen.dev/
+            - name: SEARXNG_LIMITER
+              value: "false"
+            - name: SEARXNG_PUBLIC_INSTANCE
+              value: "false"
+            - name: SEARXNG_IMAGE_PROXY
+              value: "true"
+            - name: GRANIAN_HOST
+              value: "0.0.0.0"
+            - name: GRANIAN_WORKERS
+              value: "2"
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          startupProbe:
+            httpGet: &healthcheck
+              path: /healthz
+              port: http
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            httpGet: *healthcheck
+          livenessProbe:
+            httpGet: *healthcheck
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 25m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: defaults
+              mountPath: /usr/local/searxng/settings.template.yml
+              subPath: settings.yml
+              readOnly: true
+            - name: config
+              mountPath: /etc/searxng
+            - name: cache
+              mountPath: /var/cache/searxng
+            - name: tmp
+              mountPath: /tmp
+      initContainers:
+        - name: configure
+          image: ghcr.io/searxng/searxng:2026.12.29-520f91eae@sha256:3acf92d20ca26cbeb1763c996aab1d231721b33bd7b2ff46320609b880edc9f6
+          command: [/usr/local/searxng/.venv/bin/python, /config/configure.py]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: defaults
+              mountPath: /config
+              readOnly: true
+            - name: config
+              mountPath: /etc/searxng
+      volumes:
+        - name: defaults
+          configMap:
+            name: searxng-config
+        - name: config
+          persistentVolumeClaim:
+            claimName: searxng-config-lvm
+        - name: cache
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

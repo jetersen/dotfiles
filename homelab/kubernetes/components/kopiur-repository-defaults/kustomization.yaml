@@ -1,0 +1,40 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.config.k8s.io/component_v1alpha1.json
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target:
+      group: kopiur.home-operations.com
+      version: v1alpha1
+      kind: Repository
+    patch: |-
+      apiVersion: kopiur.home-operations.com/v1alpha1
+      kind: Repository
+      metadata:
+        name: not-used
+      spec:
+        create:
+          enabled: false
+        catalog:
+          adoption: Ignore
+          periodicRefresh: true
+          refreshInterval: 24h
+        health:
+          probe:
+            interval: 24h
+        scheduleDefaults:
+          timezone: Etc/UTC
+        concurrency:
+          maxConcurrentJobs: 1
+        moverDefaults:
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+          cache:
+            storageClassName: openebs-lvm-ephemeral
+            metadataCacheSizeMb: 64
+            contentCacheSizeMb: 128
+          ttlSecondsAfterFinished: 1200

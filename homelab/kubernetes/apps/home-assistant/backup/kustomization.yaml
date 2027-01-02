@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.config.k8s.io/kustomization_v1beta1.json
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: home-assistant
+resources:
+- lvm-storage.yaml
+- home-assistant-secret.sops.yaml
+- home-assistant-nas-secret.sops.yaml
+- zigbee2mqtt-secret.sops.yaml
+- zigbee2mqtt-nas-secret.sops.yaml
+- nas-storage.sops.yaml
+- kopiur.yaml
+components:
+- ../../../components/kopiur-repository-defaults

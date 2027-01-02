@@ -1,0 +1,124 @@
+name: Publish container images
+on:
+  push:
+    branches: [main]
+    paths:
+      - infrastructure/renovate/**
+      - .ci/renovate-upgrade-policy.mjs
+      - .ci/renovate-operator-cliff.toml
+      - .ci/renovate-worker-cliff.toml
+      - infrastructure/backup/image/**
+      - infrastructure/forgejo/runner/Dockerfile
+      - infrastructure/forgejo/runner/Dockerfile.dockerignore
+      - infrastructure/dns/install.sh
+      - infrastructure/dns/compat/**
+      - package.json
+      - package-lock.json
+      - requirements-dev.txt
+      - .ci/actions/publish-images/**
+      - .ci/actions/setup-tool/**
+      - .ci/setup-podman.sh
+      - .ci/check-runner.sh
+      - .ci/backup-helper-cliff.toml
+      - .ci/runner-job-cliff.toml
+      - .ci/image-select.sh
+      - .ci/image-inputs.sh
+      - .ci/image-release.sh
+      - .ci/publish-image.sh
+      - .ci/image-publishing.test.mjs
+      - .ci/image-retention.mjs
+      - .ci/image-retention.test.mjs
+      - .forgejo/workflows/publish-images.yaml
+  workflow_dispatch:
+enable-openid-connect: true
+concurrency:
+  group: publish-images
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: forgejo.ref == 'refs/heads/main'
+    runs-on: runner-rocket
+    timeout-minutes: 35
+    outputs:
+      retain: ${{ steps.retention.outputs.enabled }}
+    steps:
+      - name: Authenticate release tags
+        id: release
+        uses: https://github.com/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          AUDIENCE: ${{ vars.IMAGE_RELEASE_AUDIENCE }}
+        with:
+          script: |
+            if (!process.env.AUDIENCE) throw new Error('Configure the Authorized Integration audience');
+            core.setOutput('token', await core.getIDToken(process.env.AUDIENCE));
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ steps.release.outputs.token }}
+      - uses: ./.ci/actions/setup-tool
+        with:
+          tool: git-cliff
+      - run: bash .ci/setup-podman.sh
+      - name: Test image publication
+        run: node --test .ci/image-publishing.test.mjs .ci/image-retention.test.mjs
+      - name: Allocate changed image releases
+        shell: bash
+        env:
+          BEFORE: ${{ forgejo.event.before }}
+          EVENT_NAME: ${{ forgejo.event_name }}
+        run: |
+          set -euo pipefail
+          bash .ci/image-select.sh > "$RUNNER_TEMP/image-components"
+          while IFS= read -r component; do
+            bash .ci/image-release.sh "$component"
+          done < "$RUNNER_TEMP/image-components"
+      - name: Authenticate with the package integration
+        id: auth
+        uses: https://github.com/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          AUDIENCE: ${{ vars.OCI_PACKAGES_AUDIENCE }}
+        with:
+          script: |
+            if (!process.env.AUDIENCE) throw new Error('Configure the Authorized Integration audience');
+            core.setOutput('token', await core.getIDToken(process.env.AUDIENCE));
+      - name: Authenticate Skopeo
+        env:
+          PACKAGE_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          printf '%s' "$PACKAGE_TOKEN" | skopeo login --username "${{ forgejo.repository_owner }}" --password-stdin forgejo.jetersen.dev
+      - uses: ./.ci/actions/publish-images
+        with:
+          registry: forgejo.jetersen.dev
+          repository: ${{ forgejo.repository }}
+      - id: retention
+        if: env.BACKUP_HELPER_VERSION != '' || env.RUNNER_JOB_VERSION != '' || env.RENOVATE_OPERATOR_VERSION != '' || env.RENOVATE_WORKER_VERSION != ''
+        run: echo 'enabled=true' >> "$GITHUB_OUTPUT"
+  # Retention inspects active containers on the shared Kubernetes Docker backend.
+  retain:
+    needs: publish
+    if: needs.publish.outputs.retain == 'true'
+    runs-on: [linux-docker, runner-kubernetes]
+    timeout-minutes: 10
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Authenticate with the package integration
+        id: auth
+        uses: https://github.com/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          AUDIENCE: ${{ vars.OCI_PACKAGES_AUDIENCE }}
+        with:
+          script: |
+            if (!process.env.AUDIENCE) throw new Error('Configure the Authorized Integration audience');
+            core.setOutput('token', await core.getIDToken(process.env.AUDIENCE));
+      - name: Retain workload image releases
+        env:
+          FORGEJO_HOST: https://forgejo.jetersen.dev
+          FORGEJO_OWNER: ${{ forgejo.repository_owner }}
+          FORGEJO_REPOSITORY: ${{ forgejo.event.repository.name }}
+          FORGEJO_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          # Publication can finish after another PR merges. Plan cleanup from the
+          # latest pins; retention still refuses any subsequent head change.
+          git fetch --no-tags origin refs/heads/main
+          git checkout --detach FETCH_HEAD
+          node .ci/image-retention.mjs --apply

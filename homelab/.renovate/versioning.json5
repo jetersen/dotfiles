@@ -1,0 +1,49 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  packageRules: [
+    {
+      description: "Review Sonarr major upgrades before database migrations",
+      matchPackageNames: ["ghcr.io/home-operations/sonarr"],
+      matchUpdateTypes: ["major"],
+      dependencyDashboardApproval: true,
+      automerge: false,
+    },
+    {
+      description: "Track homelab image SemVer releases",
+      matchDatasources: ["docker"],
+      matchPackageNames: [
+        "forgejo.jetersen.dev/jetersen/homelab/backup-helper",
+        "forgejo.jetersen.dev/jetersen/homelab/renovate-operator",
+        "forgejo.jetersen.dev/jetersen/homelab/renovate-worker",
+        "forgejo.jetersen.dev/jetersen/homelab/runner-job",
+      ],
+      versioning: "semver",
+      pinDigests: true,
+    },
+    {
+      description: "SearXNG tags append a commit hash to their date version",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/searxng/searxng"],
+      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[0-9a-f]+$",
+    },
+    {
+      description: "Review Forgejo and chart major upgrades before database migrations",
+      matchPackageNames: [
+        "code.forgejo.org/forgejo/forgejo",
+        "code.forgejo.org/forgejo-helm/forgejo",
+      ],
+      matchUpdateTypes: ["major"],
+      dependencyDashboardApproval: true,
+      automerge: false,
+    },
+    {
+      description: "Talos version management",
+      matchDatasources: ["github-releases"],
+      matchPackageNames: ["siderolabs/talos"],
+      versioning: "semver",
+    },
+    // The worker injects allowedVersions and live-minor patch automerge rules from
+    // .ci/renovate-upgrade-policy.mjs while loading global configuration. Do not override
+    // those fields here: repository package rules follow the injected rules.
+  ],
+}

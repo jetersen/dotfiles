@@ -1,0 +1,98 @@
+- Home:
+  - SearXNG:
+      href: https://search.jetersen.dev
+      description: Private web search
+      icon: searxng.png
+      namespace: searxng
+      app: searxng
+  - Home Assistant:
+      href: https://homeassistant.jetersen.dev
+      description: Home automation
+      icon: home-assistant.png
+      namespace: home-assistant
+      app: home-assistant
+  - Zigbee2MQTT:
+      href: https://zigbee2mqtt.jetersen.dev
+      description: Zigbee devices
+      icon: zigbee2mqtt.png
+      namespace: home-assistant
+      app: zigbee2mqtt
+- Media:
+  - PhotoPrism:
+      href: https://photos.jetersen.dev
+      description: Photos and albums
+      icon: photoprism.png
+      namespace: photoprism
+      app: photoprism
+  - Jellyfin:
+      href: https://jellyfin.jetersen.dev
+      description: Movies and television
+      icon: jellyfin.png
+      namespace: media
+      app: jellyfin
+  - Sonarr:
+      href: https://sonarr.jetersen.dev
+      description: TV library
+      icon: sonarr.png
+      namespace: media
+      app: sonarr
+  - Radarr:
+      href: https://radarr.jetersen.dev
+      description: Movie library
+      icon: radarr.png
+      namespace: media
+      app: radarr
+  - Prowlarr:
+      href: https://prowlarr.jetersen.dev
+      description: Indexer management
+      icon: prowlarr.png
+      namespace: media
+      app: prowlarr
+  - qBittorrent:
+      href: https://qbittorrent.jetersen.dev
+      description: Downloads
+      icon: qbittorrent.png
+      namespace: media
+      app: qbittorrent
+- Infrastructure:
+  - Forgejo:
+      href: https://forgejo.jetersen.dev
+      description: Git hosting
+      icon: forgejo.png
+      namespace: forgejo
+      app: forgejo
+  - Grafana:
+      href: https://grafana.jetersen.dev
+      description: Metrics and logs
+      icon: grafana.png
+      namespace: monitoring
+      app: grafana
+  - Flux:
+      href: https://flux-operator.jetersen.dev
+      description: GitOps reconciliation
+      icon: flux-cd.png
+      namespace: flux-system
+      app: flux-operator
+  - Technitium:
+      href: https://dns.jetersen.dev
+      description: DNS management
+      icon: technitium.png
+      namespace: technitium
+      app: technitium
+  - OpenSpeedTest:
+      href: https://openspeedtest.jetersen.dev
+      description: Network speed test
+      icon: openspeedtest.png
+      namespace: openspeedtest
+      app: openspeedtest
+  - TrueNAS:
+      href: https://truenas.lan.jetersen.dev/
+      description: Network storage
+      icon: truenas.png
+      widget:
+        type: truenas
+        url: https://truenas.lan.jetersen.dev
+        version: 2
+        key: "{{HOMEPAGE_VAR_TRUENAS_KEY}}"
+        enablePools: true
+        fields: []

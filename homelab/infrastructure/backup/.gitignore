@@ -1,0 +1,9 @@
+.pulumi-state/
+Pulumi.*.yaml
+Pulumi.*.yaml.bak.*
+bin/
+obj/
+tests/bin/
+tests/obj/
+__pycache__/
+*.pyc

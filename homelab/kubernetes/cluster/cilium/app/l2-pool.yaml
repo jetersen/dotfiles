@@ -1,0 +1,53 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliuml2announcementpolicy_v2alpha1.json
+apiVersion: cilium.io/v2alpha1
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: l2-announcement-policy
+spec:
+  serviceSelector:
+    matchExpressions:
+      - {key: networking.k8s.io/cilium-disable, operator: NotIn, values: ['true']}
+  nodeSelector:
+    matchExpressions:
+      - {key: networking.k8s.io/cilium-disable, operator: NotIn, values: ['true']}
+  externalIPs: false
+  loadBalancerIPs: true
+  interfaces:
+    - ^enp1s0$
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumloadbalancerippool_v2alpha1.json
+apiVersion: cilium.io/v2alpha1
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: l2-pool
+spec:
+  blocks:
+  - start: 192.168.1.20
+    stop: 192.168.1.30
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumloadbalancerippool_v2alpha1.json
+apiVersion: cilium.io/v2alpha1
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: envoy-ipv6
+spec:
+  blocks:
+    - cidr: fde2:b84e:c4cd:1::1000/128
+  serviceSelector:
+    matchLabels:
+      io.kubernetes.service.namespace: kube-system
+      io.kubernetes.service.name: envoy-proxy
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumloadbalancerippool_v2alpha1.json
+apiVersion: cilium.io/v2alpha1
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: technitium-ipv6
+spec:
+  blocks:
+    - cidr: fde2:b84e:c4cd:1::1001/128
+  serviceSelector:
+    matchLabels:
+      io.kubernetes.service.namespace: technitium
+      io.kubernetes.service.name: technitium-dns

@@ -1,0 +1,50 @@
+apiVersion: renovate-operator.mogenius.com/v1alpha1
+kind: RenovateJob
+metadata:
+  name: forgejo
+spec:
+  # The operator schedules routine scans. Explicit requests can run at any time.
+  schedule: '17 6 * * *'
+  suspend: false
+  image: forgejo.jetersen.dev/jetersen/homelab/renovate-worker:0.10.1@sha256:0073c3a934d8343a2996d863515bd091b98d12b9583f05b8fda74597baa5895a
+  provider:
+    name: forgejo
+    endpoint: https://forgejo.jetersen.dev/api/v1
+  discoveryFilters:
+    - jetersen/homelab
+    - jetersen/dotfiles
+    - jetersen/music-assistant
+    - jetersen/pc2mqtt
+  skipForks: false
+  secretRef: renovate-credentials
+  parallelism: 1
+  securityContext:
+    pod:
+      runAsGroup: 0
+    container:
+      runAsGroup: 0
+  resources:
+    requests:
+      cpu: "1"
+      memory: 1Gi
+    limits:
+      memory: 4Gi
+  webhook:
+    enabled: true
+    authentication:
+      enabled: true
+      secretRef:
+        name: renovate-credentials
+        key: WEBHOOK_TOKEN
+    sync:
+      enabled: true
+      secretRef:
+        name: renovate-webhook-sync
+        key: token
+  extraVolumes:
+    - name: cache
+      persistentVolumeClaim:
+        claimName: renovate-cache
+  extraVolumeMounts:
+    - name: cache
+      mountPath: /cache

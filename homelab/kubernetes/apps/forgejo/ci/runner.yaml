@@ -1,0 +1,24 @@
+log:
+  level: info
+runner:
+  capacity: 1
+  timeout: 45m
+  shutdown_timeout: 1m
+  labels:
+    - linux-docker:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.25.0@sha256:90d78dc9c5dbb2f068ebbf410918acf74f31e20248d95fd94a88d46d98eb3b13
+    - runner-kubernetes:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.25.0@sha256:90d78dc9c5dbb2f068ebbf410918acf74f31e20248d95fd94a88d46d98eb3b13
+  envs:
+    # Leave CPU time for concurrent Nix builds and cluster services.
+    GOMAXPROCS: "1"
+    DOCKER_HOST: tcp://docker:2375
+cache:
+  enabled: false
+container:
+  docker_host: tcp://forgejo-ci-docker:2375
+  options: --add-host=docker:host-gateway --dns-option=ndots:1 --dns-search=.
+  privileged: false
+  valid_volumes: []
+  force_pull: true
+# Docker execution still stages action sources in the runner's writable directory.
+host:
+  workdir_parent: /data/workspace

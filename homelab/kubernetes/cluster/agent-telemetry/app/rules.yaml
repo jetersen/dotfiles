@@ -1,0 +1,16 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: agent-sessions
+spec:
+  groups:
+    - name: agent-sessions
+      rules:
+        - alert: AgentSessionBackupStale
+          expr: (time() - last_over_time(agent_backup_last_success_timestamp_seconds[7d]) > 108000) or absent_over_time(agent_backup_last_success_timestamp_seconds[48h])
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: Agent session offsite backup is overdue
+            description: Check the agent-backup user service, credentials, and repository access.

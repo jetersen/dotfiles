@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: homepage
+  namespace: flux-system
+  labels:
+    homelab.jetersen.dev/flux-defaults: enabled
+spec:
+  targetNamespace: homepage
+  path: ./kubernetes/apps/homepage/app
+  wait: true

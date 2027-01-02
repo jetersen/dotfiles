@@ -1,0 +1,30 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: photoprism
+  namespace: flux-system
+  labels:
+    homelab.jetersen.dev/flux-defaults: enabled
+    homelab.jetersen.dev/flux-wait: disabled
+spec:
+  targetNamespace: photoprism
+  path: ./kubernetes/apps/photoprism/app
+  dependsOn:
+  - name: openebs-lvm
+  - name: app-template
+  - name: envoy-gateway-config
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: photoprism-backup
+  namespace: flux-system
+  labels:
+    homelab.jetersen.dev/flux-defaults: enabled
+    homelab.jetersen.dev/flux-wait: disabled
+spec:
+  targetNamespace: photoprism
+  path: ./kubernetes/apps/photoprism/backup
+  dependsOn:
+  - name: photoprism
+  - name: kopiur

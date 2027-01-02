@@ -1,0 +1,220 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>home-operations/renovate-presets",
+    "github>jetersen/.github",
+    "local>jetersen/homelab//.renovate/forgejo.json",
+    "local>jetersen/homelab//.renovate/autoMerge.json5",
+    "local>jetersen/homelab//.renovate/labels.json5",
+    "local>jetersen/homelab//.renovate/versioning.json5",
+    "local>jetersen/homelab//.renovate/groups.json5"
+  ],
+  "helm-values": {
+    "managerFilePatterns": [
+      "/^kubernetes/cluster/notifications/app/gotify\\.yaml$/"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "jsonata",
+      "description": "Update TrueNAS catalog app versions consumed by Pulumi",
+      "fileFormat": "json",
+      "managerFilePatterns": [
+        "/^infrastructure/truenas/catalog-apps\\.json$/"
+      ],
+      "matchStrings": [
+        "$each($, function($app, $name) { {\"depName\": \"truenas/\" & $name, \"packageName\": $app.train & \"/\" & $name, \"currentValue\": $app.version} })"
+      ],
+      "datasourceTemplate": "custom.truenas-app",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Update the job image labels used by Forgejo runner pools",
+      "managerFilePatterns": [
+        "/^kubernetes/apps/forgejo/ci/dotfiles-runner\\.yaml$/",
+        "/^kubernetes/apps/forgejo/ci/runner\\.yaml$/"
+      ],
+      "matchStrings": [
+        "docker://(?<depName>forgejo\\.jetersen\\.dev/jetersen/homelab/runner-job):(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)@(?<currentDigest>sha256:[a-f0-9]+)"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Update the Pulumi CLI version installed by TrueNAS workflows",
+      "managerFilePatterns": [
+        "/^\\.ci/actions/setup-pulumi/action\\.yaml$/"
+      ],
+      "matchStrings": [
+        "pulumi-version:[ \\t]*(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"
+      ],
+      "depNameTemplate": "pulumi/pulumi",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Batch runner image and tooling updates weekly to avoid daily rebuild churn",
+      "matchFileNames": [
+        "infrastructure/forgejo/runner/Dockerfile",
+        "package.json",
+        "requirements-dev.txt"
+      ],
+      "groupName": "Runner image tooling",
+      "schedule": ["* * * * 1"]
+    },
+    {
+      "description": "Schedule custom container base and Renovate upstream updates weekly",
+      "matchFileNames": [
+        "infrastructure/backup/image/Dockerfile",
+        "infrastructure/renovate/operator/Dockerfile",
+        "infrastructure/renovate/worker/Dockerfile",
+        "kubernetes/apps/renovate/app/source.yaml"
+      ],
+      "schedule": ["* * * * 1"]
+    },
+    {
+      "description": "Schedule Pulumi CLI workflow version bumps weekly",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["pulumi/pulumi"],
+      "schedule": ["* * * * 1"]
+    },
+    {
+      "description": "Automerge matching operator chart and image after the patched build passes",
+      "matchFileNames": [
+        "infrastructure/renovate/operator/Dockerfile",
+        "kubernetes/apps/renovate/app/source.yaml"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/mogenius/helm-charts/renovate-operator",
+        "ghcr.io/mogenius/renovate-operator"
+      ],
+      "groupName": "Renovate operator",
+      "separateMajorMinor": false,
+      "dependencyDashboardApproval": false,
+      "automerge": true,
+      "postUpgradeTasks": {
+        "commands": ["python3 /opt/renovate/sync-source.py operator"],
+        "fileFilters": ["infrastructure/renovate/operator/Dockerfile"],
+        "executionMode": "branch"
+      }
+    },
+    {
+      "description": "Automerge worker updates with matching source pins after required checks",
+      "matchFileNames": ["infrastructure/renovate/worker/Dockerfile"],
+      "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
+      "dependencyDashboardApproval": false,
+      "automerge": true,
+      "postUpgradeTasks": {
+        "commands": ["python3 /opt/renovate/sync-source.py"],
+        "fileFilters": ["infrastructure/renovate/worker/Dockerfile"],
+        "executionMode": "branch"
+      }
+    },
+    {
+      "description": "Manage DNS compatibility miekg/dns lockstep with DNSControl",
+      "matchManagers": ["gomod"],
+      "matchFileNames": ["infrastructure/dns/compat/go.mod"],
+      "matchDepNames": ["codeberg.org/miekg/dns"],
+      "enabled": false
+    },
+    {
+      "description": "Keep DNS compatibility replace directives synced from DNSControl",
+      "matchManagers": ["gomod"],
+      "matchFileNames": ["infrastructure/dns/compat/go.mod"],
+      "matchDepTypes": ["replace"],
+      "enabled": false
+    },
+    {
+      "description": "Sync DNSControl replace directives and miekg/dns version into compat/go.mod",
+      "matchManagers": ["gomod"],
+      "matchFileNames": ["infrastructure/dns/compat/go.mod"],
+      "matchDepNames": ["github.com/DNSControl/dnscontrol/v5"],
+      "postUpgradeTasks": {
+        "commands": [
+          "bash .ci/renovate-dnscontrol-compat.sh"
+        ],
+        "fileFilters": [
+          "infrastructure/dns/compat/go.mod",
+          "infrastructure/dns/compat/go.sum"
+        ],
+        "executionMode": "branch"
+      }
+    },
+    {
+      "description": "Restore NuGet locks with the verified local TrueNAS SDK feed",
+      "matchManagers": [
+        "nuget"
+      ],
+      "skipArtifactsUpdate": true,
+      "postUpgradeTasks": {
+        "commands": [
+          "bash .ci/renovate-dotnet-locks.sh"
+        ],
+        "fileFilters": [
+          "**/packages.lock.json"
+        ],
+        "executionMode": "branch"
+      }
+    },
+    {
+      "description": "TrueNAS SDK upgrades use GitHub release assets and a reviewed lockfile update",
+      "matchManagers": ["nuget"],
+      "matchDepNames": ["Jetersen.Pulumi.TrueNas"],
+      "overrideDatasource": "github-releases",
+      "overridePackageName": "jetersen/pulumi-truenas",
+      "registryUrls": ["https://github.com"],
+      "extractVersion": "^v(?<version>\\d+\\.\\d+\\.\\d+)$",
+      "versioning": "semver",
+      "dependencyDashboardApproval": false,
+      "automerge": false
+    },
+    {
+      "description": "Update GitHub and Forgejo references to each GitHub action together",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDepNames": [
+        "/^(https:\\/\\/github\\.com\\/)?[^/]+\\/[^/]+$/"
+      ],
+      "matchDepTypes": [
+        "action"
+      ],
+      "groupName": "{{{packageName}}} action",
+      "groupSlug": "{{{replace '/' '-' packageName}}}-action",
+      "commitMessageTopic": "action {{{packageName}}}",
+      "group": {
+        "commitMessageTopic": "action {{{packageName}}}"
+      },
+      "prBodyDefinitions": {
+        "Package": "[{{{packageName}}}](https://github.com/{{{packageName}}})"
+      }
+    },
+    {
+      "description": "Track immutable private Music Assistant CI image versions",
+      "matchPackageNames": [
+        "forgejo.jetersen.dev/jetersen/music-assistant"
+      ],
+      "ignoreUnstable": false,
+      "versioning": "semver",
+      "matchDatasources": [
+        "docker"
+      ],
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+-private\\.ci\\.\\d+\\.\\d+$/",
+      "pinDigests": true
+    }
+  ],
+  "customDatasources": {
+    "truenas-app": {
+      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/truenas/apps/master/trains/{{packageName}}/app_versions.json",
+      "format": "json",
+      "transformTemplates": [
+        "{\"releases\": [$.*[healthy and supported].{\"version\": version}], \"sourceUrl\": \"https://github.com/truenas/apps\"}"
+      ]
+    }
+  }
+}
