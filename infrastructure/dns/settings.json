@@ -114,6 +114,10 @@
       "ipv4": "192.168.1.1"
     },
     {
+      "name": "truenas.jetersen.dev",
+      "ipv4": "192.168.1.2"
+    },
+    {
       "name": "truenas.lan.jetersen.dev",
       "ipv4": "192.168.1.2",
       "unifiManagedElsewhere": true

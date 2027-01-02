@@ -80,12 +80,12 @@
       namespace: openspeedtest
       app: openspeedtest
   - TrueNAS:
-      href: https://truenas.lan.jetersen.dev/
+      href: https://truenas.jetersen.dev/
       description: Network storage
       icon: truenas.png
       widget:
         type: truenas
-        url: https://truenas.lan.jetersen.dev
+        url: https://truenas.jetersen.dev
         version: 2
         key: "{{HOMEPAGE_VAR_TRUENAS_KEY}}"
         enablePools: true
