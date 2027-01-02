@@ -46,12 +46,15 @@ in
       position = 0;
       screenPreferences = [ "all" ];
       showOnLastDisplay = true;
+      # The local Dux patch exposes gaps around and within the workspace switcher.
+      leftWidgetGap = 2;
       leftWidgets = [
         "launcherButton"
         {
           id = "workspaceSwitcher";
           enabled = true;
           workspaceIndicatorStyle = "dots";
+          workspaceGap = 2;
           showWorkspaceApps = true;
           showOccupiedWorkspacesOnly = true;
         }
@@ -83,7 +86,10 @@ in
       spacing = 0;
       innerPadding = 0;
       bottomGap = 0;
-      transparency = 1;
+      # Floating widget backgrounds inherit the compact island's opacity.
+      followInterfaceStyle = false;
+      transparency = 0.7;
+      islandExpandedOpacity = 1;
       widgetTransparency = 1;
       squareCorners = false;
       noBackground = false;

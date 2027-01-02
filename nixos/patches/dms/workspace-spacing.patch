@@ -1,0 +1,26 @@
+--- a/Modules/DBar/BarSection.qml
++++ b/Modules/DBar/BarSection.qml
+@@ -259,5 +259,6 @@
+     readonly property bool segmented: widgetStyle === "segments" && !noBackground
+     readonly property real outlineThickness: (barConfig?.widgetOutlineEnabled ?? false) ? (barConfig?.widgetOutlineThickness ?? Theme.outlineWidth) : 0
+-    readonly property real widgetSpacing: (segmented ? BarMetrics.segmentGap : noBackground ? BarMetrics.bareGap : BarMetrics.pillGap) + outlineThickness * 2
++    readonly property real pillSpacing: section === "left" ? (barConfig?.leftWidgetGap ?? BarMetrics.pillGap) : BarMetrics.pillGap
++    readonly property real widgetSpacing: (segmented ? BarMetrics.segmentGap : noBackground ? BarMetrics.bareGap : pillSpacing) + outlineThickness * 2
+
+     function refreshBlur() {
+--- a/Modules/DBar/Widgets/WorkspaceSwitcher.qml
++++ b/Modules/DBar/Widgets/WorkspaceSwitcher.qml
+@@ -335,5 +335,5 @@
+                 visible: root.editingPlaceholder
+                 columns: root.isVertical ? 1 : 3
+-                spacing: root.segmented ? BarMetrics.segmentGap : Theme.spacingS
++                spacing: root.segmented ? BarMetrics.segmentGap : (root.opt("workspaceGap") ?? Theme.spacingS)
+
+                 Repeater {
+@@ -607,5 +607,5 @@
+         anchors.horizontalCenter: root.isVertical ? root.visualContent.horizontalCenter : undefined
+         anchors.verticalCenter: root.isVertical ? undefined : root.visualContent.verticalCenter
+-        spacing: root.segmented ? BarMetrics.segmentGap : Theme.spacingS
++        spacing: root.segmented ? BarMetrics.segmentGap : (root.opt("workspaceGap") ?? Theme.spacingS)
+         vertical: root.isVertical
+         rightPadding: root.isVertical ? 0 : lengthSpring.value - root.gapDebts[root.gapDebts.length - 1]

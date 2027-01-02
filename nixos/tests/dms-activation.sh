@@ -12,7 +12,9 @@ mkdir -p "$HOME/Pictures"
 ln -s "$2" "$wallpapers"
 activate() {
   PATH=/no-ambient-tools "$configure"
-  jq -e '.screenshotNotify == false' "$settings"
+  jq -e '.screenshotNotify == false and
+    (.barConfigs[0] | .followInterfaceStyle == false and .transparency == 0.7 and
+      .islandExpandedOpacity == 1 and .leftWidgetGap == 2)' "$settings"
   jq -e --arg folder "$wallpapers" '
     .wallpaperCyclingEnabled and .wallpaperCyclingRandom and
     .wallpaperCyclingMode == "interval" and .wallpaperCyclingInterval == 3600 and
@@ -44,7 +46,7 @@ jq -e '.currentThemeCategory == "dynamic" and .currentThemeName == "dynamic"
   and .matugenScheme == "scheme-vibrant" and .matugenSpec == "dms"
   and .matugenSurfaceTint == "high" and .matugenContrast == 0' "$settings"
 jq -e '(.appIdSubstitutions | length > 1) and any(.barConfigs[0].leftWidgets[];
-  .id? == "workspaceSwitcher" and .workspaceIndicatorStyle == "dots" and
+  .id? == "workspaceSwitcher" and .workspaceIndicatorStyle == "dots" and .workspaceGap == 2 and
   .showWorkspaceApps and .showOccupiedWorkspacesOnly) and
   (.barConfigs[0] | .island == true and .islandSatellitesEnabled == true and .islandOuterGap == 0 and .islandCompactThickness == 32 and .islandReserveThickness == 38 and .centerWidgets == []) and
   (.barConfigs[0].rightWidgets[0] | .id == "sysmon" and .enabled and
