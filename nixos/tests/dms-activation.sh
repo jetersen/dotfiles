@@ -12,6 +12,7 @@ mkdir -p "$HOME/Pictures"
 ln -s "$2" "$wallpapers"
 activate() {
   PATH=/no-ambient-tools "$configure"
+  jq -e '.screenshotNotify == false' "$settings"
   jq -e --arg folder "$wallpapers" '
     .wallpaperCyclingEnabled and .wallpaperCyclingRandom and
     .wallpaperCyclingMode == "interval" and .wallpaperCyclingInterval == 3600 and
@@ -37,10 +38,11 @@ repeat() {
 }
 activate
 jq -e --arg folder "$wallpapers" '.wallpaperPath == ($folder + "/clearnight.jpg")' "$session"
-jq -e '.currentThemeCategory == "registry" and .currentThemeName == "custom"
+jq -e '.currentThemeCategory == "dynamic" and .currentThemeName == "dynamic"
   and (.customThemeFile | endswith("dms/themes/catppuccin/theme.json"))
   and .registryThemeVariants.catppuccin.dark.accent == "mauve"
-  and .matugenScheme == "scheme-fidelity"' "$settings"
+  and .matugenScheme == "scheme-vibrant" and .matugenSpec == "dms"
+  and .matugenSurfaceTint == "high" and .matugenContrast == 0' "$settings"
 jq -e '(.appIdSubstitutions | length > 1) and any(.barConfigs[0].leftWidgets[];
   .id? == "workspaceSwitcher" and .workspaceIndicatorStyle == "dots" and
   .showWorkspaceApps and .showOccupiedWorkspacesOnly) and
@@ -68,12 +70,14 @@ jq -e --arg folder "$wallpapers" '
 jq --arg path "$wallpapers/pawel-czerwinski.jpg" '.wallpaperPath = $path' "$session" > "$HOME/rotated"
 mv "$HOME/rotated" "$session"
 repeat
-echo '{"currentThemeCategory":"dynamic","currentThemeName":"dynamic","matugenSpec":"dms",
+echo '{"currentThemeCategory":"registry","currentThemeName":"custom","matugenSpec":"2021",
+       "matugenContrast":0.5,"matugenSurfaceTint":"default","screenshotNotify":true,
        "matugenScheme":"scheme-expressive","customThemeFile":"/local/theme.json",
        "registryThemeVariants":{"catppuccin":{"dark":{"accent":"blue"}}}}' > "$settings"
 activate
-jq -e '.currentThemeCategory == "dynamic" and .currentThemeName == "dynamic"
-  and .matugenScheme == "scheme-expressive" and .matugenSpec == "dms"
+jq -e '.currentThemeCategory == "registry" and .currentThemeName == "custom"
+  and .matugenScheme == "scheme-expressive" and .matugenSpec == "2021"
+  and .matugenContrast == 0.5 and .matugenSurfaceTint == "default"
   and .customThemeFile == "/local/theme.json"
   and .registryThemeVariants.catppuccin.dark.accent == "blue"' "$settings"
 repeat
@@ -107,7 +111,8 @@ done
 jq -e '.localSetting.keep and .motionDuration == -1 and .radiusStrength == 0
   and .windSpeedUnit == "kmh" and .screenshotAnnotate == true
   and (has("animationSpeed") | not) and (has("cornerRadius") | not) and (has("updaterHideWidget") | not)
-  and (has("currentThemeCategory") or has("currentThemeName") or has("matugenScheme") | not)
+  and (has("currentThemeCategory") or has("currentThemeName") or has("matugenScheme")
+       or has("matugenSpec") or has("matugenContrast") or has("matugenSurfaceTint") | not)
   and .barConfigs[0].screenPreferences == ["DP-1"] and .barConfigs[0].local == 17
   and .barConfigs[1] == {"id":"side","custom":42} and any(.appIdSubstitutions[]; .pattern=="my-app")
   and any(.notificationRules[]; .pattern=="custom-app")

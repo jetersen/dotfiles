@@ -112,13 +112,16 @@ in
   };
   updaterCheckOnStart = false;
   updaterNotify = false;
-  currentThemeCategory = "registry";
-  currentThemeName = "custom";
+  currentThemeCategory = "dynamic";
+  currentThemeName = "dynamic";
   registryThemeVariants.catppuccin.dark = {
     flavor = "mocha";
     accent = "mauve";
   };
-  matugenScheme = "scheme-fidelity";
+  matugenScheme = "scheme-vibrant";
+  matugenSpec = "dms";
+  matugenSurfaceTint = "high";
+  matugenContrast = 0;
   radiusStrength = 0;
   monoFontFamily = "JetBrainsMono Nerd Font";
   motionDuration = -1;
@@ -128,6 +131,7 @@ in
   clipboardEnterToPaste = true;
   screenshotAnnotate = true;
   screenshotConfirmRegion = false;
+  screenshotNotify = false;
   wellbeingEnabled = true;
   wellbeingBreaksEnabled = true;
   notificationRules =

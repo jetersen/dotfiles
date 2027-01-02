@@ -1,8 +1,9 @@
 . as $current
-# Seed Catppuccin on first use. Dux omits settings that match its own defaults,
+# Seed wallpaper colors on first use. Dux omits settings that match its own defaults,
 # so a missing theme or Matugen key in an existing file is also a user choice.
 | ($overlay[0] | if $current == {} then . else
-    del(.currentThemeCategory, .currentThemeName, .customThemeFile, .registryThemeVariants, .matugenScheme)
+    del(.currentThemeCategory, .currentThemeName, .customThemeFile, .registryThemeVariants,
+        .matugenScheme, .matugenSpec, .matugenSurfaceTint, .matugenContrast)
   end) as $managed
 | del(.animationSpeed, .modalAnimationSpeed, .popoutAnimationSpeed, .syncComponentAnimationSpeeds, .cornerRadius, .updaterHideWidget)
 | . * $managed
