@@ -41,6 +41,7 @@ let
       plugins = lib.getExe activation.configurePlugins;
       inherit (activation) pluginSettings;
       settings = activation.dmsSettings;
+      wallpapers = config.home.file."Pictures/Wallpapers".source;
       niri = lib.getExe osConfig.programs.niri.package;
       files = lib.mapAttrs (
         fileName: file:
@@ -56,7 +57,10 @@ let
   checkHost = host: ''
     export HOME="$TMPDIR/${host.name}"
     export XDG_CONFIG_HOME="$HOME/config" XDG_DATA_HOME="$HOME/data"
+    mkdir -p "$HOME/Pictures"
+    ln -s ${host.wallpapers} "$HOME/Pictures/Wallpapers"
     PATH=/no-ambient-tools ${host.configure}
+    test -s "$(jq -r .wallpaperPath "$HOME/.local/state/dms/session.json")"
     jq -e --slurpfile managed ${host.settings} '
       .enableFprint == $managed[0].enableFprint and .barConfigs == $managed[0].barConfigs
     ' "$XDG_CONFIG_HOME/dms/settings.json"

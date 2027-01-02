@@ -52,7 +52,9 @@ let
           pkgs.jq
           pkgs.gnugrep
         ]
-      } ${pkgs.bash}/bin/bash ${../tests/dms-activation.sh} "$target"
+      } ${pkgs.bash}/bin/bash ${../tests/dms-activation.sh} "$target" ${
+        config.home.file."Pictures/Wallpapers".source
+      }
     '';
     text = ''
       ${jsonMerge.shellFunction}
@@ -62,6 +64,11 @@ let
         --slurpfile overlay ${dmsSettings} \
         --slurpfile appIdDefaults ${dmsAppIdDefaults} \
         -f ${./merge-dms-settings.jq}
+
+      # Dux only uses an explicit cycling folder while the current image belongs to it.
+      wallpapers="$HOME/Pictures/Wallpapers"
+      merge_json --slurp "''${XDG_STATE_HOME:-$HOME/.local/state}/dms/session.json" \
+        --arg folder "$wallpapers" -f ${./merge-dms-session.jq} --args "$wallpapers"/*
 
       if [[ -s "$config_dir/gtk-3.0/dank-colors.css" && -s "$config_dir/gtk-4.0/dank-colors.css" ]]; then
         export XDG_DATA_DIRS="${pkgs.adw-gtk3}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"

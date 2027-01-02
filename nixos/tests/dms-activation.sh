@@ -2,11 +2,23 @@
 set -euo pipefail
 configure=$1
 export HOME=$TMPDIR/desktop XDG_CONFIG_HOME=$TMPDIR/desktop/config XDG_DATA_HOME=$TMPDIR/desktop/data
+export XDG_STATE_HOME=$HOME/state
 export XDG_DATA_DIRS=/no-system-data
 binds=$XDG_CONFIG_HOME/niri/dms/binds.kdl
 settings=$XDG_CONFIG_HOME/dms/settings.json
+session=$XDG_STATE_HOME/dms/session.json
+wallpapers=$HOME/Pictures/Wallpapers
+mkdir -p "$HOME/Pictures"
+ln -s "$2" "$wallpapers"
 activate() {
   PATH=/no-ambient-tools "$configure"
+  jq -e --arg folder "$wallpapers" '
+    .wallpaperCyclingEnabled and .wallpaperCyclingRandom and
+    .wallpaperCyclingMode == "interval" and .wallpaperCyclingInterval == 3600 and
+    .wallpaperCyclingFolderPath == $folder and
+    ([.wallpaperFolders[] | select(.path == $folder)] | length == 1)
+  ' "$session"
+  test -s "$(jq -r .wallpaperPath "$session")"
   for key in Print XF86Launch1; do
     grep -E "^[[:space:]]*$key " "$binds" | grep -F 'spawn "dms" "screenshot";'
     grep -E "^[[:space:]]*Ctrl[+]$key " "$binds" | grep -F 'spawn "dms" "screenshot" "full";'
@@ -17,11 +29,14 @@ activate() {
 repeat() {
   cp "$binds" "$HOME/before"
   cp "$settings" "$HOME/json"
+  cp "$session" "$HOME/session"
   activate
   cmp "$binds" "$HOME/before"
   cmp "$settings" "$HOME/json"
+  cmp "$session" "$HOME/session"
 }
 activate
+jq -e --arg folder "$wallpapers" '.wallpaperPath == ($folder + "/clearnight.jpg")' "$session"
 jq -e '(.appIdSubstitutions | length > 1) and any(.barConfigs[0].leftWidgets[];
   .id? == "workspaceSwitcher" and .workspaceIndicatorStyle == "dots" and
   .showWorkspaceApps and .showOccupiedWorkspacesOnly) and
@@ -36,6 +51,18 @@ jq -e '(.appIdSubstitutions | length > 1) and any(.barConfigs[0].leftWidgets[];
   (.wellbeingEnabled and .wellbeingBreaksEnabled) and
   (any(.notificationRules[]; .field == "appName" and .pattern == "slack" and .action == "mute")) and
   (any(.notificationRules[]; .field == "appName" and .pattern == "discord" and .action == "mute"))' "$settings"
+repeat
+cat > "$session" <<JSON
+{"wallpaperPath":"$HOME/Pictures/LocalWallpapers/old.jpg","wallpaperTransition":"random",
+ "wallpaperFolders":[{"path":"/other","recursive":true}],"nightModeEnabled":true}
+JSON
+activate
+jq -e --arg folder "$wallpapers" '
+  .wallpaperPath == ($folder + "/clearnight.jpg") and .wallpaperTransition == "random" and
+  .wallpaperFolders[0] == {"path":"/other","recursive":true} and .nightModeEnabled
+' "$session"
+jq --arg path "$wallpapers/pawel-czerwinski.jpg" '.wallpaperPath = $path' "$session" > "$HOME/rotated"
+mv "$HOME/rotated" "$session"
 repeat
 cat > "$settings" <<'JSON'
 {"localSetting":{"keep":true},"motionDuration":2,"animationSpeed":0,"cornerRadius":12,"updaterHideWidget":true,
