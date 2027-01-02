@@ -8,8 +8,7 @@
 ## GitOps
 
 - Prefer GitOps through this repo's `kubernetes/` manifests.
-- Routine homelab deployments, commits, and Flux pushes need no separate approval when completing a requested task.
-- Ask before destructive, data-affecting, broad, or hard-to-reverse changes; explain impact and rollback.
+- For data changes, verify the target and scope, identify recovery options, and check the result.
 
 ## Image and chart upgrades
 
@@ -46,4 +45,4 @@
 - Verify the installed TrueNAS version and authentication and method schemas in the NAS's served `/api/docs/current/` documentation before calling APIs.
 - Read the Varlock skill and inject `TRUENAS_HOST` and `TRUENAS_TOKEN` with `npm exec -- varlock run -- <command>`. Keep credentials out of command arguments, logs, and agent output; do not read secret environment files.
 - Verify TLS using a trusted certificate and matching hostname. If the NAS has a self-signed certificate, inspect it first and keep any temporary verification bypass scoped to the specific client connection; report that limitation.
-- Inspection is read-only. Do not start tests, scrubs, upgrades, or change NAS configuration without authorization for that action.
+- Keep NAS changes scoped to the task. Use timed rollback for UI changes and verify connectivity before check-in.
