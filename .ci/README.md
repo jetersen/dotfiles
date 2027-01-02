@@ -10,7 +10,7 @@ Varlock resolves credentials for local commands.
 
 ## Pull request checks
 
-[PR checks](../.forgejo/workflows/pr-checks.yaml) selects checks using
+[PR checks](https://forgejo.jetersen.dev/jetersen/homelab/src/branch/main/.forgejo/workflows/pr-checks.yaml) selects checks using
 [pr-checks.json](pr-checks.json). Its final `Required PR checks` job succeeds only
 when every selected check succeeds and unrelated jobs are skipped. Branch protection
 requires this aggregate status, which includes stateless Flux rendering and diffing
@@ -88,12 +88,13 @@ triggers.
 
 ## Forgejo integrations
 
-Configure Authorized Integrations with these repository variables:
+Configure Authorized Integrations in their respective repositories.
 
-| Audience variable | Permission | Workflow |
-| --- | --- | --- |
-| `OCI_PACKAGES_AUDIENCE` | `write:package` | `publish-oci.yaml`, `publish-images.yaml` |
-| `IMAGE_RELEASE_AUDIENCE` | `write:repository` | `publish-images.yaml` |
+| Repository | Audience variable | Permission | Workflow |
+| --- | --- | --- | --- |
+| `iac` | `OCI_PACKAGES_AUDIENCE` | `write:package` | `publish-oci.yaml` |
+| `homelab` | `OCI_PACKAGES_AUDIENCE` | `write:package` | `publish-images.yaml` |
+| `homelab` | `IMAGE_RELEASE_AUDIENCE` | `write:repository` | `publish-images.yaml` |
 
 Use separate integrations for the iac Flux publisher and the Homelab image
 publisher. Restrict claims to the respective repository, `refs/heads/main`, the listed workflows, and

@@ -9,7 +9,9 @@
   run `scripts/sync-homelab pull` before Homelab changes. Check the committed
   result with `scripts/sync-homelab check`. After pushing to `origin/main`,
   publish those changes with `scripts/sync-homelab push`. Keep the Homelab
-  deployment workflows under `.homelab/.forgejo/workflows/`.
+  image, DNS and TrueNAS workflows under `.homelab/.forgejo/workflows/`.
+  Publish Flux only from `.forgejo/workflows/publish-oci.yaml` on iac main.
+  Verify the live OCI source URL and revision after changing Kubernetes manifests.
 - Update dependencies and lock files without asking, including when a stale pin
   blocks an unrelated build or deployment. Refresh the affected inputs, verify
   the changes and push.
