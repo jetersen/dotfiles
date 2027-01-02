@@ -2,7 +2,8 @@
 
 Forgejo publishes the Flux OCI artifact and workload images, runs checks, and
 deploys DNS and TrueNAS changes. See the
-[Forgejo workflows](../.forgejo/workflows) for triggers and runner selection.
+[iac workflows](https://forgejo.jetersen.dev/jetersen/iac/src/branch/main/.forgejo/workflows) for Flux and
+[Homelab workflows](https://forgejo.jetersen.dev/jetersen/homelab/src/branch/main/.forgejo/workflows) for workload releases and infrastructure.
 
 Jobs use Forgejo secrets or short-lived Authorized Integration tokens directly.
 Varlock resolves credentials for local commands.
@@ -28,7 +29,7 @@ worker adapter; see [Renovate](../infrastructure/renovate/README.md).
 
 ## Publication
 
-The Flux publisher runs when packaged Kubernetes manifests or publication inputs
+The [iac Flux publisher](https://forgejo.jetersen.dev/jetersen/iac/src/branch/main/.forgejo/workflows/publish-oci.yaml) runs when packaged Kubernetes manifests or publication inputs
 change, or on manual dispatch. Markdown files and unrelated infrastructure changes do not trigger publication.
 Talos configuration, Python tests, bootstrap helpers, and the dashboard generator
 are excluded too. Deployed scripts, dashboard JSON, and other workload assets
@@ -94,7 +95,8 @@ Configure Authorized Integrations with these repository variables:
 | `OCI_PACKAGES_AUDIENCE` | `write:package` | `publish-oci.yaml`, `publish-images.yaml` |
 | `IMAGE_RELEASE_AUDIENCE` | `write:repository` | `publish-images.yaml` |
 
-Restrict claims to this repository, `refs/heads/main`, the listed workflows, and
+Use separate integrations for the iac Flux publisher and the Homelab image
+publisher. Restrict claims to the respective repository, `refs/heads/main`, the listed workflows, and
 `push` or `workflow_dispatch` events. Request tokens with `actions/github-script`
 and `core.getIDToken(audience)`, which also masks them in runner logs.
 
@@ -114,7 +116,7 @@ See [DNS setup](../infrastructure/dns/README.md) and
 
 ## Flux webhook
 
-Link the `jetersen/homelab/flux` package to the `homelab` repository and configure
+Link the `jetersen/iac/flux` package to the `iac` repository and configure
 a JSON webhook for package events. Use `flux-system/webhook-token`'s `token` as
 the secret. The target is `https://webhook.jetersen.dev/flux` followed by the
 `forgejo-oci-receiver` Receiver's `status.webhookPath`. Keep TLS verification

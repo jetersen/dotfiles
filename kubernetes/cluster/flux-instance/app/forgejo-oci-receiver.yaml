@@ -17,7 +17,7 @@ spec:
     req.action == 'created' &&
     req.package.owner.login == 'jetersen' &&
     req.package.type == 'container' &&
-    req.package.name == 'homelab/flux' &&
+    req.package.name == 'iac/flux' &&
     req.package.version == 'main'
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1

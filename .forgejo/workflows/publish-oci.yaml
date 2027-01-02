@@ -7,6 +7,10 @@ on:
       - kubernetes/cluster/**
       - kubernetes/components/**
       - kubernetes/flux/**
+      - .ci/actions/publish-oci/**
+      - .ci/actions/setup-tool/**
+      - .forgejo/workflows/publish-oci.yaml
+      - infrastructure/forgejo/runner/Dockerfile
       - "!**/*.md"
       - "!**/test_*.py"
       - "!**/bootstrap*.fish"

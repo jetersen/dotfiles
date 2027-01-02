@@ -17,8 +17,13 @@ or package set. Keep reusable implementations in [system](nixos/system/) and
 
 ## Publishing Homelab changes
 
-Work in this checkout. The [Homelab deployment repository](https://forgejo.jetersen.dev/jetersen/homelab)
-retains its Flux registry, runners, credentials, release tags and existing PRs.
+Work in this checkout. [Forgejo publishes Flux](.forgejo/workflows/publish-oci.yaml)
+directly from `iac/main`. The cluster pulls `jetersen/iac/flux:main`. Its
+`homelab` source name is a local Kubernetes reference. A change merged only
+in Homelab reaches Flux after it is imported and pushed to `iac/main`.
+
+The [Homelab deployment repository](https://forgejo.jetersen.dev/jetersen/homelab)
+retains the workload image registry, runners, credentials, release tags and existing PRs.
 Its [Forgejo workflows](.homelab/.forgejo/workflows/) run there. The
 [sync script](scripts/sync-homelab) maps the shared paths and its separate
 settings back to their original locations.

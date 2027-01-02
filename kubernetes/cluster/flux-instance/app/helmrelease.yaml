@@ -29,7 +29,7 @@ spec:
       sync:
         name: homelab
         kind: OCIRepository
-        url: oci://forgejo.jetersen.dev/jetersen/homelab/flux
+        url: oci://forgejo.jetersen.dev/jetersen/iac/flux
         ref: main
         pullSecret: homelab-oci-auth
         path: kubernetes/flux
