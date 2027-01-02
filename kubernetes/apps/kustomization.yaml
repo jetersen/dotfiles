@@ -13,7 +13,6 @@ resources:
   - photoprism/flux-ks.yaml
   - renovate/flux-ks.yaml
   - reloader/flux-ks.yaml
-  - searxng/flux-ks.yaml
 components:
   - ../components/flux-kustomization-defaults
   - ../components/flux-wait-defaults

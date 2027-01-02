@@ -14,7 +14,6 @@ resources:
   - nix-cache.yaml
   - openspeedtest.yaml
   - photoprism.yaml
-  - searxng.yaml
   - system-upgrade.yaml
   - technitium.yaml
   - towonel-system.yaml
