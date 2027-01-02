@@ -60,5 +60,6 @@ test("Pulumi setup action changes select only the TrueNAS check", () => {
 test("Flux manifest changes trigger Flux validation while Talos changes do not", () => {
   assert.equal(selectChecks(["kubernetes/apps/homepage/app/helmrelease.yaml"], RULES).flux, true);
   assert.equal(selectChecks([".forgejo/workflows/check-flux.yaml"], RULES).flux, true);
+  assert.equal(selectChecks([".ci/flate/secrets-sync/kustomization.yaml"], RULES).flux, true);
   assert.equal(selectChecks(["kubernetes/talos/talconfig.yaml"], RULES).flux, false);
 });

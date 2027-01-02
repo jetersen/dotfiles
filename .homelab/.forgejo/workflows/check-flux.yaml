@@ -9,6 +9,7 @@ on:
       - kubernetes/flux/**
       - .forgejo/workflows/check-flux.yaml
       - .ci/actions/setup-tool/**
+      - .ci/flate/**
       - "!**/*.md"
       - "!**/test_*.py"
       - "!**/bootstrap*.fish"
@@ -34,6 +35,8 @@ jobs:
         env:
           BASE_SHA: ${{ forgejo.event.pull_request.base.sha }}
           FLATE_ALLOW_MISSING_KINDS: Secret
+          # secrets-sync points to a separate private OCI artifact, never this checkout.
+          FLATE_SOURCE_ROOT: flux-system/secrets-sync=.ci/flate/secrets-sync
         run: |
           set -euo pipefail
           cache_dir="$RUNNER_TEMP/flate-cache"

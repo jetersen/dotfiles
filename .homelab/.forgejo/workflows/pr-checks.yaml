@@ -218,6 +218,7 @@ jobs:
         env:
           BASE_SHA: ${{ forgejo.event.pull_request.base.sha }}
           FLATE_ALLOW_MISSING_KINDS: Secret
+          FLATE_SOURCE_ROOT: flux-system/secrets-sync=.ci/flate/secrets-sync
         run: |
           set -euo pipefail
           cache_dir="$RUNNER_TEMP/flate-cache"

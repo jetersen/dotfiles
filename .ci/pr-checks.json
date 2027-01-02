@@ -73,6 +73,7 @@
     "kubernetes/components/**",
     "kubernetes/flux/**",
     ".forgejo/workflows/check-flux.yaml",
+    ".ci/flate/**",
     ".ci/actions/setup-tool/**"
   ],
   "dns": [

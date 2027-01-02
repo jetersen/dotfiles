@@ -1,0 +1,4 @@
+# Keep flate from rendering the checkout root as the external secrets artifact.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: []
