@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: monitoring
 resources:
   - lvm-storage.yaml
+  - gotify-certificate.yaml
   - gotify.yaml
   - gotify-auth.sops.yaml
   - chaski.yaml
