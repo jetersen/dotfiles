@@ -29,6 +29,9 @@ Forgejo Actions and leave deployment independent of the source check.
 Select **Dux** in T3 Code under **Settings → Appearance** to follow the
 wallpaper colors. Dux publishes both light and dark palettes through Matugen
 on each wallpaper change. Choosing another theme stops the sync for that client.
+Chat code blocks use [CSS rules](nixos/home/t3code-theme.nix) that match T3's
+inline syntax colors. Recheck the dark and light token colors when upgrading T3
+if highlighting stops following the wallpaper.
 
 Rocket's dictation model is available at `~/.local/share/whisper/model.bin`.
 Home Manager updates this symlink when the configured Whisper model changes.

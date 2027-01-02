@@ -71,6 +71,9 @@ let
     jq -e --arg first "$firstAccent" '
       .appearance == "dark" and .colors.canvas != .variants.light.canvas and
       .colors.accent != $first and .colors.accent != .variants.light.accent and
+      (. as $theme | .css | contains(".chat-markdown-codeblock") and
+        contains($theme.colors.accent) and contains($theme.variants.light.accent) and
+        (contains("{{") | not)) and
       all((.colors, .variants.light)[]; test("^#[0-9a-fA-F]{6}$"))
     ' "$theme"
     jq -e --slurpfile managed ${host.settings} '
