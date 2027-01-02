@@ -41,6 +41,7 @@ let
       plugins = lib.getExe activation.configurePlugins;
       inherit (activation) pluginSettings;
       settings = activation.dmsSettings;
+      matugenConfig = config.xdg.configFile."matugen/config.toml".source;
       wallpapers = config.home.file."Pictures/Wallpapers".source;
       niri = lib.getExe osConfig.programs.niri.package;
       files = lib.mapAttrs (
@@ -61,6 +62,17 @@ let
     ln -s ${host.wallpapers} "$HOME/Pictures/Wallpapers"
     PATH=/no-ambient-tools ${host.configure}
     test -s "$(jq -r .wallpaperPath "$HOME/.local/state/dms/session.json")"
+    # Render the installed T3 template without running the KDE session hook.
+    sed -n '/^\[config\]$/p; /^\[templates\.t3code\]$/,/^$/p' ${host.matugenConfig} > t3.toml
+    theme="$HOME/.t3/userdata/themes/dux.json"
+    matugen color hex '#6273ba' -c "$PWD/t3.toml"
+    firstAccent=$(jq -er .colors.accent "$theme")
+    matugen color hex '#643a8e' -m light -c "$PWD/t3.toml"
+    jq -e --arg first "$firstAccent" '
+      .appearance == "dark" and .colors.canvas != .variants.light.canvas and
+      .colors.accent != $first and .colors.accent != .variants.light.accent and
+      all((.colors, .variants.light)[]; test("^#[0-9a-fA-F]{6}$"))
+    ' "$theme"
     jq -e --slurpfile managed ${host.settings} '
       .enableFprint == $managed[0].enableFprint and .barConfigs == $managed[0].barConfigs
     ' "$XDG_CONFIG_HOME/dms/settings.json"
@@ -98,6 +110,7 @@ pkgs.runCommand "desktop-activation-settings"
   {
     nativeBuildInputs = [
       pkgs.jq
+      pkgs.matugen
       pkgs.nodejs
     ];
   }

@@ -42,6 +42,8 @@ let
       Theme=Papirus-Dark
     ''
   );
+  t3Theme = pkgs.writeText "t3code-theme.json" (builtins.toJSON (import ./t3code-theme.nix));
+  t3Themes = "~/.t3/userdata/themes";
   activation = import ./dms-activation.nix {
     inherit
       config
@@ -70,6 +72,12 @@ in
         input_path = "${kdePaletteTemplate}";
         output_path = "${config.xdg.configHome}/kdeglobals";
         post_hook = "${pkgs.dbus}/bin/dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0";
+      };
+      # T3 watches this directory. Publish a complete file without reselecting the theme.
+      templates.t3code = {
+        input_path = "${t3Theme}";
+        output_path = "${t3Themes}/.dux.tmp";
+        post_hook = "${pkgs.coreutils}/bin/mv -fT ${t3Themes}/.dux.tmp ${t3Themes}/dux.json";
       };
     };
     "dms/themes/catppuccin/theme.json".source = ../assets/config/dms/themes/catppuccin/theme.json;
