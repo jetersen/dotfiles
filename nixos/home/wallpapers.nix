@@ -41,8 +41,6 @@ in
   "puffy-stars.jpg" = orangci "puffy-stars.jpg" "sha256-gf8oJW321Xl0TzuxSkJun3/uM4+pWd7pZ9vap0aN4O4=";
   "railroad-horizon.png" =
     orangci "railroad-horizon.png" "sha256-sOxYtzIe4SLorNGbOR3/DX6DP6e64JWT0wLTQPjU3Vo=";
-  "river-valley.jpg" =
-    orangci "nature-valley-2.jpg" "sha256-Rmw0l0xxxbmhQjF66+xSCW+0/Kx/VEUFDiWBqRzOtrg=";
   "snowflakes.jpg" = orangci "snowflakes.jpg" "sha256-JhmDU1jJ9pSW1b/EdOExvEP+zEqCHXmwdjsJng4B73Y=";
 
   "alpine-lake.png" =
