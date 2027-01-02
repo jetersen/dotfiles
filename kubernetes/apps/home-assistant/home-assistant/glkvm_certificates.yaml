@@ -23,13 +23,22 @@ automation:
       - delay: "00:00:02"
       - action: shell_command.glkvm_sync_certificate
         response_variable: result
+      # A newly reachable KVM can return an incomplete API response during startup.
       - if: "{{ result.returncode != 0 }}"
         then:
-          - action: persistent_notification.create
-            data:
-              notification_id: glkvm_certificate_sync
-              title: GLKVM certificate sync failed
-              message: >-
-                The KVM certificate could not be synchronized. Check the KVM
-                connection and its saved administrator credentials, then run
-                shell_command.glkvm_sync_certificate again.
+          - delay: "00:01:00"
+          - condition: state
+            entity_id: device_tracker.glkvm
+            state: home
+          - action: shell_command.glkvm_sync_certificate
+            response_variable: result
+          - if: "{{ result.returncode != 0 }}"
+            then:
+              - action: persistent_notification.create
+                data:
+                  notification_id: glkvm_certificate_sync
+                  title: GLKVM certificate sync failed
+                  message: >-
+                    The KVM certificate could not be synchronized. Check the KVM
+                    connection and its saved administrator credentials, then run
+                    shell_command.glkvm_sync_certificate again.

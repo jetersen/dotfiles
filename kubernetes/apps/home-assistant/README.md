@@ -57,8 +57,9 @@ Preserve the last verified certificate fingerprint in `/config` during recovery;
 it permits replacement of an expired but unchanged device certificate. Do not
 bypass rejection of an unknown certificate.
 
-Run `shell_command.glkvm_sync_certificate` to retry manually and check Home
-Assistant notifications for failures.
+If the sync command fails, Home Assistant retries once after a minute while the
+KVM is still home. A second failure creates a persistent notification. Run
+`shell_command.glkvm_sync_certificate` to retry manually.
 
 Folder watcher requires this entry in the persistent `configuration.yaml`:
 
