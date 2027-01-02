@@ -3,8 +3,12 @@
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
+    flake-parts.url = "github:hercules-ci/flake-parts";
     # Keep the upstream nixpkgs pin so the CachyOS kernel matches the binary cache.
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+    nix-cachyos-kernel = {
+      url = "github:xddxdd/nix-cachyos-kernel/release";
+      inputs.flake-parts.follows = "flake-parts";
+    };
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
     antigravity-cli-source = {
       url = "file+https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.6-5246849309868032/linux-x64/cli_linux_x64.tar.gz";
@@ -162,145 +166,13 @@
   };
 
   outputs =
-    inputs@{
-      nixpkgs,
-      home-manager,
-      disko,
-      sops-nix,
-      ...
-    }:
-    let
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      lanzabooteSystemProfiles = import ./nixos/lib/lanzaboote-system-profiles.nix {
-        inherit inputs pkgs;
-      };
-      pkgsUnstable = import inputs.nixpkgs-unstable {
-        inherit (pkgs.stdenv.hostPlatform) system;
-        config.allowUnfree = true;
-      };
-    in
-    {
-      formatter.x86_64-linux = pkgs.nixfmt-tree;
-      checks.x86_64-linux = import ./nixos/tests {
-        inherit pkgs inputs;
-      };
-      packages.x86_64-linux = import ./nixos/packages {
-        inherit
-          inputs
-          pkgs
-          pkgsUnstable
-          lanzabooteSystemProfiles
-          ;
-      };
-      devShells.x86_64-linux = import ./nixos/dev-shells.nix {
-        inherit pkgs;
-        dotfilesPackages = inputs.self.packages.x86_64-linux;
-      };
-
-      nixosModules = {
-        common = { ... }: {
-          system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
-          imports = [
-            sops-nix.nixosModules.sops
-            ./nixos/modules/common.nix
-          ];
-        };
-        desktop =
-          {
-            pkgs,
-            lib,
-            ...
-          }:
-          {
-            imports = [
-              ./nixos/modules/desktop.nix
-              inputs.dank-greeter.nixosModules.default
-            ];
-            dotfiles.desktop.enable = true;
-            environment.systemPackages = [
-              inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.beta
-              (pkgs.writeShellScriptBin "zen-browser" ''
-                exec ${lib.getExe inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.beta} "$@"
-              '')
-            ];
-          };
-        agent-disk = {
-          imports = [
-            disko.nixosModules.disko
-            ./nixos/modules/agent-disk.nix
-          ];
-        };
-        headless-agent = import ./nixos/modules/headless-agent.nix;
-        virtual-spaces = import ./nixos/modules/virtual-spaces.nix;
-        encrypted-laptop = {
-          imports = [
-            disko.nixosModules.disko
-            ./nixos/modules/encrypted-laptop.nix
-          ];
-        };
-        secure-boot = {
-          imports = [
-            lanzabooteSystemProfiles.nixosModules.lanzaboote
-            ./nixos/modules/secure-boot.nix
-          ];
-        };
-        workstation =
-          { pkgs, ... }:
-          {
-            imports = [
-              inputs.self.nixosModules.common
-              home-manager.nixosModules.home-manager
-              ./nixos/profiles/workstation.nix
-            ];
-            programs.command-not-found.enable = false;
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              sharedModules = [ inputs.nix-index-database.homeModules.default ];
-              extraSpecialArgs = {
-                nixIndexPackages = inputs.nix-index-database.packages.${pkgs.stdenv.hostPlatform.system};
-                inherit pkgsUnstable;
-                dotfilesPackages = inputs.self.packages.${pkgs.stdenv.hostPlatform.system};
-                dmsSource = inputs.dms;
-                dmsCommonSource = inputs.dms.inputs.dank-qml-common;
-                powershellModules = {
-                  posh-git = inputs.powershell-posh-git + "/src";
-                  cd-extras = inputs.powershell-cd-extras + "/cd-extras";
-                  Get-ChildItemColor = inputs.powershell-childitemcolor + "/src";
-                };
-                agentSkillSources = {
-                  find-skills = inputs.skill-finder + "/skills/find-skills";
-                };
-              };
-            };
-          };
-        work = import ./nixos/profiles/work.nix;
-        gaming = import ./nixos/profiles/gaming.nix;
-        framework = import ./nixos/hosts/framework;
-        mini = import ./nixos/hosts/mini;
-        rocket = import ./nixos/hosts/rocket;
-      };
-
-      nixosConfigurations = {
-        rocket = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs pkgsUnstable; };
-          modules = [ inputs.self.nixosModules.rocket ];
-        };
-        framework = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs pkgsUnstable; };
-          modules = [ inputs.self.nixosModules.framework ];
-        };
-        mini = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs pkgsUnstable; };
-          modules = [ inputs.self.nixosModules.mini ];
-        };
-        installer = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          modules = [ ./nixos/installer.nix ];
-        };
-      };
+    inputs@{ flake-parts, nixpkgs, ... }:
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [ "x86_64-linux" ];
+      # Only feature modules participate in discovery. Each feature explicitly
+      # imports its system, Home Manager and package implementations.
+      imports = builtins.filter (nixpkgs.lib.hasSuffix ".nix") (
+        nixpkgs.lib.filesystem.listFilesRecursive ./nixos/modules
+      );
     };
 }

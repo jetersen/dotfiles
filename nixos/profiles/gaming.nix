@@ -1,5 +1,10 @@
 # Optional system integration for Steam, including 32-bit graphics and controllers.
-{ pkgs, pkgsUnstable, ... }:
+{
+  lib,
+  pkgs,
+  pkgsUnstable,
+  ...
+}:
 {
   programs.steam = {
     enable = true;
@@ -11,7 +16,8 @@
   ];
   home-manager.users.joseph = {
     xdg.configFile."niri/cfg/gaming-rules.kdl".source = ../assets/config/niri/cfg/gaming-rules.kdl;
-    dotfiles.niri.extraConfig = ''
+    # Keep host-specific rules after the shared gaming defaults.
+    dotfiles.niri.extraConfig = lib.mkBefore ''
       include "cfg/gaming-rules.kdl"
     '';
   };

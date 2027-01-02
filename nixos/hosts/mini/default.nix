@@ -8,8 +8,8 @@
     inputs.self.nixosModules.workstation
     inputs.self.nixosModules.work
     inputs.self.nixosModules.agent-disk
-    ../../modules/forgejo-homelab-runner.nix
-    ../../modules/forgejo-dotfiles-runner.nix
+    ../../system/forgejo-homelab-runner.nix
+    ../../system/forgejo-dotfiles-runner.nix
     ./hardware-configuration.nix
   ];
 

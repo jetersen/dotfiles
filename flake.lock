@@ -437,7 +437,9 @@
     "nix-cachyos-kernel": {
       "inputs": {
         "flake-compat": "flake-compat_3",
-        "flake-parts": "flake-parts",
+        "flake-parts": [
+          "flake-parts"
+        ],
         "nixpkgs": "nixpkgs"
       },
       "locked": {
@@ -718,6 +720,7 @@
         "dotnet-stack-source": "dotnet-stack-source",
         "dotnet-trace-source": "dotnet-trace-source",
         "dux-files": "dux-files",
+        "flake-parts": "flake-parts",
         "freelens-source": "freelens-source",
         "home-manager": "home-manager",
         "lanzaboote": "lanzaboote",

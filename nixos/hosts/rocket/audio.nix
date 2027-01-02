@@ -13,7 +13,7 @@ let
       pkgs.wireplumber
       pkgs.gawk
     ];
-    text = builtins.readFile ../../modules/pc2mqtt-audio.sh;
+    text = builtins.readFile ../../system/pc2mqtt-audio.sh;
   };
   audioAdapter = pkgs.writeShellApplication {
     name = "pc2mqtt-audio";

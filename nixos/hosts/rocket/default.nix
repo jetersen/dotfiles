@@ -14,8 +14,8 @@
     ./desktop.nix
     ./audio.nix
     ./dictation.nix
-    ../../modules/forgejo-homelab-runner.nix
-    ../../modules/forgejo-dotfiles-runner.nix
+    ../../system/forgejo-homelab-runner.nix
+    ../../system/forgejo-dotfiles-runner.nix
     ./metrics.nix
   ];
   networking.hostName = "rocket";
