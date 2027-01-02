@@ -6,15 +6,23 @@
     "local>jetersen/homelab//.renovate/forgejo.json"
   ],
   "ignorePaths": [
-    ".homelab/**",
+    ".agents/**",
     ".ci/**",
+    ".env.schema",
+    ".homelab/**",
     ".renovate/**",
-    "kubernetes/**",
-    "infrastructure/**",
-    "package.json",
-    "package-lock.json",
+    "CONTRIBUTING.md",
+    "Homelab.slnx",
+    "NETWORKING.md",
+    "biome.json",
     "global.json",
-    "requirements-dev.txt"
+    "infrastructure/**",
+    "kubernetes/**",
+    "package-lock.json",
+    "package.json",
+    "requirements-dev.txt",
+    "ruff.toml",
+    "skills-lock.json"
   ],
   "timezone": "Europe/Copenhagen",
   "schedule": [

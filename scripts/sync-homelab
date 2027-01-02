@@ -85,7 +85,7 @@ esac
 git fetch --no-tags --no-recurse-submodules "$endpoint" refs/heads/main:refs/remotes/homelab/main
 upstream=$(git rev-parse refs/remotes/homelab/main)
 revision=$(git rev-parse "$source")
-base=$(git log -1 --no-show-signature --first-parent --format=%H --grep='^Homelab-Upstream: ' "$revision")
+base=$(git log -1 --no-show-signature --first-parent --format=%H --extended-regexp --grep='^Homelab-Upstream: [0-9a-f]{40}$' "$revision")
 [[ -n $base ]] || fail "No Homelab-Upstream trailer on $source."
 split=$(git show --no-show-signature -s --format='%(trailers:key=Homelab-Upstream,valueonly)' "$base")
 [[ $split =~ ^[0-9a-f]{40}$ ]] || fail "Invalid Homelab-Upstream trailer."
