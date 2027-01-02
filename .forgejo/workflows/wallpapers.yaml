@@ -1,0 +1,30 @@
+name: Wallpaper sources
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - nixos/home/wallpapers.nix
+      - nixos/packages/check-wallpapers.nix
+      - .forgejo/workflows/wallpapers.yaml
+
+jobs:
+  check:
+    runs-on: dotfiles-nix
+    timeout-minutes: 10
+    container:
+      volumes:
+        - dotfiles-nix-cache:/nix
+    steps:
+      - name: Verify the upstream downloads without using cached images
+        shell: bash
+        env:
+          NIX_CONFIG: experimental-features = nix-command flakes
+        run: |
+          set -euo pipefail
+          git init .
+          git fetch --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          nix run --no-update-lock-file .#check-wallpapers

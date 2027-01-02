@@ -19,6 +19,13 @@ The desktop uses Niri and Dux. Shared shortcuts live in the
 [Niri configuration](nixos/assets/config/niri/cfg/keybinds.kdl).
 Run `unlock-keyring` from a terminal if an app needs stored credentials.
 
+Dux picks a random image from `~/Pictures/Wallpapers` every hour. Edit
+[the wallpaper list](nixos/home/wallpapers.nix) to change the collection.
+Run `nix run .#check-wallpapers` to download each source directly and verify
+its SHA-256. The separate [Wallpaper sources workflow](.forgejo/workflows/wallpapers.yaml)
+runs every Monday and on changes to the list or checker. Failures appear in
+Forgejo Actions and leave deployment independent of the source check.
+
 Rocket's dictation model is available at `~/.local/share/whisper/model.bin`.
 Home Manager updates this symlink when the configured Whisper model changes.
 

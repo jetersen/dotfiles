@@ -46,6 +46,7 @@ lib.fix (self: {
     version = lib.removePrefix "v" (githubReleaseTag "vite-plus-source");
   };
   microfetch = pkgs.callPackage ./microfetch.nix { inherit rustTool; };
+  check-wallpapers = pkgs.callPackage ./check-wallpapers.nix { };
   pstack = pkgs.callPackage ./pstack.nix {
     src = inputs.pstack + "/pstack";
   };

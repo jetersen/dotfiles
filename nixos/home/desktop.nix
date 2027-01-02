@@ -27,25 +27,9 @@
   xdg.userDirs.createDirectories = true;
 
   # Dux cycles through this flat directory. Keep the image binaries outside dotfiles.
-  home.file."Pictures/Wallpapers".source =
-    let
-      github =
-        source: file: hash:
-        pkgs.fetchurl {
-          url = "https://raw.githubusercontent.com/${source}${file}";
-          inherit hash;
-        };
-    in
-    pkgs.linkFarm "wallpapers" (
-      import ./wallpapers.nix {
-        dharmx = github "dharmx/walls/e8d8a42e4fbecb2cf9619995edbc7ce19610bbd8/";
-        omarchy = github "basecamp/omarchy/f4378f0de5b44d331ee943746a97872b718a6c18/themes/";
-        catppuccin = github "zhichaoh/catppuccin-wallpapers/1023077979591cdeca76aae94e0359da1707a60e/landscapes/";
-        orangci = github "orangci/walls/f61033f92cc24c60aebd306e113eb2aacd498c0f/";
-        wallpaperBank = github "JaKooLit/Wallpaper-Bank/c5e1780c29adca428dc4ca2d970bd1a6a09f18f3/wallpapers/";
-        aesthetic = github "D3Ext/aesthetic-wallpapers/e34f05935c5b768f4c016b0893924d18ec1dba61/images/";
-      }
-    );
+  home.file."Pictures/Wallpapers".source = pkgs.linkFarm "wallpapers" (
+    lib.mapAttrs (_: source: pkgs.fetchurl source) (import ./wallpapers.nix)
+  );
 
   # Dux hides non-default NoDisplay handlers from its Open With suggestions.
   xdg.desktopEntries."dev.duxlabs.shell.notepad" = {
