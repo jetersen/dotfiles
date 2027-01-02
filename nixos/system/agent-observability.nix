@@ -27,7 +27,7 @@ in
     };
     varlockDirectory = lib.mkOption {
       type = lib.types.str;
-      default = "/home/joseph/git/homelab";
+      default = "/home/joseph/git/iac";
       description = "Working directory containing the varlock schema for BACKUP_* secrets.";
     };
   };
@@ -73,7 +73,11 @@ in
               "BACKUP_ROOT=${cfg.backupRoot}"
               "BACKUP_S3_PREFIX=${cfg.s3Prefix}"
               "BACKUP_HOST=${config.networking.hostName}"
-            ];
+            ]
+            # Desktop profiles already provide a pass-cli wrapper using the login keyring.
+            ++ lib.optional (
+              !config.dotfiles.desktop.enable
+            ) "PATH=${pkgs.proton-pass-cli}/bin:/run/current-system/sw/bin";
             ExecStart = "${dotfilesPackages.varlock}/bin/varlock run --filter BACKUP_* -- ${lib.getExe backup}";
             MemoryHigh = "3G";
             MemoryMax = "4G";

@@ -354,6 +354,7 @@ let
           && headlessAgent.fileSystems ? "/home/joseph/.t3/userdata"
           && headlessAgent.fileSystems ? "/home/joseph/.t3/runtime"
           && elem "BACKUP_S3_PREFIX=agents/agent-fixture/" headlessUnits.agent-backup.Service.Environment
+          && elem "PATH=${pkgs.proton-pass-cli}/bin:/run/current-system/sw/bin" headlessUnits.agent-backup.Service.Environment
           && elem "BACKUP_HOST=agent-fixture" headlessUnits.agent-backup.Service.Environment
         )
     ++
@@ -399,6 +400,8 @@ let
       && rocket.services.tailscale.interfaceName == "tailscale0"
       && rocket.systemd.services.tailscaled.serviceConfig.StateDirectory == "tailscale-multi-profile"
       && !(rocket.systemd.services.tailscaled.environment ? TS_EXPERIMENTAL_DNS_FALLBACK_PROBE)
+      && !(lib.any (lib.hasPrefix "PATH=") rocketUnits.agent-backup.Service.Environment)
+      && rocketUnits.agent-backup.Service.WorkingDirectory == "/home/joseph/git/iac"
       && rocketUnits.agent-backup.Unit.ConditionPathIsMountPoint == "/media/games"
       && elem "BACKUP_ROOT=/media/games/agent-observability/backup" rocketUnits.agent-backup.Service.Environment
       && elem "BACKUP_S3_PREFIX=agents/rocket/" rocketUnits.agent-backup.Service.Environment

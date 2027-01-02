@@ -33,6 +33,7 @@ stdenvNoCC.mkDerivation {
     spec = importlib.util.spec_from_file_location("glkvm", sys.argv[1])
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    assert mod.DEFAULT_SCHEMA == mod.Path.home() / "git" / "iac" / ".env.schema"
     assert mod.normalize_key("down") == "ArrowDown"
     assert mod.normalize_key("f7") == "F7"
     assert mod.normalize_key("del") == "Delete"

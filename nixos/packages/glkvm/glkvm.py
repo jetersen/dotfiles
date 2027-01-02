@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_HOST = "https://glkvm.jetersen.dev"
-DEFAULT_SCHEMA = Path.home() / "git" / "homelab" / ".env.schema"
+DEFAULT_SCHEMA = Path.home() / "git" / "iac" / ".env.schema"
 
 KEY_ALIASES: dict[str, str] = {
     "ctrl": "ControlLeft",
