@@ -15,24 +15,26 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        directory=$(mktemp -d "$RUNNER_TEMP/homelab-oci.XXXXXX")
+        work=$(mktemp -d "$RUNNER_TEMP/flux-oci.XXXXXX")
+        directory="$work/package"
+        mkdir "$directory"
         git archive HEAD kubernetes/apps kubernetes/cluster kubernetes/components kubernetes/flux \
           ':(exclude,glob)**/*.md' \
           ':(exclude,glob)**/test_*.py' \
           ':(exclude,glob)**/bootstrap*.fish' \
           ':(exclude,glob)kubernetes/cluster/grafana/app/dashboards/generate.py' \
           | tar -x -C "$directory"
-        # Resolve remote bases in CI so Flux can build these overlays offline.
-        for app in multus; do
-          app_path="$directory/kubernetes/cluster/$app/app"
-          kubectl kustomize "$app_path" > "$app_path/bundled.yaml"
-          cat > "$app_path/kustomization.yaml" <<'EOF'
+        # Ship the rendered Multus resources without the remote base or source patches.
+        app_path="$directory/kubernetes/cluster/multus/app"
+        mv "$app_path" "$work/multus"
+        mkdir "$app_path"
+        kubectl kustomize "$work/multus" > "$app_path/bundled.yaml"
+        cat > "$app_path/kustomization.yaml" <<'EOF'
         apiVersion: kustomize.config.k8s.io/v1beta1
         kind: Kustomization
         resources:
           - bundled.yaml
         EOF
-        done
         while IFS= read -r file; do
           kubectl kustomize "$(dirname "$file")" > /dev/null
         done < <(find "$directory/kubernetes/apps" "$directory/kubernetes/cluster" \
@@ -51,7 +53,7 @@ runs:
           --path="$OCI_DIRECTORY" \
           --source="https://github.com/${REPOSITORY,,}" \
           --revision="main@sha1:$revision" --reproducible
-        verification=$(mktemp -d "$RUNNER_TEMP/homelab-verify.XXXXXX")
+        verification=$(mktemp -d "$RUNNER_TEMP/flux-verify.XXXXXX")
         flux pull artifact "oci://$package/flux:sha-$revision" --output="$verification"
         diff -qr "$OCI_DIRECTORY/kubernetes" "$verification/kubernetes"
         test "$(find "$verification" -mindepth 1 -maxdepth 1 -printf '%f\n')" = kubernetes

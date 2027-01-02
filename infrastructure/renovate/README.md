@@ -59,7 +59,7 @@ check with the Docker base. The required PR check builds the patched worker and 
 compatibility policy against that exact source before automerge. The operator rule groups
 the upstream chart and image. Its [sync command](worker/sync-source.py) pins
 the release archive and compiled version to the image tag. The required
-[operator check](../../.forgejo/workflows/check-renovate-operator.yaml) rejects
+[operator check](https://forgejo.jetersen.dev/jetersen/homelab/src/branch/main/.forgejo/workflows/check-renovate-operator.yaml) rejects
 mismatched releases and builds the image, applying the patch without fuzz
 and running the Go tests before automerge. Rebuild generated imports through the
 upstream generator.
