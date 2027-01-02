@@ -1,4 +1,5 @@
 {
+  dharmx,
   omarchy,
   catppuccin,
   orangci,
@@ -6,8 +7,9 @@
   aesthetic,
 }:
 {
-  "black-moon.jpg" =
-    omarchy "nord/backgrounds/0-black-moon.jpg" "sha256-aHP799TLuaOWBAlN2NgE620jHmPs9W5cKXqukDWO/4E=";
+  "ember-planet.jpg" =
+    dharmx "solarized/a_planet_in_the_sky.jpg" "sha256-TqDGZCefIVRcPA605I9dY8GIekY8ewZwLUi5Vndv16s=";
+
   "cosmic.jpg" =
     omarchy "ethereal/backgrounds/1-cosmic.jpg" "sha256-DbAgl8jd06jAKdGLGORZStKJKLL6ZOveeTSZetd/m9A=";
   "milad-fakurian.jpg" =
@@ -26,10 +28,7 @@
   "rainnight.jpg" = catppuccin "Rainnight.jpg" "sha256-rv5A1MY2NMg3whMXD3eHcL0AnUnosTuRPUbLxEOqV4I=";
   "shaded-landscape.png" =
     catppuccin "shaded_landscape.png" "sha256-EZmkN1HxI00/uS7PYU+/NN4sBzNNP901WJEET1G92to=";
-  "tropic-island-night.jpg" =
-    catppuccin "tropic_island_night.jpg" "sha256-Fm800h7CbEHqcPDL7oKSBSIpGBhEWLFS6ioV5qM0SVw=";
 
-  "foggy-city.jpg" = orangci "foggy-city.jpg" "sha256-FdHMVb4aCM8okvdcRPT3OFY4WDOccSChj431OhjJ83k=";
   "forest-glow.jpg" = orangci "dark-forest.jpg" "sha256-nMcwyLN6APgCJjHLwAL6jNX0XAZpcSl2T0P7PEOg23w=";
   "meteor-shower.jpg" =
     orangci "flying-comets-clouds.jpg" "sha256-dNzY8H5WeURSBjRNhvHaLIQbJ/MFQvY6BE6yJ1N+H3Q=";
@@ -42,26 +41,33 @@
     orangci "nature-valley-2.jpg" "sha256-Rmw0l0xxxbmhQjF66+xSCW+0/Kx/VEUFDiWBqRzOtrg=";
   "snowflakes.jpg" = orangci "snowflakes.jpg" "sha256-JhmDU1jJ9pSW1b/EdOExvEP+zEqCHXmwdjsJng4B73Y=";
 
+  "alpine-lake.png" =
+    wallpaperBank "Fantasy-Lake2.png" "sha256-kJKNtiFJDGwL1a+3X/kxN5tmztF9UAMq2a1f4B5n+Fc=";
   "aurora-arch.jpg" =
     wallpaperBank "Northern%20Lights7.jpg" "sha256-y9oODtMgDf4h8Cs6S4gNt+uopVcjk3U2xrLveura3N0=";
+  "aurora-pines.png" =
+    wallpaperBank "Northern%20Lights3.png" "sha256-detKm+k/RuAjSrkc02d1jtYOeC6l+BTkdhCRwDvpkW4=";
   "blue-valley.png" =
     wallpaperBank "Dynamic-Wallpapers/Dark/Forest-Dark.png" "sha256-WEaLUqIx0QAO/+7BvyWTqtDeZo5txRWOiSCxwxLbqsE=";
+  "celestial-falls.png" =
+    wallpaperBank "Fantasy-Waterfall.png" "sha256-WWfqhQ0boZSEsih9JCbcSJhM2baCgHuAay9JLhRPVRc=";
   "cherry-river.png" =
     wallpaperBank "River-Moutains-Cherry-Blosums.png" "sha256-EYQYI6orJOCtV7N+YIp0wvYHuNwLKpQW9MQ0lC5VP3k=";
   "comets.jpg" =
     wallpaperBank "Comets-of-that-night.jpg" "sha256-DD7JLegOt+xR9GcWAqv+MQcnXphu9uBsztSqbkbrITo=";
+  "coral-reef.jpg" = wallpaperBank "sea1.jpg" "sha256-TuxTpKD7x1P1lpBKjdrYPV+/Acod+o0F/0t2fUrf1Do=";
+  "dawn-valley.png" =
+    wallpaperBank "Dynamic-Wallpapers/Light/Forest-Light.png" "sha256-MUN9AHHAS2M0O/UUCKD8xIJS1ELqQuqVfxortRaXWfs=";
   "desert-aurora.png" =
     wallpaperBank "Dynamic-Wallpapers/Dark/Dessert-Dark.png" "sha256-S9BZ75dGfJcjtWZ/2cbVikvzkeJImr1PDpO1YIoYjdY=";
   "eclipse-valley.jpeg" =
     wallpaperBank "Fantasy%20-%20Mountain%20Sky.jpeg" "sha256-ZCocQbbvYCj/T0doaHOaamI8n3GQTztNTO1CVzyRlGQ=";
-  "lantern-village.png" =
-    wallpaperBank "Dynamic-Wallpapers/Dark/Village-Dark.png" "sha256-6EVX+TQJ3QmeggxrfsPIvUuV6vCtOfzY5lgvDpniivo=";
+  "glacier-pass.png" =
+    wallpaperBank "Fantasy-IcyMountain.png" "sha256-VIocjzl6k2DmlH1JTjIM62QkdLz8vNwcvNDhkVVeoG8=";
   "lookout-tower.png" =
     wallpaperBank "Tower-Night.png" "sha256-l5bR2ZkpvhNnhI9cne7en72E9XvEN54GAf4hAjSPYvk=";
-  "midnight-gas-station.jpg" =
-    wallpaperBank "purple_gasstation_abstract_dark_night.jpg" "sha256-2PI8DGOah+1AK8HwoUc+d4VNPCsekNRGRamOqeC1Ugo=";
-  "midnight-street.png" =
-    wallpaperBank "Dynamic-Wallpapers/Dark/japan-street-Dark.png" "sha256-TFsEn3poTE4BDGzgnmw3UnsVPueoPd3MXcf4/PLUegY=";
+  "moonlit-peaks.png" =
+    wallpaperBank "Fantasy-Landscape3.png" "sha256-lxoroElpdblnYl2uf47UXWwj3D8Se/59eU9aKMyO87Q=";
   "moonlit-waterfall.jpg" =
     wallpaperBank "StaryNightMoon.jpg" "sha256-bxvmFJ9lr+y5xdq+yHCzEOGxBndhjWxbaDhpEjFJNqo=";
   "mount-fuji.png" =
@@ -80,24 +86,21 @@
     wallpaperBank "Northern%20Lights6.png" "sha256-y2BEQIfWd5tLddTvQt242tLnsEdZFr1mpOf2YRFYiLg=";
   "red-eclipse.png" =
     wallpaperBank "Red_Eclipse.png" "sha256-HaWqhj9xRsUZ/tVrJCsAEzixSVEyRa57L1438R1Mbbk=";
-  "riverside.png" =
-    wallpaperBank "Dynamic-Wallpapers/Dark/Riverside-Dark.png" "sha256-J+gzrOumw1SUiEJxhjvg3xqBrbFl1VTeaMOlSVZ+ZyA=";
+  "ringed-horizon.png" =
+    wallpaperBank "Purple-sea-moon-stars.png" "sha256-43zZvFRKaJ885kU3Cqo4l3Z7N1Cuk0z3cGIvHKLtXTM=";
   "snow-valley.png" =
     wallpaperBank "Fantasy-Snow-Valley.png" "sha256-sk7/LnyvEak2L1mweczqNyPpy4knhvn+Ehwzb6IwLk8=";
-  "starlit-rooftops.png" =
-    wallpaperBank "Under_Starlit_Sky.png" "sha256-cAxk2fCuljS0W5dG9OpB4XeDvOkeFJsAjJiuLIluKeQ=";
-  "twilight-sea.jpg" =
-    wallpaperBank "rocks_in_the_water.jpg" "sha256-3nFmieBcAGI6b6Xgl9pwdupUT5kEN1U5/9WFRKr2LiY=";
+  "space-nebula.png" =
+    wallpaperBank "Space-Nebula.png" "sha256-tvIxwEV5M/EpL9MAFq3jrwdjHnqIkq1qZs92dfdEQIQ=";
   "violet-coast.png" =
     wallpaperBank "Dynamic-Wallpapers/Dark/Beach-Dark.png" "sha256-+A7fhuSBFrQ9vrgvSFLDxWihrWgDCLgeVoeLpjBnJD4=";
 
   "aurora.png" = aesthetic "aurora_v02.png" "sha256-WFKWj7pIWgHEeTp6XyYoOA9WPfMI33Tww0aIkQ0fzIo=";
-  "forest-silhouette.png" =
-    aesthetic "dark_forest.png" "sha256-aH3lAW2XxPvfccjkwdG6H2V3R7Mi4km2nNCcNQPu7ts=";
+  "crescent-summit.jpg" =
+    aesthetic "minimal_landscape.jpg" "sha256-12MJwUIlodH9TmCNefLvSPlpbESUvRXCRc6nB7CnCys=";
   "neon-lights.jpg" =
     aesthetic "neon-lights.jpg" "sha256-aS8I7BJZTJWc200Hfy9YvO1fkx7/L01xrzanJbjyzZs=";
   "neon-portal.jpg" =
     aesthetic "neon-circle.jpg" "sha256-CWrS1oYxa1OJu0onxXXybuq56+rrt187AtGlQ6mqUp8=";
   "sakura-gate.jpg" = aesthetic "japan3.jpg" "sha256-arp5iekuqsleBskYaARfNbdZF8ejM7s9R0Ts3MoUEaM=";
-  "teal-ink.jpg" = aesthetic "abstract.jpg" "sha256-S0nkOPblwlSO1eWkZxooxh5qpgf4x7O10bPuVdjfVRk=";
 }
