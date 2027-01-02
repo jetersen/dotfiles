@@ -78,6 +78,14 @@
       "schedule": ["* * * * 1"]
     },
     {
+      "description": "Let the weekly regex manager own the CLI pin so it cannot share the Pulumi NuGet lockfile branch",
+      "matchManagers": ["github-actions"],
+      "matchFileNames": [".ci/actions/setup-pulumi/action.yaml"],
+      "matchDepTypes": ["uses-with"],
+      "matchPackageNames": ["pulumi/pulumi"],
+      "enabled": false
+    },
+    {
       "description": "Schedule Pulumi CLI workflow version bumps weekly",
       "matchManagers": ["custom.regex"],
       "matchPackageNames": ["pulumi/pulumi"],
