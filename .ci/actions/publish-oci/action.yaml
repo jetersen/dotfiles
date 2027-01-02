@@ -49,7 +49,7 @@ runs:
         package="$REGISTRY/${REPOSITORY,,}"
         flux push artifact "oci://$package/flux:sha-$revision" \
           --path="$OCI_DIRECTORY" \
-          --source=https://github.com/jetersen/homelab \
+          --source="https://github.com/${REPOSITORY,,}" \
           --revision="main@sha1:$revision" --reproducible
         verification=$(mktemp -d "$RUNNER_TEMP/homelab-verify.XXXXXX")
         flux pull artifact "oci://$package/flux:sha-$revision" --output="$verification"
@@ -59,12 +59,11 @@ runs:
         git fetch --no-tags --depth=1 origin refs/heads/main
         remote_revision=$(git rev-parse FETCH_HEAD)
         if ! git diff --quiet "$revision" "$remote_revision" -- \
-          kubernetes \
+          kubernetes/apps kubernetes/cluster kubernetes/components kubernetes/flux \
           .ci/actions/publish-oci .ci/actions/setup-tool \
           .forgejo/workflows/publish-oci.yaml \
           infrastructure/forgejo/runner/Dockerfile \
           ':(exclude,glob)**/*.md' \
-          ':(exclude,glob)kubernetes/talos/**' \
           ':(exclude,glob)**/test_*.py' \
           ':(exclude,glob)**/bootstrap*.fish' \
           ':(exclude,glob)kubernetes/cluster/grafana/app/dashboards/generate.py'; then

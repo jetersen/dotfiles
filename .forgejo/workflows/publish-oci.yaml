@@ -1,0 +1,56 @@
+name: Publish Flux OCI
+on:
+  push:
+    branches: [main]
+    paths:
+      - kubernetes/apps/**
+      - kubernetes/cluster/**
+      - kubernetes/components/**
+      - kubernetes/flux/**
+      - "!**/*.md"
+      - "!**/test_*.py"
+      - "!**/bootstrap*.fish"
+      - "!kubernetes/cluster/grafana/app/dashboards/generate.py"
+  workflow_dispatch:
+enable-openid-connect: true
+concurrency:
+  group: publish-oci
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: forgejo.repository == 'jetersen/iac' && forgejo.ref == 'refs/heads/main'
+    runs-on: [linux-docker, runner-kubernetes]
+    timeout-minutes: 20
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.ci/actions/setup-tool
+        with:
+          tool: flux
+      - name: Authenticate with the package integration
+        id: auth
+        uses: https://github.com/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          AUDIENCE: ${{ vars.OCI_PACKAGES_AUDIENCE }}
+        with:
+          script: |
+            if (!process.env.AUDIENCE) throw new Error('Configure the Authorized Integration audience');
+            core.setOutput('token', await core.getIDToken(process.env.AUDIENCE));
+      - name: Configure registry credentials for Flux
+        shell: bash
+        env:
+          REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/registry"
+          test -n "$REGISTRY_TOKEN"
+          jq -n '{auths: {"forgejo.jetersen.dev": {auth: ((env.GITHUB_REPOSITORY_OWNER + ":" + env.REGISTRY_TOKEN) | @base64)}}}' > "$RUNNER_TEMP/registry/config.json"
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/registry" >> "$GITHUB_ENV"
+      - uses: ./.ci/actions/publish-oci
+        with:
+          registry: forgejo.jetersen.dev
+          repository: ${{ forgejo.repository }}
+      - name: Remove registry credentials
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/registry/config.json"
