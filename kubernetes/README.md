@@ -1,6 +1,11 @@
 # Kubernetes
 
-Bootstrap the `homelab` Kubernetes context with Cilium CNI, Flux Operator, and Flux Instance:
+With the Kubernetes API reachable, first run `fish bootstrap.fish` from the
+private `homelab-secrets` checkout. It installs `homelab-oci-auth` and `sops-age`
+in `flux-system`. The Flux installer checks for both and leaves the keys in place.
+
+From this checkout, install Cilium, Flux Operator and Flux Instance on the
+`homelab` context with the cluster bootstrap script.
 
 ```bash
 fish kubernetes/cluster/bootstrap.fish
