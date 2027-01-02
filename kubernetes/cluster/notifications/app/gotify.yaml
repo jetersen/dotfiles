@@ -29,10 +29,10 @@ spec:
               tag: 3.2.0@sha256:0d136716127ca81f2ffd451b9aaf98c3e9e335e50c0c16d5a49180b5a40468eb
             env:
               TZ: Europe/Copenhagen
-              GOTIFY_SERVER_PORT: '8080'
+              # Gotify always opens an HTTP listener. Keep it off TCP using a Linux abstract socket.
+              GOTIFY_SERVER_LISTENADDR: 'unix:@gotify-http'
               GOTIFY_SERVER_SSL_ENABLED: 'true'
-              # Keep the old listener for health checks during the HTTPS migration.
-              GOTIFY_SERVER_SSL_REDIRECTTOHTTPS: 'false'
+              GOTIFY_SERVER_SSL_LISTENADDR: '0.0.0.0'
               GOTIFY_SERVER_SSL_PORT: '8443'
               GOTIFY_SERVER_SSL_CERTFILE: /etc/gotify/tls/tls.crt
               GOTIFY_SERVER_SSL_CERTKEY: /etc/gotify/tls/tls.key
@@ -58,7 +58,8 @@ spec:
                 spec:
                   httpGet:
                     path: /health
-                    port: 8080
+                    port: 8443
+                    scheme: HTTPS
                   periodSeconds: 10
               readiness: *id001
             resources:
@@ -71,8 +72,6 @@ spec:
       app:
         controller: gotify
         ports:
-          http:
-            port: 8080
           https:
             port: 443
             targetPort: 8443
